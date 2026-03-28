@@ -105073,111 +105073,6 @@ const TOKYO_WARDS_GEOJSON={
       'JR Keihin-Tohoku Line':'#00B2E5','京浜東北線':'#00B2E5',
     };
 
-    
-
-    ;
-
-    // Load real Tokyo ward boundaries
-    fetch('https://raw.githubusercontent.com/dataofjapan/land/master/tokyo.geojson')
-      .then(response => response.json())
-      .then(data => {
-        // Filter for 23 wards only
-        const wardFeatures = data.features.filter(f => {
-          const code = f.properties && (f.properties.N03_005 || f.properties.JCODE || '');
-          return code && code.toString().startsWith('131') && parseInt(code) <= 13123;
-        });
-        
-        // Add ward layer with JJK barrier styling
-        L.geoJSON(wardFeatures, {
-          style: (feature) => {
-            const wardName = (feature.properties.N03_004 || '').toLowerCase().replace(/ku$/, '');
-            const color = jjkWardColors[wardName] || '#8b5cf6';
-            return {
-              fillColor: color,
-              weight: 1.5,
-              opacity: 0.8,
-              color: '#4c1d95',  // Dark purple borders
-              fillOpacity: 0.35,
-              dashArray: '3, 3'  // Dashed lines for barrier effect
-            };
-          },
-          onEachFeature: (feature, layer) => {
-            const wardName = feature.properties.N03_004 || 'Unknown';
-            layer.bindTooltip(wardName + ' Barrier', { 
-              sticky: true, 
-              className: 'ward-tooltip',
-              direction: 'center'
-            });
-          }
-        }).addTo(map);
-      })
-      .catch(err => {
-        console.log('Could not load ward GeoJSON:', err);
-      });
-
-      // Load real Tokyo railway data from Japan MLIT GeoJSON
-      fetch('https://raw.githubusercontent.com/liquidx/liquidx-japan-train-lines/main/static/N02-18_RailroadSection.geojson')
-        .then(response => response.json())
-        .then(data => {
-          L.geoJSON(data, {
-            filter: (feature) => {
-              const operator = feature.properties.N02_004 || '';
-              const lineName = feature.properties.N02_003 || '';
-              const isTokyoOperator = operator.includes('東京メトロ') || 
-                                     operator.includes('JR東日本') || 
-                                     operator.includes('都営') ||
-                                     operator.includes('東急') ||
-                                     operator.includes('京王') ||
-                                     operator.includes('小田急') ||
-                                     operator.includes('西武') ||
-                                     operator.includes('東武') ||
-                                     operator.includes('京浜急行');
-              const coords = feature.geometry.coordinates;
-              if (coords && coords.length > 0) {
-                const firstCoord = coords[0];
-                const lng = firstCoord[0];
-                const lat = firstCoord[1];
-                if (lat > 35.5 && lat < 35.9 && lng > 139.5 && lng < 140.0) {
-                  return isTokyoOperator;
-                }
-              }
-              return false;
-            },
-            style: (feature) => {
-              const lineName = feature.properties.N02_003 || '';
-              let color = '#888888';
-              let weight = 2;
-              if (lineName.includes('山手線')) { color = '#80C241'; weight = 3; }
-              else if (lineName.includes('中央線') && !lineName.includes('総武')) { color = '#F68B1F'; weight = 2.5; }
-              else if (lineName.includes('総武線') || lineName.includes('中央・総武')) { color = '#F9D100'; weight = 2.5; }
-              else if (lineName.includes('京浜東北線')) { color = '#00B2E5'; weight = 2.5; }
-              else if (lineName.includes('埼京線')) { color = '#00B2E5'; weight = 2.5; }
-              else if (lineName.includes('銀座線')) { color = '#F9A11B'; weight = 3; }
-              else if (lineName.includes('丸ノ内線')) { color = '#E60012'; weight = 3; }
-              else if (lineName.includes('日比谷線')) { color = '#9C9C9C'; weight = 3; }
-              else if (lineName.includes('東西線')) { color = '#00A7D8'; weight = 3; }
-              else if (lineName.includes('千代田線')) { color = '#009944'; weight = 3; }
-              else if (lineName.includes('有楽町線')) { color = '#C9A600'; weight = 3; }
-              else if (lineName.includes('半蔵門線')) { color = '#6C3281'; weight = 3; }
-              else if (lineName.includes('南北線')) { color = '#00A5A0'; weight = 3; }
-              else if (lineName.includes('副都心線')) { color = '#9B4F96'; weight = 3; }
-              else if (lineName.includes('浅草線')) { color = '#EF5BA1'; weight = 2.5; }
-              else if (lineName.includes('三田線')) { color = '#006CB4'; weight = 2.5; }
-              else if (lineName.includes('新宿線')) { color = '#6CBB3C'; weight = 2.5; }
-              else if (lineName.includes('大江戸線')) { color = '#B01C85'; weight = 2.5; }
-              return { color: color, weight: weight, opacity: 0.9, lineJoin: 'round', lineCap: 'round' };
-            },
-            onEachFeature: (feature, layer) => {
-              const lineName = feature.properties.N02_003 || 'Unknown Line';
-              layer.bindTooltip(lineName, { sticky: true, className: 'subway-tip' });
-            }
-          }).addTo(map);
-        })
-        .catch(err => {
-          console.log('Could not load railway GeoJSON data:', err);
-        });
-    }
-
 
     // Init on load
     window.addEventListener('load', function() {
@@ -105252,22 +105147,22 @@ const TOKYO_WARDS_GEOJSON={
 
             // POI Markers — JJK verified filming/reference locations
       const pois = [
-      { lat: 35.658, lng: 139.701, title: "JR Shibuya Station Hachiko Exit", subtitle: "Shibuya Incident Arc - Meeting point and story beginning", color: "#8b5cf6" },,
-      { lat: 35.6595, lng: 139.7004, title: "Shibuya Scramble Crossing", subtitle: "Shibuya Incident Arc - Center of Curtain; Gagon vs Zenin, Toji meets Megumi, Sukuna vs Megumi", color: "#8b5cf6" },,
-      { lat: 35.6591, lng: 139.7034, title: "Shibuya Hikarie", subtitle: "Shibuya Incident Arc - Gojo sealed in Prison Realm; Itadori vs Choso; Sukuna transformation; Nanami vs Mahito", color: "#8b5cf6" },,
-      { lat: 35.658, lng: 139.699, title: "Shibuya Mark City", subtitle: "Shibuya Arc - Mirrored entrance in nighttime scenes", color: "#8b5cf6" },,
-      { lat: 35.6616, lng: 139.6985, title: "SHIBUYA109", subtitle: "Shibuya Incident Arc - Battleground destroyed multiple times", color: "#8b5cf6" },,
-      { lat: 35.6702, lng: 139.7024, title: "Harajuku Station", subtitle: "Episode 3 - Megumi and Yuji wait for Gojo; meet Nobara", color: "#8b5cf6" },,
-      { lat: 35.671, lng: 139.7025, title: "Takeshita Street", subtitle: "Episode 3 - Nobara\'s first appearance shopping", color: "#8b5cf6" },,
-      { lat: 35.6604, lng: 139.7292, title: "Roppongi Hills", subtitle: "Opening Theme - Nobara with Tokyo Tower backdrop", color: "#8b5cf6" },,
-      { lat: 35.678, lng: 139.712, title: "Sendagaya Tunnel", subtitle: "Opening Theme - Megumi kneeling investigating", color: "#8b5cf6" },,
-      { lat: 35.7049, lng: 139.6195, title: "Otaguro Park", subtitle: "Maki Zenin - Seeing cursed spirits in pond with glasses", color: "#8b5cf6" },,
-      { lat: 35.6668, lng: 139.7624, title: "Don Quijote Ginza Honkan (Pedestrian Bridge)", subtitle: "Chapter 139 - Naoya Zenin fights Yuji and Choso", color: "#8b5cf6" },,
-      { lat: 35.7036, lng: 139.7356, title: "Kukyo Hall", subtitle: "Chapter 138/139 - Staircase where Yuji and Choso talk", color: "#8b5cf6" },,
-      { lat: 35.6685, lng: 139.765, title: "Courtyard by Marriott Tokyo Ginza Hotel", subtitle: "Chapter 139 - Building where Yuta Okkotsu appears", color: "#8b5cf6" },,
-      { lat: 35.6695, lng: 139.7679, title: "Kabuki-za Theatre", subtitle: "Chapter 139 - Street where Yuta and Yuji fight", color: "#8b5cf6" },,
-      { lat: 35.6686, lng: 139.6897, title: "Yoyogi Park Art Studio", subtitle: "Opening Theme AIZO - Building in opening animation", color: "#8b5cf6" },,
-      { lat: 35.7022, lng: 139.7436, title: "Ramla Hall (Iidabashi Station)", subtitle: "Chapter 138 - Yuki, Yuji and Choso meet", color: "#8b5cf6" },
+      { lat: 35.658, lng: 139.701, title: "JR Shibuya Station Hachiko Exit", subtitle: "Shibuya Incident Arc - Meeting point and story beginning", color: "#8b5cf6" },
+      { lat: 35.6595, lng: 139.7004, title: "Shibuya Scramble Crossing", subtitle: "Shibuya Incident Arc - Center of Curtain; Gagon vs Zenin, Toji meets Megumi, Sukuna vs Megumi", color: "#8b5cf6" },
+      { lat: 35.6591, lng: 139.7034, title: "Shibuya Hikarie", subtitle: "Shibuya Incident Arc - Gojo sealed in Prison Realm; Itadori vs Choso; Sukuna transformation; Nanami vs Mahito", color: "#8b5cf6" },
+      { lat: 35.658, lng: 139.699, title: "Shibuya Mark City", subtitle: "Shibuya Arc - Mirrored entrance in nighttime scenes", color: "#8b5cf6" },
+      { lat: 35.6616, lng: 139.6985, title: "SHIBUYA109", subtitle: "Shibuya Incident Arc - Battleground destroyed multiple times", color: "#8b5cf6" },
+      { lat: 35.6702, lng: 139.7024, title: "Harajuku Station", subtitle: "Episode 3 - Megumi and Yuji wait for Gojo; meet Nobara", color: "#8b5cf6" },
+      { lat: 35.671, lng: 139.7025, title: "Takeshita Street", subtitle: "Episode 3 - Nobara\'s first appearance shopping", color: "#8b5cf6" },
+      { lat: 35.6604, lng: 139.7292, title: "Roppongi Hills", subtitle: "Opening Theme - Nobara with Tokyo Tower backdrop", color: "#8b5cf6" },
+      { lat: 35.678, lng: 139.712, title: "Sendagaya Tunnel", subtitle: "Opening Theme - Megumi kneeling investigating", color: "#8b5cf6" },
+      { lat: 35.7049, lng: 139.6195, title: "Otaguro Park", subtitle: "Maki Zenin - Seeing cursed spirits in pond with glasses", color: "#8b5cf6" },
+      { lat: 35.6668, lng: 139.7624, title: "Don Quijote Ginza Honkan (Pedestrian Bridge)", subtitle: "Chapter 139 - Naoya Zenin fights Yuji and Choso", color: "#8b5cf6" },
+      { lat: 35.7036, lng: 139.7356, title: "Kukyo Hall", subtitle: "Chapter 138/139 - Staircase where Yuji and Choso talk", color: "#8b5cf6" },
+      { lat: 35.6685, lng: 139.765, title: "Courtyard by Marriott Tokyo Ginza Hotel", subtitle: "Chapter 139 - Building where Yuta Okkotsu appears", color: "#8b5cf6" },
+      { lat: 35.6695, lng: 139.7679, title: "Kabuki-za Theatre", subtitle: "Chapter 139 - Street where Yuta and Yuji fight", color: "#8b5cf6" },
+      { lat: 35.6686, lng: 139.6897, title: "Yoyogi Park Art Studio", subtitle: "Opening Theme AIZO - Building in opening animation", color: "#8b5cf6" },
+      { lat: 35.7022, lng: 139.7436, title: "Ramla Hall (Iidabashi Station)", subtitle: "Chapter 138 - Yuki, Yuji and Choso meet", color: "#8b5cf6" }
       ];
 
       // Add POI markers
@@ -105281,7 +105176,7 @@ const TOKYO_WARDS_GEOJSON={
         }).bindPopup(`<strong>${poi.title}</strong><br>${poi.subtitle}`).addTo(map);
       });
 
-      // Ward boundaries - REMOVED per user request, only showing barrier domes
+      // Ward boundaries not needed - only showing barrier domes for Culling Game colonies
       // const wardLayer = L.geoJSON(TOKYO_WARDS_GEOJSON.features, {
       //   style: (feature) => {
       //     const jpName = feature.properties.N03_004;
@@ -105316,11 +105211,12 @@ const TOKYO_WARDS_GEOJSON={
       //   }
       // }).addTo(map);
 
-      // Add Culling Game barrier domes (visual circles)
+      // Add Culling Game barrier domes (visual circles) - Canon locations only
       const barrierDomes = [
         { center: [35.6895, 139.7038], radius: 3000, color: '#6b21a8', name: 'Tokyo Colony No.1 Barrier', ward: '新宿区' },
         { center: [35.6473, 139.7353], radius: 2500, color: '#2563eb', name: 'Tokyo Colony No.2 Barrier', ward: '港区' },
-        { center: [35.6595, 139.7004], radius: 2000, color: '#8b0000', name: 'Shibuya Incident Curtain', ward: '渋谷区' }
+        { center: [35.6595, 139.7004], radius: 2000, color: '#8b0000', name: 'Shibuya Incident Curtain', ward: '渋谷区' },
+        { center: [35.7081, 139.7549], radius: 2000, color: '#059669', name: 'Tokyo Jujutsu High Territory', ward: '文京区' }
       ];
 
       barrierDomes.forEach(barrier => {
@@ -105332,7 +105228,8 @@ const TOKYO_WARDS_GEOJSON={
           fillOpacity: 0.15,
           weight: 1.5, opacity: 0.3,
           dashArray: '10, 10',
-          className: 'barrier-dome'
+          className: 'barrier-dome',
+          interactive: false  // Make barrier non-interactive so POI markers can be clicked
         }).bindPopup(`<strong>${barrier.name}</strong><br>BARRIER ACTIVE`).addTo(map);
 
         // Inner pulsing circle for emphasis
@@ -105342,7 +105239,8 @@ const TOKYO_WARDS_GEOJSON={
           fillColor: barrier.color,
           fillOpacity: 0.3,
           weight: 1.5, opacity: 0.3,
-          className: 'barrier-core'
+          className: 'barrier-core',
+          interactive: false  // Make barrier non-interactive so POI markers can be clicked
         }).addTo(map);
       });
 
