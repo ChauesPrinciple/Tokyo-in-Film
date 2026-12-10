@@ -1943,6 +1943,45 @@ blockquote {
     flex-wrap: wrap;
 }
 
+/* Previous / Next between chapters: quieter buttons above a rule */
+.chapter-nav {
+    padding-top: 2rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.chapter-nav .btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.6rem 1.25rem;
+    font-size: 0.85rem;
+    letter-spacing: 0.08em;
+    box-shadow: none;
+}
+
+.chapter-nav .btn:focus-visible {
+    outline: 2px solid var(--accent-neon-cyan);
+    outline-offset: 3px;
+}
+
+main.container:has(> .textbook-content.reading) > .chapter-nav {
+    max-width: 37.5rem;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+@media (max-width: 600px) {
+    .chapter-nav {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .chapter-nav .btn {
+        justify-content: center;
+        text-align: center;
+    }
+}
+
 .chapter-nav.center {
     justify-content: center;
 }
