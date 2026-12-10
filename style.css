@@ -1140,7 +1140,9 @@ main.container:has(> .textbook-content.reading) > h1 {
     overflow: hidden;
 }
 
-blockquote {
+/* .example-statement: model sentences in exercises; not quotations, same look */
+blockquote,
+.example-statement {
     border-left: 2px solid #555;
     padding-left: 1rem;
     margin: 1.5rem 0;
