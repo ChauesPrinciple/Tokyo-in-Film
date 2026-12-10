@@ -987,6 +987,15 @@ main.container:has(> .textbook-content.reading) > h1 {
     margin-bottom: 1.5rem;
 }
 
+/* "Going Deeper" box headings: at least body size */
+.going-deeper-title {
+    color: var(--accent-neon-cyan);
+    font-size: 1.2rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin: 0 0 0.75rem 0;
+}
+
 /* "On this page" list at the top of long chapters: a quiet list between rules */
 .chapter-contents {
     margin: 2.5rem 0;
