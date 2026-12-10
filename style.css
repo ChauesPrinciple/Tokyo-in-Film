@@ -407,6 +407,17 @@ nav ul li a.active {
     line-height: 1.8;
 }
 
+/* Chapters, journals and scaffolds: a book-like line length (about 70 to 75 characters) */
+.textbook-content.reading {
+    max-width: 37.5rem;
+}
+
+/* Wide tables in a scroll box (the shot list template) keep the old 800px width, centred on the text column */
+.textbook-content.reading > div[style*="overflow-x"]:has(> table) {
+    width: min(50rem, 100vw - 2rem);
+    margin-left: calc(50% - min(25rem, 50vw - 1rem));
+}
+
 .textbook-content p {
     margin-bottom: 1.5rem;
 }
