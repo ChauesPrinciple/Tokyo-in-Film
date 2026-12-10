@@ -477,7 +477,19 @@ def build_page(rel, text):
             body = s.indent_block(render_journey(journey_src), indent, eol)
             block = s.MARK.format(name='journey') + eol + body + eol + indent + s.END_MARK.format(name='journey')
             text = text[:m.start()] + block + text[m.end():]
+    if rel.name not in s.STANDALONE:
+        text = MAIN_RE.sub(_main_target, text, count=1)
     return rehash_assets(rel, text)
+
+
+# The skip link in the nav partial points at #main-content: every templated
+# page's single <main> gets that id and tabindex="-1" so focus can land on it.
+MAIN_RE = re.compile(r'<main\b([^>]*)>')
+
+
+def _main_target(m):
+    attrs = re.sub(r'\s(?:id|tabindex)="[^"]*"', '', m.group(1))
+    return f'<main id="main-content" tabindex="-1"{attrs}>'
 
 
 def main(argv):

@@ -36,6 +36,8 @@ def main():
             for name in ('head', 'nav', 'footer'):
                 if not s.region_re(name).search(text):
                     problems.append(f'{rel}: missing build:{name} region')
+            if '<main id="main-content"' not in text:
+                problems.append(f'{rel}: no <main id="main-content"> for the skip link')
             if 'js/mobile-nav.js' not in text:
                 problems.append(f'{rel}: missing js/mobile-nav.js')
         for target in LINK_RE.findall(text):
