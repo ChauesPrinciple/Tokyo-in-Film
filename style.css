@@ -1712,6 +1712,26 @@ blockquote {
     margin-top: 0;
 }
 
+/* Phones: show every role tab at once in a 2 by 2 grid instead of a strip that scrolls sideways */
+@media (max-width: 600px) {
+    .assign-tabs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        overflow-x: visible;
+        margin-bottom: 0.75rem;
+    }
+
+    .assign-tab {
+        border-radius: 4px;
+        border-bottom: 1px solid rgba(255,255,255,0.2);
+        text-align: center;
+    }
+
+    .assign-panels {
+        border-radius: 8px;
+    }
+}
+
 .assign-del {
     background: rgba(255,0,127,0.06);
     border: 1px solid rgba(255,0,127,0.28);
