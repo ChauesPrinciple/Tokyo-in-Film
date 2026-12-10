@@ -1103,6 +1103,15 @@ main.container:has(> .textbook-content.reading) > h1 {
     background: rgba(255, 0, 127, 0.05);
 }
 
+/* Phones: less padding so prompt lines are not cut to 25 to 30 characters */
+@media (max-width: 600px) {
+    .box-example,
+    .box-exercise,
+    .box-emphasis {
+        padding: 1.1rem 1rem;
+    }
+}
+
 .box-emphasis {
     border-left-color: #ffd700;
     /* Gold for emphasis */
