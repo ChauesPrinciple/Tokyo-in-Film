@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../style.css?v=3604d81d">
+    <link rel="stylesheet" href="../style.css?v=8d4a4ac1">
     <!-- /build:head -->
     <style>
         
@@ -66,18 +66,18 @@
             <h2 style="margin-top: 3rem;">In-Class Assignments</h2>
             <p>These practice assignments help you experiment with different creative roles and make informed decisions for your final Documentary Project. Each group member selects one assignment, using footage from either your documentary or the Infinite Game shared archive. You may explore roles beyond your primary assignment to build versatile production skills.</p>
 
-            <h3 style="margin-bottom: 1rem; color: var(--accent-neon-pink); text-align: center; margin-top: 2rem;">Choose Your Role</h3>
-            <div class="assign-tabs">
-                <div class="assign-tab active" onclick="showAssign('genre')">Genre Emulation</div>
-                <div class="assign-tab" onclick="showAssign('tone')">Tone Flip</div>
-                <div class="assign-tab" onclick="showAssign('remix')">Visual + Rhythm Remix</div>
-                <div class="assign-tab" onclick="showAssign('deconstruct')">Deconstruct</div>
+            <h3 id="choose-role" style="margin-bottom: 1rem; color: var(--accent-neon-pink); text-align: center; margin-top: 2rem;">Choose Your Role</h3>
+            <div class="assign-tabs" role="tablist" aria-labelledby="choose-role">
+                <button type="button" class="assign-tab active" role="tab" id="tab-genre" aria-controls="assign-genre" aria-selected="true" tabindex="0" onclick="showAssign('genre', this)">Genre Emulation</button>
+                <button type="button" class="assign-tab" role="tab" id="tab-tone" aria-controls="assign-tone" aria-selected="false" tabindex="-1" onclick="showAssign('tone', this)">Tone Flip</button>
+                <button type="button" class="assign-tab" role="tab" id="tab-remix" aria-controls="assign-remix" aria-selected="false" tabindex="-1" onclick="showAssign('remix', this)">Visual + Rhythm Remix</button>
+                <button type="button" class="assign-tab" role="tab" id="tab-deconstruct" aria-controls="assign-deconstruct" aria-selected="false" tabindex="-1" onclick="showAssign('deconstruct', this)">Deconstruct</button>
             </div>
 
             <div class="assign-panels">
 
                 <!-- GENRE EMULATION -->
-                <div class="assign-panel active" id="assign-genre">
+                <div class="assign-panel active" id="assign-genre" role="tabpanel" aria-labelledby="tab-genre">
                     <span class="role-tag">Role: Editor</span>
                     <p><em>Match the Mood of a Studied Film</em></p>
                     <p>This assignment challenges you to re-edit footage from the shared class archive to match the tone and style of a specific film we have studied. Drawing inspiration from titles like <em>Howl's Moving Castle</em>, <em>The Fast and the Furious: Tokyo Drift</em>, <em>Bullet Train</em>, or <em>13 Assassins</em>, your goal is to transform everyday visuals into cinematic sequences through pacing, editing rhythm, sound, and light visual effects.</p>
@@ -131,7 +131,7 @@
                 </div>
 
                 <!-- DECONSTRUCTING NARRATIVE -->
-                <div class="assign-panel" id="assign-deconstruct">
+                <div class="assign-panel" id="assign-deconstruct" role="tabpanel" aria-labelledby="tab-deconstruct">
                     <span class="role-tag">Role: VFX Artist</span>
                     <p><em>Postmodern Kaiju Scene</em></p>
                     <p>This assignment challenges you to deconstruct traditional Kaiju storytelling using footage from our class archive and provided Kaiju VFX assets. Instead of following the expected "giant monster = chaos" trope, you will explore what happens when a Kaiju enters a scene, and nobody reacts.</p>
@@ -189,7 +189,7 @@
                 </div>
 
                 <!-- TONE FLIP -->
-                <div class="assign-panel" id="assign-tone">
+                <div class="assign-panel" id="assign-tone" role="tabpanel" aria-labelledby="tab-tone">
                     <span class="role-tag">Role: Sound Designer</span>
                     <p><em>Recut the Mood</em></p>
                     <p>This assignment invites you to explore how editing and sound alone can completely shift the mood of a scene. Using footage from the shared class archive (such as trains, shrine steps, crowds, or choreography), you will re-edit material to give it a radically different emotional tone than it might naturally suggest.</p>
@@ -245,7 +245,7 @@
                 </div>
 
                 <!-- VISUAL + RHYTHM REMIX -->
-                <div class="assign-panel" id="assign-remix">
+                <div class="assign-panel" id="assign-remix" role="tabpanel" aria-labelledby="tab-remix">
                     <span class="role-tag">Role: Colorist</span>
                     <p><em>Edit Like a Music Video</em></p>
                     <p>This assignment invites you to explore how rhythm, pacing, and visual texture can turn everyday moments into cinematic sequences. Using 3–5 shots from the class footage archive (trains, shrine steps, wind in trees, street movement, or figurines), you will craft a visually driven mood piece set to sound.</p>
@@ -305,12 +305,34 @@
             </div><!-- end assign-panels -->
 
             <script>
-                function showAssign(id) {
-                    document.querySelectorAll('.assign-tab').forEach(function(t){ t.classList.remove('active'); });
+                function showAssign(id, tab) {
+                    document.querySelectorAll('.assign-tab').forEach(function(t){
+                        var on = (t === tab);
+                        t.classList.toggle('active', on);
+                        t.setAttribute('aria-selected', on ? 'true' : 'false');
+                        t.tabIndex = on ? 0 : -1;
+                    });
                     document.querySelectorAll('.assign-panel').forEach(function(p){ p.classList.remove('active'); });
-                    event.currentTarget.classList.add('active');
                     document.getElementById('assign-' + id).classList.add('active');
                 }
+                (function(){
+                    var list = document.querySelector('.assign-tabs');
+                    if (!list) return;
+                    list.addEventListener('keydown', function(e){
+                        var tabs = Array.prototype.slice.call(list.querySelectorAll('.assign-tab'));
+                        var i = tabs.indexOf(document.activeElement);
+                        if (i < 0) return;
+                        var next = null;
+                        if (e.key === 'ArrowRight') next = tabs[(i + 1) % tabs.length];
+                        else if (e.key === 'ArrowLeft') next = tabs[(i - 1 + tabs.length) % tabs.length];
+                        else if (e.key === 'Home') next = tabs[0];
+                        else if (e.key === 'End') next = tabs[tabs.length - 1];
+                        if (!next) return;
+                        e.preventDefault();
+                        next.focus();
+                        next.click();
+                    });
+                })();
             </script>
 
             <h3 style="margin-bottom: 1rem; color: var(--accent-neon-pink); text-align: center; margin-top: 3rem;">Choose Your Add On</h3>

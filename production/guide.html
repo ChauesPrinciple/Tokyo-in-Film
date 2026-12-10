@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../style.css?v=3604d81d">
+    <link rel="stylesheet" href="../style.css?v=8d4a4ac1">
     <!-- /build:head -->
     <style>
         
@@ -68,18 +68,18 @@
             <h2 style="margin-top: 3rem;">In-Class Assignments</h2>
             <p>These practice assignments help you experiment with different creative roles and make informed decisions for your final Documentary Project. Each group member selects one assignment, using footage from either your documentary or the Infinite Game shared archive. You may explore roles beyond your primary assignment to build versatile production skills.</p>
 
-            <h3 style="margin-bottom: 1rem; color: var(--accent-neon-pink); text-align: center; margin-top: 2rem;">Choose Your Role</h3>
-            <div class="assign-tabs">
-                <div class="assign-tab active" onclick="showAssign('stock')">Stock Footage</div>
-                <div class="assign-tab" onclick="showAssign('railways')">Railways</div>
-                <div class="assign-tab" onclick="showAssign('choreo')">Choreography</div>
-                <div class="assign-tab" onclick="showAssign('miniatures')">Miniatures <span style="font-size:0.75rem; color:var(--accent-neon-cyan); font-weight:400;">(Advanced)</span></div>
+            <h3 id="choose-role" style="margin-bottom: 1rem; color: var(--accent-neon-pink); text-align: center; margin-top: 2rem;">Choose Your Role</h3>
+            <div class="assign-tabs" role="tablist" aria-labelledby="choose-role">
+                <button type="button" class="assign-tab active" role="tab" id="tab-stock" aria-controls="assign-stock" aria-selected="true" tabindex="0" onclick="showAssign('stock', this)">Stock Footage</button>
+                <button type="button" class="assign-tab" role="tab" id="tab-railways" aria-controls="assign-railways" aria-selected="false" tabindex="-1" onclick="showAssign('railways', this)">Railways</button>
+                <button type="button" class="assign-tab" role="tab" id="tab-choreo" aria-controls="assign-choreo" aria-selected="false" tabindex="-1" onclick="showAssign('choreo', this)">Choreography</button>
+                <button type="button" class="assign-tab" role="tab" id="tab-miniatures" aria-controls="assign-miniatures" aria-selected="false" tabindex="-1" onclick="showAssign('miniatures', this)">Miniatures <span style="font-size:0.75rem; color:var(--accent-neon-cyan); font-weight:400;">(Advanced)</span></button>
             </div>
 
             <div class="assign-panels">
 
                 <!-- SUSTAINABLE STOCK FOOTAGE -->
-                <div class="assign-panel active" id="assign-stock">
+                <div class="assign-panel active" id="assign-stock" role="tabpanel" aria-labelledby="tab-stock">
                     <span class="role-tag">Role: Cinematographer</span>
                     <p>This assignment challenges you to recreate movement-based or atmospheric scenes inspired by Japanese cinema and animation, filmed at real-world Tokyo locations. The focus is on capturing high-quality raw footage that emphasizes visual storytelling, while building a sustainable library of stock footage for future student projects.</p>
                     <p>By drawing inspiration from iconic scenes (whether it is Godzilla emerging near Tokyo Tower, bustling crowds at Shibuya Crossing, or serene moments at Suga Shrine), you will develop an eye for location-based cinematography while learning to adapt cinematic techniques to real-world settings.</p>
@@ -165,7 +165,7 @@
                 </div>
 
                 <!-- TOKYO'S RAILWAYS IN MOTION -->
-                <div class="assign-panel" id="assign-railways">
+                <div class="assign-panel" id="assign-railways" role="tabpanel" aria-labelledby="tab-railways">
                     <span class="role-tag">Role: Camera Operator</span>
                     <p>In this assignment, you will capture cinematic B-roll footage of Tokyo's railway system from a single, designated vantage point. Drawing on compositional techniques and observational detail, your goal is to express the rhythm, movement, and atmosphere of urban transport. This footage will emphasize framing, motion, and lighting to tell a visual story of infrastructure in motion.</p>
                     
@@ -220,7 +220,7 @@
                 </div>
 
                 <!-- CHOREOGRAPHED MOTION -->
-                <div class="assign-panel" id="assign-choreo">
+                <div class="assign-panel" id="assign-choreo" role="tabpanel" aria-labelledby="tab-choreo">
                     <span class="role-tag">Role: Director</span>
                     <p>In this assignment, you will build a professional-quality visual archive by filming either evocative slice-of-life moments or choreographed movement sequences. Drawing from Japanese cinema and animation, your footage should highlight movement, rhythm, and atmosphere. All material will contribute to a shared, reusable class library for current and future creative projects.</p>
 
@@ -303,7 +303,7 @@
                 </div>
 
                 <!-- MINIATURES IN MOTION -->
-                <div class="assign-panel" id="assign-miniatures">
+                <div class="assign-panel" id="assign-miniatures" role="tabpanel" aria-labelledby="tab-miniatures">
                     <span class="role-tag">Role: Production Designer</span>
                     <h3>Miniatures in Motion: Tokyo Reimagined Through Scale</h3>
                     <p>In this assignment, you will create a professional-quality visual archive using figurines or models (e.g., Gundam, Godzilla, Ultraman, Evangelion units) to reframe Tokyo's real-world environments through forced perspective, staging, and cinematic composition. Your footage will explore how scale, architecture, and urban life interact when seen through the eyes of iconic fictional giants or mech miniatures.</p>
@@ -381,12 +381,34 @@
             </div><!-- end assign-panels -->
 
             <script>
-                function showAssign(id) {
-                    document.querySelectorAll('.assign-tab').forEach(function(t){ t.classList.remove('active'); });
+                function showAssign(id, tab) {
+                    document.querySelectorAll('.assign-tab').forEach(function(t){
+                        var on = (t === tab);
+                        t.classList.toggle('active', on);
+                        t.setAttribute('aria-selected', on ? 'true' : 'false');
+                        t.tabIndex = on ? 0 : -1;
+                    });
                     document.querySelectorAll('.assign-panel').forEach(function(p){ p.classList.remove('active'); });
-                    event.currentTarget.classList.add('active');
                     document.getElementById('assign-' + id).classList.add('active');
                 }
+                (function(){
+                    var list = document.querySelector('.assign-tabs');
+                    if (!list) return;
+                    list.addEventListener('keydown', function(e){
+                        var tabs = Array.prototype.slice.call(list.querySelectorAll('.assign-tab'));
+                        var i = tabs.indexOf(document.activeElement);
+                        if (i < 0) return;
+                        var next = null;
+                        if (e.key === 'ArrowRight') next = tabs[(i + 1) % tabs.length];
+                        else if (e.key === 'ArrowLeft') next = tabs[(i - 1 + tabs.length) % tabs.length];
+                        else if (e.key === 'Home') next = tabs[0];
+                        else if (e.key === 'End') next = tabs[tabs.length - 1];
+                        if (!next) return;
+                        e.preventDefault();
+                        next.focus();
+                        next.click();
+                    });
+                })();
             </script>
 
             <h3 style="margin-bottom: 1rem; color: var(--accent-neon-pink); text-align: center; margin-top: 3rem;">Choose Your Add On</h3>

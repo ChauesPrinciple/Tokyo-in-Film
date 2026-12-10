@@ -1651,6 +1651,8 @@ blockquote {
 }
 
 .assign-tab {
+    font-family: inherit;
+    line-height: inherit;
     padding: 0.5rem 1.1rem;
     border: 1px solid rgba(255,255,255,0.2);
     border-radius: 4px 4px 0 0;
@@ -1665,6 +1667,11 @@ blockquote {
 .assign-tab:hover {
     color: #fff;
     border-color: rgba(255,255,255,0.4);
+}
+
+.assign-tab:focus-visible {
+    outline: 2px solid var(--accent-neon-cyan);
+    outline-offset: 2px;
 }
 
 .assign-tab.active {
