@@ -24,6 +24,8 @@
         // Create Tooltip Element
         const tooltip = document.createElement('div');
         tooltip.className = 'glossary-tooltip';
+        tooltip.id = 'glossary-tooltip';
+        tooltip.setAttribute('role', 'tooltip');
         document.body.appendChild(tooltip);
 
         // Target content areas (exclude nav, footer, etc.)
@@ -48,8 +50,10 @@
             }
             tooltip.innerHTML = content;
             tooltip.style.display = 'block';
+            if (currentTooltipTerm && currentTooltipTerm !== term) currentTooltipTerm.removeAttribute('aria-describedby');
             tooltipVisible = true;
             currentTooltipTerm = term;
+            term.setAttribute('aria-describedby', 'glossary-tooltip');
 
             // Positioning
             const rect = term.getBoundingClientRect();
@@ -69,12 +73,28 @@
         }
 
         function hideTooltip() {
+            if (currentTooltipTerm) currentTooltipTerm.removeAttribute('aria-describedby');
             tooltip.style.display = 'none';
             tooltipVisible = false;
             currentTooltipTerm = null;
         }
 
         document.querySelectorAll('.glossary-term').forEach(term => {
+            // Keyboard: each term is a focusable control that shows its definition
+            term.setAttribute('tabindex', '0');
+            term.setAttribute('role', 'button');
+            term.addEventListener('focus', () => showTooltip(term));
+            term.addEventListener('blur', () => { if (currentTooltipTerm === term) hideTooltip(); });
+            term.addEventListener('keydown', e => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    if (tooltipVisible && currentTooltipTerm === term) hideTooltip();
+                    else showTooltip(term);
+                } else if (e.key === 'Escape' && tooltipVisible) {
+                    hideTooltip();
+                }
+            });
+
             // Desktop hover
             term.addEventListener('mouseenter', e => showTooltip(e.target));
             term.addEventListener('mouseleave', hideTooltip);
