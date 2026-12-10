@@ -963,6 +963,65 @@ nav ul li a,
     transform: translateY(-3px);
 }
 
+/* "On this page" list at the top of long chapters: a quiet list between rules */
+.chapter-contents {
+    margin: 2.5rem 0;
+    padding: 1rem 0 1.25rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.chapter-contents-title {
+    margin: 0 0 0.5rem;
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #a0a0a0;
+}
+
+.chapter-contents ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.chapter-contents li {
+    margin: 0;
+    padding: 0;
+}
+
+.chapter-contents li::before {
+    content: none;
+}
+
+.chapter-contents a {
+    display: block;
+    line-height: 1.45;
+    padding: 0.4rem 0;
+    color: #d0d0d0;
+    text-decoration: none;
+}
+
+.chapter-contents a:hover {
+    color: var(--accent-neon-cyan);
+}
+
+.chapter-contents a:focus-visible {
+    outline: 2px solid var(--accent-neon-cyan);
+    outline-offset: 2px;
+}
+
+/* Anchored headings clear the fixed header */
+.textbook-content h2[id] {
+    scroll-margin-top: 90px;
+}
+
+@media (max-width: 600px) {
+    .chapter-contents a {
+        padding: 0.65rem 0;
+    }
+}
+
 .toc-number {
     display: inline-block;
     background: var(--accent-dark-blue);

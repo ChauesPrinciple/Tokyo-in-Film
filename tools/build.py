@@ -477,9 +477,32 @@ def build_page(rel, text):
             body = s.indent_block(render_journey(journey_src), indent, eol)
             block = s.MARK.format(name='journey') + eol + body + eol + indent + s.END_MARK.format(name='journey')
             text = text[:m.start()] + block + text[m.end():]
+    # "On this page" list, on chapters that carry a build:toc region.
+    rx = s.region_re('toc')
+    m = rx.search(text)
+    if m:
+        line_start = text.rfind('\n', 0, m.start()) + 1
+        indent = text[line_start:m.start()]
+        body = s.indent_block(render_toc(text), indent, eol)
+        block = s.MARK.format(name='toc') + eol + body + eol + indent + s.END_MARK.format(name='toc')
+        text = text[:m.start()] + block + text[m.end():]
     if rel.name not in s.STANDALONE:
         text = MAIN_RE.sub(_main_target, text, count=1)
     return rehash_assets(rel, text)
+
+
+# Contents list: the page's own <h2 id> headings, text used verbatim.
+TOC_H2_RE = re.compile(r'<h2 id="([\w-]+)">([^<]+)</h2>')
+
+
+def render_toc(text):
+    items = TOC_H2_RE.findall(text)
+    lines = ['<div class="chapter-contents" role="navigation" aria-labelledby="chapter-contents-title">',
+             '    <p class="chapter-contents-title" id="chapter-contents-title">On this page</p>',
+             '    <ul>']
+    lines += [f'        <li><a href="#{hid}">{label}</a></li>' for hid, label in items]
+    lines += ['    </ul>', '</div>']
+    return '\n'.join(lines)
 
 
 # The skip link in the nav partial points at #main-content: every templated
