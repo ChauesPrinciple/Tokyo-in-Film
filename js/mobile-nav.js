@@ -51,16 +51,3 @@ document.addEventListener('keydown', (e) => {
         mobileMenu.focus();
     }
 });
-
-// Reduced motion: looping banner and hero videos hold their first frame
-const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-function holdVideos() {
-    if (!reduceMotion.matches) return;
-    document.querySelectorAll('video[autoplay]').forEach((v) => {
-        v.autoplay = false;
-        v.pause();
-        try { v.currentTime = 0; } catch (e) { /* not loaded yet */ }
-    });
-}
-holdVideos();
-if (reduceMotion.addEventListener) reduceMotion.addEventListener('change', holdVideos);
