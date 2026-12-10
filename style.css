@@ -999,6 +999,27 @@ main.container:has(> .textbook-content.reading) > h1 {
     margin-bottom: 1.5rem;
 }
 
+/* Phones: instructional figures and long headings stay inside the column.
+   Several chapter images carry an inline max-width of 400 to 450px, wider
+   than a phone column, so they were cut off by the column's clip. */
+@media (max-width: 600px) {
+    .textbook-content img[style*="max-width"],
+    .textbook-content figure {
+        max-width: 100% !important;
+        height: auto !important;
+    }
+
+    .textbook-content figure {
+        margin-left: 0;
+        margin-right: 0;
+    }
+
+    main h2 {
+        overflow-wrap: break-word;
+        max-width: 100%;
+    }
+}
+
 /* "Going Deeper" box headings: at least body size */
 .going-deeper-title {
     color: var(--accent-neon-cyan);
