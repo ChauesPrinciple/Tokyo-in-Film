@@ -150,8 +150,29 @@ nav .logo::after {
     transition: transform 0.3s ease;
 }
 
-nav .logo:hover::after {
+nav .logo:hover::after,
+nav .logo.active::after {
     transform: rotate(180deg);
+}
+
+/* Site switcher: a real button, styled as the wordmark */
+.logo-toggle {
+    background: none;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    font: inherit;
+    color: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.logo-toggle:focus-visible {
+    outline: 2px solid var(--accent-neon-cyan);
+    outline-offset: 4px;
 }
 
 .dropdown-menu {
@@ -656,81 +677,119 @@ footer {
     box-sizing: border-box;
 }
 
-/* Mobile Navigation & Responsive Fixes */
+/* Keep each nav label and the wordmark on one line */
+nav ul li a,
+.logo-toggle {
+    white-space: nowrap;
+}
+
+/* Laptop widths: tighten the bar so seven links fit on one line */
+@media (min-width: 1101px) and (max-width: 1439px) {
+    nav {
+        padding: 1rem 1.25rem;
+    }
+
+    nav .logo {
+        font-size: 1.3rem;
+        letter-spacing: 0.12em;
+    }
+
+    .nav-list {
+        gap: 1.25rem;
+    }
+
+    nav ul li a {
+        font-size: 0.8rem;
+        letter-spacing: 0.05em;
+    }
+}
+
+/* Mobile navigation: the seven links crowd the bar below 1100px */
+@media (max-width: 1100px) {
+    nav {
+        height: 60px;
+        padding: 0 1rem;
+    }
+
+    .dropdown-menu {
+        position: fixed;
+        top: 60px;
+        left: 0;
+        right: 0;
+        width: auto;
+        border-radius: 0;
+        border-left: none;
+        border-right: none;
+    }
+
+    /* Hamburger Menu */
+    .menu-toggle {
+        display: block;
+        cursor: pointer;
+    }
+
+    .menu-toggle .bar {
+        display: block;
+        width: 25px;
+        height: 3px;
+        margin: 5px auto;
+        -webkit-transition: all 0.3s ease-in-out;
+        transition: all 0.3s ease-in-out;
+        background-color: white;
+    }
+
+    /* Mobile Nav List */
+    .nav-list {
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        top: 60px;
+        /* Adjust based on navbar height */
+        left: -100%;
+        width: 100%;
+        height: calc(100vh - 60px);
+        background-color: rgba(5, 5, 5, 0.98);
+        text-align: center;
+        box-shadow: 0 10px 27px rgba(0, 0, 0, 0.05);
+        padding-top: 2rem;
+        gap: 1.5rem;
+        visibility: hidden;
+        transition: left 0.3s, visibility 0s linear 0.3s;
+    }
+
+    .nav-list.active {
+        left: 0;
+        visibility: visible;
+        transition: left 0.3s, visibility 0s;
+    }
+
+    .nav-list li a {
+        display: inline-block;
+        padding: 0.5rem 1rem;
+    }
+
+    .nav-list li {
+        margin: 0;
+    }
+
+    /* Hamburger Animation */
+    .menu-toggle.is-active .bar:nth-child(2) {
+        opacity: 0;
+    }
+
+    .menu-toggle.is-active .bar:nth-child(1) {
+        transform: translateY(8px) rotate(45deg);
+    }
+
+    .menu-toggle.is-active .bar:nth-child(3) {
+        transform: translateY(-8px) rotate(-45deg);
+    }
+}
+
+/* Responsive Fixes */
 @media (max-width: 768px) {
     h1 {
         font-size: 2.2rem;
-    }
-
-    nav {
-        height: 60px;
-        padding: 0 1rem;
-    }
-
-    .dropdown-menu {
-        position: fixed;
-        top: 60px;
-        left: 0;
-        right: 0;
-        width: auto;
-        border-radius: 0;
-        border-left: none;
-        border-right: none;
-    }
-
-    /* Hamburger Menu */
-    .menu-toggle {
-        display: block;
-        cursor: pointer;
-    }
-
-    .menu-toggle .bar {
-        display: block;
-        width: 25px;
-        height: 3px;
-        margin: 5px auto;
-        -webkit-transition: all 0.3s ease-in-out;
-        transition: all 0.3s ease-in-out;
-        background-color: white;
-    }
-
-    /* Mobile Nav List */
-    .nav-list {
-        display: flex;
-        flex-direction: column;
-        position: fixed;
-        top: 60px;
-        /* Adjust based on navbar height */
-        left: -100%;
-        width: 100%;
-        height: calc(100vh - 60px);
-        background-color: rgba(5, 5, 5, 0.98);
-        text-align: center;
-        transition: 0.3s;
-        box-shadow: 0 10px 27px rgba(0, 0, 0, 0.05);
-        padding-top: 2rem;
-        gap: 1.5rem;
-    }
-
-    .nav-list.active {
-        left: 0;
-    }
-
-    .nav-list li {
-        margin: 0;
-    }
-
-    /* Hamburger Animation */
-    .menu-toggle.is-active .bar:nth-child(2) {
-        opacity: 0;
-    }
-
-    .menu-toggle.is-active .bar:nth-child(1) {
-        transform: translateY(8px) rotate(45deg);
-    }
-
-    .menu-toggle.is-active .bar:nth-child(3) {
-        transform: translateY(-8px) rotate(-45deg);
     }
 
     /* Grid & Layout Adjustments */
