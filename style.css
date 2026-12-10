@@ -963,6 +963,25 @@ nav ul li a,
     transform: translateY(-3px);
 }
 
+/* Chapter opening: number, title and any label sit on the reading column,
+   in line with the banner, intro and sections below them */
+main.container:has(> .textbook-content.reading) > .toc-number,
+main.container:has(> .textbook-content.reading) > .assignment-label,
+main.container:has(> .textbook-content.reading) > h1,
+main.container:has(> .textbook-content.reading) > h1 + p {
+    margin-left: max(0px, calc((100% - 37.5rem) / 2));
+    max-width: 37.5rem;
+}
+
+main.container:has(> .textbook-content.reading) > .toc-number + .assignment-label {
+    margin-left: 0.5rem;
+}
+
+main.container:has(> .textbook-content.reading) > h1 {
+    font-size: clamp(2rem, 6vw, 3rem);
+    margin-bottom: 1.5rem;
+}
+
 /* "On this page" list at the top of long chapters: a quiet list between rules */
 .chapter-contents {
     margin: 2.5rem 0;
