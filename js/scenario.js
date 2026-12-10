@@ -36,7 +36,7 @@
 .tif-proceed:hover:not(:disabled){background:#fff}
 .tif-proceed:disabled{opacity:.35;cursor:not-allowed}
 .tif-start,.tif-end{text-align:center;padding:1.5rem 0 2rem;width:100%;max-width:600px;margin:0 auto}
-.tif-start h2,.tif-end h2{color:#00f5ff;font-family:'Cinzel',sans-serif;font-size:1.5rem;margin-bottom:.75rem}
+.tif-start h2,.tif-end h2{color:#00f5ff;font-family:'Cinzel',sans-serif;font-size:clamp(1.75rem,5vw,2.5rem);margin-bottom:.75rem}
 .tif-start p,.tif-end p{color:#aaa;margin-bottom:1.8rem;max-width:540px;margin-left:auto;margin-right:auto}
 .tif-start-btn{padding:.75rem 2.2rem;background:#d6125a;color:#fff;border:none;border-radius:30px;font-weight:700;font-size:.95rem;cursor:pointer;letter-spacing:.05em;text-transform:uppercase;transition:background .15s}
 .tif-start-btn:hover{background:#b80f4d}
