@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../style.css?v=03b8e8db">
+    <link rel="stylesheet" href="../style.css?v=aa83d011">
     <!-- /build:head -->
     <style>
         
@@ -46,11 +46,19 @@
             gap: 0.75rem;
         }
 
+        .checkbox-list label {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            cursor: pointer;
+        }
+
         .checkbox-list input[type="checkbox"] {
-            width: 18px;
-            height: 18px;
+            flex: none;
+            width: 24px;
+            height: 24px;
             accent-color: var(--accent-neon-cyan);
-            margin-top: 3px;
+            margin: 0;
         }
         
         @media print {
@@ -141,10 +149,10 @@
 
             <p style="margin-top: 1.5rem; font-weight: bold;">Before moving on, confirm that the logline:</p>
             <ul class="checkbox-list">
-                <li><input type="checkbox"> Can be staged in the location you identified</li>
-                <li><input type="checkbox"> Expresses emotion through action rather than explanation</li>
-                <li><input type="checkbox"> Defines a conflict that can be shown visually</li>
-                <li><input type="checkbox"> Fits within a single beat rather than a full arc</li>
+                <li><label><input type="checkbox"> Can be staged in the location you identified</label></li>
+                <li><label><input type="checkbox"> Expresses emotion through action rather than explanation</label></li>
+                <li><label><input type="checkbox"> Defines a conflict that can be shown visually</label></li>
+                <li><label><input type="checkbox"> Fits within a single beat rather than a full arc</label></li>
             </ul>
 
             <h2>Section 3: Write Only What the Camera Can Show</h2>
@@ -170,10 +178,10 @@
 
             <p style="margin-top: 1.5rem; font-weight: bold;">Checklist before moving on:</p>
             <ul class="checkbox-list">
-                <li><input type="checkbox"> Can the camera film each action exactly as written?</li>
-                <li><input type="checkbox"> Does each action represent a clear change, not a repeated motion?</li>
-                <li><input type="checkbox"> Can you imagine where the camera would be for each moment?</li>
-                <li><input type="checkbox"> Does the sequence contain a beginning, shift, and end?</li>
+                <li><label><input type="checkbox"> Can the camera film each action exactly as written?</label></li>
+                <li><label><input type="checkbox"> Does each action represent a clear change, not a repeated motion?</label></li>
+                <li><label><input type="checkbox"> Can you imagine where the camera would be for each moment?</label></li>
+                <li><label><input type="checkbox"> Does the sequence contain a beginning, shift, and end?</label></li>
             </ul>
 
             <h2>Section 4: Storyboard to Solve Problems Before Shooting</h2>
@@ -204,20 +212,20 @@
 
             <ul class="checkbox-list">
                 <li>
-                    <input type="checkbox"> <strong>Angle reference</strong> from the original scene added
+                    <label><input type="checkbox"> <strong>Angle reference</strong> from the original scene added</label>
                 </li>
                 <li>
-                    <input type="checkbox"> <strong>Lighting reference</strong> from the original scene added
+                    <label><input type="checkbox"> <strong>Lighting reference</strong> from the original scene added</label>
                 </li>
                 <li>
-                    <input type="checkbox"> <strong>Mood / color reference</strong> from the original scene added
+                    <label><input type="checkbox"> <strong>Mood / color reference</strong> from the original scene added</label>
                 </li>
                 <li>
-                    <input type="checkbox"> <strong>Composition reference</strong> from the original scene added
+                    <label><input type="checkbox"> <strong>Composition reference</strong> from the original scene added</label>
                 </li>
                 <li>
-                    <input type="checkbox"> <strong>Framing distance/style reference</strong> from the original scene
-                    added
+                    <label><input type="checkbox"> <strong>Framing distance/style reference</strong> from the original scene
+                    added</label>
                 </li>
             </ul>
 

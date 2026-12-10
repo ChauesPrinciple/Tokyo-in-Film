@@ -303,6 +303,11 @@ nav ul li a.active {
     transition: color 0.3s ease;
     display: flex;
     align-items: center;
+    justify-content: center;
+    /* 44px hit area around the 20px glyph without moving it */
+    min-width: 44px;
+    min-height: 44px;
+    margin: -10px -12px;
     padding-top: 2px;
     text-decoration: none;
     position: relative;

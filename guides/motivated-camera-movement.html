@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../style.css?v=03b8e8db">
+    <link rel="stylesheet" href="../style.css?v=aa83d011">
     <!-- /build:head -->
     <style>
         
@@ -42,11 +42,19 @@
             gap: 0.75rem;
         }
 
+        .checkbox-list label {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            cursor: pointer;
+        }
+
         .checkbox-list input[type="checkbox"] {
-            width: 18px;
-            height: 18px;
+            flex: none;
+            width: 24px;
+            height: 24px;
             accent-color: var(--accent-neon-cyan);
-            margin-top: 3px;
+            margin: 0;
         }
 
         .option-grid {
@@ -166,15 +174,15 @@
                 ends:</p>
 
             <ul class="checkbox-list">
-                <li><input type="checkbox"> Where everyone is in space (distance, angles, trapped paths)</li>
-                <li><input type="checkbox"> Where the immediate threat is</li>
-                <li><input type="checkbox"> Who has advantage or disadvantage right now</li>
-                <li><input type="checkbox"> What the hero intends to do</li>
-                <li><input type="checkbox"> What damage has occurred</li>
-                <li><input type="checkbox"> What limitation now exists (injury, rule, loss)</li>
-                <li><input type="checkbox"> What decision the hero has made</li>
-                <li><input type="checkbox"> Other: <span
-                        style="border-bottom: 1px solid #666; display: inline-block; width: 200px;"></span></li>
+                <li><label><input type="checkbox"> Where everyone is in space (distance, angles, trapped paths)</label></li>
+                <li><label><input type="checkbox"> Where the immediate threat is</label></li>
+                <li><label><input type="checkbox"> Who has advantage or disadvantage right now</label></li>
+                <li><label><input type="checkbox"> What the hero intends to do</label></li>
+                <li><label><input type="checkbox"> What damage has occurred</label></li>
+                <li><label><input type="checkbox"> What limitation now exists (injury, rule, loss)</label></li>
+                <li><label><input type="checkbox"> What decision the hero has made</label></li>
+                <li><label><input type="checkbox"> Other: <span
+                        style="border-bottom: 1px solid #666; display: inline-block; width: 200px;"></span></label></li>
             </ul>
 
             <label class="form-label" for="wf1">State it clearly in one sentence:</label>
@@ -225,13 +233,13 @@
             <p>Select what must stay visible <strong>during this exchange</strong>, or the information will be lost:</p>
 
             <ul class="checkbox-list">
-                <li><input type="checkbox"> Bodies</li>
-                <li><input type="checkbox"> Hands</li>
-                <li><input type="checkbox"> Weapons</li>
-                <li><input type="checkbox"> Direction of movement</li>
-                <li><input type="checkbox"> Distance between characters</li>
-                <li><input type="checkbox"> Point of impact</li>
-                <li><input type="checkbox"> Entry / exit paths</li>
+                <li><label><input type="checkbox"> Bodies</label></li>
+                <li><label><input type="checkbox"> Hands</label></li>
+                <li><label><input type="checkbox"> Weapons</label></li>
+                <li><label><input type="checkbox"> Direction of movement</label></li>
+                <li><label><input type="checkbox"> Distance between characters</label></li>
+                <li><label><input type="checkbox"> Point of impact</label></li>
+                <li><label><input type="checkbox"> Entry / exit paths</label></li>
             </ul>
 
             <div class="sentence-fill">
@@ -249,9 +257,9 @@
             <h2>Student Confirmation</h2>
             <p>I can point to:</p>
             <ul class="checkbox-list">
-                <li><input type="checkbox"> The information that changed</li>
-                <li><input type="checkbox"> The camera behavior that communicates it</li>
-                <li><input type="checkbox"> What had to stay visible for that to work</li>
+                <li><label><input type="checkbox"> The information that changed</label></li>
+                <li><label><input type="checkbox"> The camera behavior that communicates it</label></li>
+                <li><label><input type="checkbox"> What had to stay visible for that to work</label></li>
             </ul>
 
             <div class="download-section">
