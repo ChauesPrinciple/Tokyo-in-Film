@@ -1488,8 +1488,9 @@ blockquote {
 
 /* Student Quote Styling */
 .student-quote {
-    background: linear-gradient(135deg, rgba(255, 0, 127, 0.05), rgba(0, 243, 255, 0.03));
-    border-left: 3px solid var(--accent-neon-pink);
+    /* Neutral frame: the pink rule belongs to the prompt boxes */
+    background: rgba(255, 255, 255, 0.04);
+    border-left: 3px solid #8a93a0;
     padding: 1.5rem 2rem;
     margin: 2rem 0;
     border-radius: 0 8px 8px 0;
@@ -1502,7 +1503,7 @@ blockquote {
     top: 0.5rem;
     left: 0.75rem;
     font-size: 3rem;
-    color: rgba(255, 0, 127, 0.3);
+    color: rgba(255, 255, 255, 0.22);
     font-family: Georgia, serif;
     line-height: 1;
 }
@@ -1514,10 +1515,25 @@ blockquote {
     padding-left: 1.5rem;
 }
 
+/* Phones: upright, lighter text; long italic runs are hard to read narrow */
+@media (max-width: 600px) {
+    .student-quote {
+        padding: 1.25rem 1rem;
+    }
+
+    .student-quote p {
+        font-style: normal;
+        color: #e8e8e8;
+        padding-left: 1.25rem;
+    }
+}
+
 .student-quote footer {
     font-size: 0.85rem;
-    color: #888;
-    padding-left: 1.5rem;
+    color: #8a8a8a;
+    /* undo the site footer's padding, centring and top margin */
+    padding: 0 0 0 1.5rem;
+    text-align: left;
     margin-top: 0.5rem;
     border-top: none;
 }
