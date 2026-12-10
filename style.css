@@ -15,6 +15,16 @@
     font-display: swap;
 }
 
+/* SDGlitch draws È as a plain E, so "Mise-en-Scène" lost its accent in
+   titles. Declared after the main face, this one wins for È/è only. */
+@font-face {
+    font-family: 'SDGlitch';
+    src: local('Impact'), local('Haettenschweiler'), local('Arial Black'), local('Arial Bold');
+    font-weight: normal;
+    font-style: normal;
+    unicode-range: U+00C8, U+00E8;
+}
+
 :root {
     --bg-color: #050505;
     --text-color: #e0e0e0;
