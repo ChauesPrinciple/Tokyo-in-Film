@@ -426,7 +426,7 @@ footer {
     border-top: 1px solid rgba(255, 255, 255, 0.1);
     padding: 3rem 2rem;
     text-align: center;
-    color: #666;
+    color: #8a8a8a;
     font-size: 0.9rem;
     margin-top: 4rem;
 }
@@ -533,7 +533,7 @@ footer {
 
 .film-slide-director {
     font-size: 0.85rem;
-    color: #666;
+    color: #8a8a8a;
     margin: 0;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -1095,6 +1095,11 @@ blockquote {
     text-decoration: underline dotted var(--accent-neon-cyan);
     color: #fff;
     transition: color 0.2s;
+}
+
+.role-tag .glossary-term,
+.role-tag .glossary-term:hover {
+    color: inherit;
 }
 
 .glossary-term:hover {
@@ -2379,7 +2384,7 @@ blockquote {
 .filmography-list .fg-meta {
     display: block;
     font-size: 0.75rem;
-    color: #6a7280;
+    color: #8a93a0;
 }
 
 .course-filmography .fg-note {

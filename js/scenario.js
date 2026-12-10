@@ -38,8 +38,8 @@
 .tif-start,.tif-end{text-align:center;padding:1.5rem 0 2rem;width:100%;max-width:600px;margin:0 auto}
 .tif-start h2,.tif-end h2{color:#00f5ff;font-family:'Cinzel',sans-serif;font-size:1.5rem;margin-bottom:.75rem}
 .tif-start p,.tif-end p{color:#aaa;margin-bottom:1.8rem;max-width:540px;margin-left:auto;margin-right:auto}
-.tif-start-btn{padding:.75rem 2.2rem;background:#ff2d78;color:#fff;border:none;border-radius:30px;font-weight:700;font-size:.95rem;cursor:pointer;letter-spacing:.05em;text-transform:uppercase;transition:background .15s}
-.tif-start-btn:hover{background:#ff5599}
+.tif-start-btn{padding:.75rem 2.2rem;background:#d6125a;color:#fff;border:none;border-radius:30px;font-weight:700;font-size:.95rem;cursor:pointer;letter-spacing:.05em;text-transform:uppercase;transition:background .15s}
+.tif-start-btn:hover{background:#b80f4d}
 .tif-restart{padding:.5rem 1.6rem;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.18);border-radius:30px;color:#ccd;font-size:.9rem;cursor:pointer;transition:all .15s}
 .tif-restart:hover{background:rgba(255,255,255,.1)}
 @media(max-width:600px){.tif-scenario{padding:1.1rem}.tif-opts,.tif-tf{flex-direction:column}}
