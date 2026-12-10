@@ -461,7 +461,7 @@ nav ul li a.active {
 .card-link {
     color: var(--accent-neon-pink);
     text-transform: uppercase;
-    font-size: 0.8rem;
+    font-size: 0.875rem;
     font-weight: 700;
     letter-spacing: 0.1em;
 }
@@ -566,7 +566,7 @@ footer {
 
 .film-slide-number {
     font-family: 'Inter', sans-serif;
-    font-size: 0.7rem;
+    font-size: 0.8125rem;
     color: var(--accent-neon-pink);
     letter-spacing: 0.25em;
     text-transform: uppercase;
@@ -593,7 +593,7 @@ footer {
 
 .film-slide-genre {
     font-family: 'Inter', sans-serif;
-    font-size: 0.65rem;
+    font-size: 0.8rem;
     letter-spacing: 0.2em;
     text-transform: uppercase;
     color: var(--accent-neon-cyan);
@@ -630,10 +630,12 @@ footer {
     background: transparent;
     border: 1px solid var(--accent-neon-cyan);
     color: var(--accent-neon-cyan);
-    padding: 0.5rem 1.5rem;
+    padding: 0.5rem 1.25rem;
+    min-height: 44px;
+    white-space: nowrap;
     cursor: pointer;
     font-family: 'Inter', sans-serif;
-    font-size: 0.75rem;
+    font-size: 0.85rem;
     letter-spacing: 0.12em;
     text-transform: uppercase;
     transition: background 0.3s, color 0.3s;
@@ -2686,13 +2688,13 @@ main.container:has(> .textbook-content.reading) > .chapter-nav {
 
 .filmography-list .fg-meta {
     display: block;
-    font-size: 0.75rem;
+    font-size: 0.85rem;
     color: #8a93a0;
 }
 
 .course-filmography .fg-note {
     margin: 0 0 0.5rem;
-    font-size: 0.74rem;
+    font-size: 0.85rem;
     color: #6a7280;
 }
 
