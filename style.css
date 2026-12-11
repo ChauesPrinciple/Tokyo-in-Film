@@ -63,19 +63,34 @@ body::before {
     opacity: 0.05;
 }
 
-/* Typography */
+/* Typography
+   Headings use Inter, the face of the phase page titles (2026-12-11).
+   SDGlitch stays only on the home and textbook cover title (.cover-title)
+   and the logo. */
 h1 {
-    font-family: 'SDGlitch', sans-serif;
+    font-family: var(--font-body);
     font-size: 4rem;
-    text-shadow: 0 0 10px rgba(0, 243, 255, 0.5);
+    font-weight: 600;
+    line-height: 1.08;
+    letter-spacing: -0.035em;
     margin-bottom: 1rem;
+    color: #fff;
+    text-wrap: balance;
+}
+
+.hero h1.cover-title {
+    font-family: 'SDGlitch', sans-serif;
+    font-weight: normal;
+    line-height: 1.2;
+    text-shadow: 0 0 10px rgba(0, 243, 255, 0.5);
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    color: #fff;
 }
 
 h2 {
-    font-family: 'Cinzel', serif;
+    font-family: var(--font-body);
+    font-weight: 600;
+    letter-spacing: -0.02em;
     font-size: 2.5rem;
     border-bottom: 2px solid var(--accent-neon-pink);
     display: inline-block;
@@ -3073,7 +3088,7 @@ blockquote,
 main.container:has(> .textbook-content > .chapter-contents) > h1 {
     font-size: 4rem;
     line-height: 1.05;
-    letter-spacing: 0.05em;
+    letter-spacing: -0.035em;
     margin-top: 0;
     margin-bottom: 2.75rem;
 }
