@@ -4076,6 +4076,231 @@ main:has(#choose-role) h6 {
     }
 }
 
+/* Phase landing page photos (2026-12-11): edited photos inside the
+   storyboard frames, the monitor tiles, and the post-production program
+   monitor. Text stays on a dark scrim so it keeps its contrast. */
+.phase-photo {
+    position: absolute;
+    z-index: 0;
+    display: block;
+    overflow: hidden;
+    pointer-events: none;
+    background: #0d0f12;
+}
+
+.phase-photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: filter 0.3s ease, transform 0.2s ease-out;
+}
+
+.phase-pre .phase-photo {
+    top: 12px;
+    right: 12px;
+    left: 12px;
+    height: 126px;
+}
+
+.phase-pre .phase-photo img {
+    filter: brightness(0.62) saturate(0.85);
+}
+
+.phase-pre .toc-item:hover .phase-photo img,
+.phase-pre .toc-item:focus-visible .phase-photo img,
+.phase-pre .toc-item.is-active .phase-photo img {
+    filter: brightness(0.92) saturate(1);
+}
+
+.phase-pre .phase-sequence .toc-item::before {
+    z-index: 1;
+}
+
+.phase-pre .phase-motion {
+    z-index: 1;
+}
+
+.phase-pre .phase-sequence .toc-item::after,
+.phase-pre .phase-sequence .toc-number {
+    z-index: 2;
+}
+
+.phase-pre .phase-sequence .toc-number {
+    padding: 0.05em 0.4em;
+    background: rgba(7, 9, 11, 0.72);
+}
+
+.phase-production .phase-photo {
+    inset: 0;
+}
+
+.phase-production .phase-photo::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(7, 8, 10, 0.94) 0%, rgba(7, 8, 10, 0.6) 48%, rgba(7, 8, 10, 0.2) 100%);
+}
+
+.phase-production .phase-photo img {
+    filter: brightness(0.7) saturate(0.85);
+    transform: scale(1.08) translate(
+        calc(var(--camera-x) * -10px),
+        calc(var(--camera-y) * -8px)
+    );
+}
+
+.phase-production .toc-item:nth-child(2) .phase-photo img { object-position: 50% 12%; }
+.phase-production .toc-item:nth-child(4) .phase-photo img { object-position: 50% 75%; }
+
+.phase-production .phase-sequence .toc-item:nth-child(1) .toc-number {
+    top: 24%;
+    left: 82%;
+}
+
+.phase-production .toc-item:hover .phase-photo img,
+.phase-production .toc-item:focus-visible .phase-photo img,
+.phase-production .toc-item.is-active .phase-photo img {
+    filter: brightness(0.95) saturate(1);
+}
+
+.phase-production .phase-motion {
+    z-index: 1;
+}
+
+.phase-production .phase-sequence .toc-number,
+.phase-production .phase-sequence .toc-item h3,
+.phase-production .phase-sequence .toc-item p {
+    z-index: 2;
+}
+
+.phase-production .phase-sequence .toc-item h3,
+.phase-production .phase-sequence .toc-item p {
+    position: relative;
+}
+
+.phase-production .phase-sequence .toc-item p {
+    color: rgba(236, 236, 236, 0.82);
+}
+
+.phase-production .phase-sequence .toc-item::before,
+.phase-production .phase-sequence .toc-item::after {
+    z-index: 3;
+}
+
+.phase-post-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 500px);
+    gap: clamp(1.5rem, 4vw, 3rem);
+    align-items: end;
+    margin-bottom: clamp(2.5rem, 6vw, 4.5rem);
+}
+
+.phase-post-top .phase-hero {
+    margin-bottom: 0;
+}
+
+.program-monitor {
+    margin: 0;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: #0b0c0f;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+}
+
+.program-monitor-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.45rem 0.75rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    color: rgba(224, 224, 224, 0.75);
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.program-monitor-dots {
+    display: flex;
+    gap: 5px;
+}
+
+.program-monitor-dots span {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.22);
+}
+
+.program-monitor-dots span:first-child {
+    background: var(--accent-neon-pink);
+}
+
+.program-monitor-screen {
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: #000;
+}
+
+.program-monitor-screen img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.program-monitor-scrub {
+    position: relative;
+    height: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    background:
+        repeating-linear-gradient(90deg, transparent 0 calc(5% - 1px), rgba(255, 255, 255, 0.2) calc(5% - 1px) 5%) bottom / 100% 6px no-repeat;
+}
+
+.program-monitor-scrub::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: calc(7% + (var(--active-card) * 20%));
+    background: color-mix(in srgb, var(--accent-neon-cyan) 22%, transparent);
+    transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.program-monitor-scrub span {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(7% + (var(--active-card) * 20%));
+    width: 2px;
+    background: #fff;
+    box-shadow: 0 0 8px rgba(255, 255, 255, 0.5);
+    transition: left 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (max-width: 800px) {
+    .phase-post-top {
+        grid-template-columns: 1fr;
+        gap: 1.75rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .phase-photo img {
+        transition: none;
+        transform: none;
+    }
+
+    .phase-production .phase-photo img {
+        transform: scale(1.08);
+    }
+
+    .program-monitor-scrub::before,
+    .program-monitor-scrub span {
+        transition: none;
+    }
+}
+
 /* Stage overview workspaces */
 .stage-guide {
     --stage-accent: var(--accent-neon-cyan);
