@@ -2013,65 +2013,68 @@ blockquote,
     padding: 0 2rem 4rem;
 }
 
-/* Previous / Next between pages: one quiet style on every chapter, scaffold
-   and phase guide. Two fixed columns (Previous left, Next right) centred on
-   the 37.5rem reading width; long labels wrap inside their own button, so the
-   pair never stacks above phone width. */
+/* Previous / Next between pages (Figma design): a thin rule across the
+   content area, then two plain uppercase text links, Previous at the far
+   left and Next at the far right. No box, border, background or glow. */
 .chapter-nav {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1rem;
-    align-items: stretch;
-    max-width: 37.5rem;
-    margin: 4rem auto 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem 2.5rem;
+    margin: 5rem 0 2rem;
     padding-top: 2rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.chapter-nav .btn,
+.chapter-nav .btn:hover {
+    background: none;
+    border: none;
+    box-shadow: none;
 }
 
 .chapter-nav .btn {
-    display: flex;
+    display: inline-flex;
     align-items: center;
     min-height: 44px;
-    padding: 0.6rem 1rem;
+    padding: 0;
     font-size: 0.85rem;
-    line-height: 1.35;
-    letter-spacing: 0.08em;
-    white-space: normal;
-    overflow-wrap: break-word;
-    box-shadow: none;
-}
-
-.chapter-nav .btn:first-child {
-    grid-column: 1;
-    justify-content: flex-start;
-    text-align: left;
+    line-height: 1.5;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #b8b8b8;
+    text-decoration: none;
+    text-underline-offset: 0.35em;
+    transition: color 0.2s ease;
 }
 
 .chapter-nav .btn:last-child:not(:first-child) {
-    grid-column: 2;
-    justify-content: flex-end;
+    margin-left: auto;
     text-align: right;
+    justify-content: flex-end;
 }
 
-.chapter-nav .btn:hover {
-    box-shadow: none;
-}
-
+.chapter-nav .btn:hover,
 .chapter-nav .btn:focus-visible {
-    outline: 2px solid var(--accent-neon-cyan);
-    outline-offset: 3px;
+    color: var(--accent-neon-cyan);
+    text-decoration: underline;
+    outline: none;
 }
 
 @media (max-width: 600px) {
     .chapter-nav {
-        grid-template-columns: 1fr;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.25rem;
+        margin-top: 4rem;
     }
 
-    .chapter-nav .btn:first-child,
+    .chapter-nav .btn,
     .chapter-nav .btn:last-child:not(:first-child) {
-        grid-column: 1;
-        justify-content: center;
-        text-align: center;
+        width: 100%;
+        margin-left: 0;
+        text-align: left;
+        justify-content: flex-start;
     }
 }
 
