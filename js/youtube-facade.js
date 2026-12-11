@@ -18,7 +18,8 @@
     function getStartTime(src) {
         if (!src) return '';
         var m = src.match(/[?&]start=(\d+)/);
-        return m ? '&start=' + m[1] : '';
+        var e = src.match(/[?&]end=(\d+)/);
+        return (m ? '&start=' + m[1] : '') + (e ? '&end=' + e[1] : '');
     }
 
     function buildThumbnailUrl(videoId) {
