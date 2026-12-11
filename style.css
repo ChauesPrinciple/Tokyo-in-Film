@@ -2953,3 +2953,26 @@ main.container:has(> .textbook-content > .chapter-contents) > h1 {
         padding: 0.35rem 0;
     }
 }
+
+/* Phase guides (pages with the role chooser): Figma Make v6 section
+   headings, with every lower heading kept smaller so the order holds. */
+main:has(#choose-role) h2 {
+    font-size: 1.5rem;
+    color: var(--accent-neon-cyan);
+    border-bottom: 1px solid rgba(0, 243, 255, 0.3);
+    padding-bottom: 0.5rem;
+    margin-top: 2.5rem;
+}
+
+main:has(#choose-role) h3 {
+    font-size: 1.25rem;
+}
+
+main:has(#choose-role) h4 {
+    font-size: 1.1rem;
+}
+
+main:has(#choose-role) h5,
+main:has(#choose-role) h6 {
+    font-size: 0.95rem;
+}
