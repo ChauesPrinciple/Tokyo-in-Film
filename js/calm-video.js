@@ -1,9 +1,11 @@
 /* Calm background video: hero and chapter-banner loops.
  *
- * The markup carries a poster and no autoplay, so without JavaScript (or
- * with reduced motion) the reader sees a still frame. This script:
+ * The markup carries a poster and no autoplay, so without JavaScript the
+ * reader sees a still frame. This script:
  *   - plays a loop only while it is on screen,
- *   - leaves it on the poster when the OS asks for reduced motion,
+ *   - plays even when the OS asks for reduced motion: the owner asked for
+ *     these loops to play (Windows with animation effects off reports
+ *     reduced motion, and froze them); the Pause button is the way to stop,
  *   - adds a "Pause video" / "Play video" text button (WCAG 2.2.2),
  *   - remembers a pause for the rest of the visit, on every page.
  */
@@ -23,12 +25,9 @@
         try { sessionStorage.setItem(KEY, value); } catch (e) { /* private mode */ }
     }
 
-    // Reader's own choice wins; otherwise follow the OS motion setting.
+    // Only the reader's own Pause stops the loops.
     function wantsMotion() {
-        var s = storedPause();
-        if (s === 'yes') return false;
-        if (s === 'no') return true;
-        return !reduce.matches;
+        return storedPause() !== 'yes';
     }
 
     var items = [];
