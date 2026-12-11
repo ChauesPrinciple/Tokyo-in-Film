@@ -3105,6 +3105,15 @@ main.container:has(> .textbook-content > .chapter-contents) > h1 {
     padding-left: 2rem;
 }
 
+.textbook-content .chapter-contents ul ul {
+    margin: 0.45rem 0 0;
+    padding-left: 1.25rem;
+}
+
+.textbook-content h3[id] {
+    scroll-margin-top: 90px;
+}
+
 .textbook-content .chapter-contents a {
     padding: 0;
     font-size: 0.95rem;

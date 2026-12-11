@@ -492,15 +492,55 @@ def build_page(rel, text):
 
 
 # Contents list: the page's own <h2 id> headings, text used verbatim.
+# A chapter with fewer than three h2s also lists its content h3s that carry
+# an id (plain or "going-deeper-title"; widget and quiz titles are left out),
+# nested under the h2 above them; an h3 marked aria-level="2", or one with no
+# h2 above it, is listed at the top level. Fewer than three entries in all:
+# no list.
 TOC_H2_RE = re.compile(r'<h2 id="([\w-]+)">([^<]+)</h2>')
+TOC_HEAD_RE = re.compile(r'<h([23])((?:\s+[\w-]+="[^"]*")*)\s*>([^<]+)</h\1>')
+ATTR_RE = re.compile(r'([\w-]+)="([^"]*)"')
+
+
+def toc_entries(text):
+    h2s = TOC_H2_RE.findall(text)
+    if len(h2s) >= 3:
+        return [(hid, label, []) for hid, label in h2s]
+    entries = []
+    for m in TOC_HEAD_RE.finditer(text):
+        level, attrs, label = m.group(1), dict(ATTR_RE.findall(m.group(2))), m.group(3)
+        hid = attrs.get('id')
+        if not hid:
+            continue
+        if level == '2':
+            if set(attrs) == {'id'}:
+                entries.append((hid, label, []))
+            continue
+        if 'style' in attrs or attrs.get('class', 'going-deeper-title') != 'going-deeper-title':
+            continue
+        if attrs.get('aria-level') == '2' or not entries:
+            entries.append((hid, label, []))
+        else:
+            entries[-1][2].append((hid, label))
+    return entries
 
 
 def render_toc(text):
-    items = TOC_H2_RE.findall(text)
+    entries = toc_entries(text)
+    if sum(1 + len(subs) for _, _, subs in entries) < 3:
+        return ''
     lines = ['<div class="chapter-contents" role="navigation" aria-labelledby="chapter-contents-title">',
              '    <p class="chapter-contents-title" id="chapter-contents-title">On this page</p>',
              '    <ul>']
-    lines += [f'        <li><a href="#{hid}">{label}</a></li>' for hid, label in items]
+    for hid, label, subs in entries:
+        if not subs:
+            lines.append(f'        <li><a href="#{hid}">{label}</a></li>')
+            continue
+        lines.append(f'        <li><a href="#{hid}">{label}</a>')
+        lines.append('            <ul>')
+        lines += [f'                <li><a href="#{sid}">{slabel}</a></li>' for sid, slabel in subs]
+        lines.append('            </ul>')
+        lines.append('        </li>')
     lines += ['    </ul>', '</div>']
     return '\n'.join(lines)
 
