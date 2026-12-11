@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../style.css?v=b882cacb">
+    <link rel="stylesheet" href="../style.css?v=8192a5ed">
     <!-- /build:head -->
     <style>
         
@@ -50,7 +50,7 @@
         </ul>
     </nav>
     <!-- /build:nav -->
-    <main id="main-content" tabindex="-1" class="container" style="padding-top: 100px;">
+    <main id="main-content" tabindex="-1" class="container stage-guide stage-guide-production">
         <span class="toc-number">2.1</span>
         <h1>Production Stage</h1>
         <div class="textbook-content">
@@ -62,19 +62,19 @@
                 and apply what you learn directly to your own film, developing key production skills like camera work,
                 blocking, and managing the shooting schedule.</p>
 
-            <div id="scenario-prod" style="max-width:800px;margin:2.5rem auto 0;"></div>
-            <script src="../js/scenario.js?v=46f72af2"></script>
+            <div id="scenario-prod" class="stage-scenario"></div>
+            <script src="../js/scenario.js?v=b3054893"></script>
             <script src="prod-guide.js"></script>
 
-            <h2 style="margin-top: 3rem;">In-Class Assignments</h2>
+            <h2 id="stage-assignments">In-Class Assignments</h2>
             <p>These practice assignments help you experiment with different creative roles and make informed decisions for your final Documentary Project. Each group member selects one assignment, using footage from either your documentary or the Infinite Game shared archive. You may explore roles beyond your primary assignment to build versatile production skills.</p>
 
-            <h3 id="choose-role" style="margin-bottom: 1rem; color: var(--accent-neon-pink); text-align: center; margin-top: 2rem;">Choose Your Role</h3>
+            <h3 id="choose-role" class="stage-role-heading">Choose Your Role</h3>
             <div class="assign-tabs" role="tablist" aria-labelledby="choose-role">
-                <button type="button" class="assign-tab active" role="tab" id="tab-stock" aria-controls="assign-stock" aria-selected="true" tabindex="0" onclick="showAssign('stock', this)">Stock Footage</button>
-                <button type="button" class="assign-tab" role="tab" id="tab-railways" aria-controls="assign-railways" aria-selected="false" tabindex="-1" onclick="showAssign('railways', this)">Railways</button>
-                <button type="button" class="assign-tab" role="tab" id="tab-choreo" aria-controls="assign-choreo" aria-selected="false" tabindex="-1" onclick="showAssign('choreo', this)">Choreography</button>
-                <button type="button" class="assign-tab" role="tab" id="tab-miniatures" aria-controls="assign-miniatures" aria-selected="false" tabindex="-1" onclick="showAssign('miniatures', this)">Miniatures <span style="font-size:0.75rem; color:var(--accent-neon-cyan); font-weight:400;">(Advanced)</span></button>
+                <button type="button" class="assign-tab active" role="tab" id="tab-stock" aria-controls="assign-stock" aria-selected="true" tabindex="0" data-assign="stock">Stock Footage</button>
+                <button type="button" class="assign-tab" role="tab" id="tab-railways" aria-controls="assign-railways" aria-selected="false" tabindex="-1" data-assign="railways">Railways</button>
+                <button type="button" class="assign-tab" role="tab" id="tab-choreo" aria-controls="assign-choreo" aria-selected="false" tabindex="-1" data-assign="choreo">Choreography</button>
+                <button type="button" class="assign-tab" role="tab" id="tab-miniatures" aria-controls="assign-miniatures" aria-selected="false" tabindex="-1" data-assign="miniatures">Miniatures <span style="font-size:0.75rem; color:var(--accent-neon-cyan); font-weight:400;">(Advanced)</span></button>
             </div>
 
             <div class="assign-panels">
@@ -381,38 +381,8 @@
 
             </div><!-- end assign-panels -->
 
-            <script>
-                function showAssign(id, tab) {
-                    document.querySelectorAll('.assign-tab').forEach(function(t){
-                        var on = (t === tab);
-                        t.classList.toggle('active', on);
-                        t.setAttribute('aria-selected', on ? 'true' : 'false');
-                        t.tabIndex = on ? 0 : -1;
-                    });
-                    document.querySelectorAll('.assign-panel').forEach(function(p){ p.classList.remove('active'); });
-                    document.getElementById('assign-' + id).classList.add('active');
-                }
-                (function(){
-                    var list = document.querySelector('.assign-tabs');
-                    if (!list) return;
-                    list.addEventListener('keydown', function(e){
-                        var tabs = Array.prototype.slice.call(list.querySelectorAll('.assign-tab'));
-                        var i = tabs.indexOf(document.activeElement);
-                        if (i < 0) return;
-                        var next = null;
-                        if (e.key === 'ArrowRight') next = tabs[(i + 1) % tabs.length];
-                        else if (e.key === 'ArrowLeft') next = tabs[(i - 1 + tabs.length) % tabs.length];
-                        else if (e.key === 'Home') next = tabs[0];
-                        else if (e.key === 'End') next = tabs[tabs.length - 1];
-                        if (!next) return;
-                        e.preventDefault();
-                        next.focus();
-                        next.click();
-                    });
-                })();
-            </script>
 
-            <h2 style="display: table; margin: 3rem auto 1rem; color: var(--accent-neon-pink); text-align: center;">Choose Your Add On</h2>
+            <h2 id="stage-addons" class="stage-addons-heading">Choose Your Add On</h2>
             <div class="forms-grid">
                 <div class="card-form">
                     <h3>Add On: Geometry Worksheet</h3>
@@ -457,6 +427,7 @@
     <!-- /build:footer -->
     <script src="../js/glossary.js?v=71b7e607"></script>
     <script src="../js/mobile-nav.js?v=a1f0bbb8"></script>
+    <script src="../js/stage-guide.js?v=e8113a2f"></script>
     <script src="../js/calm-video.js?v=8c854e40"></script>
 </body>
 

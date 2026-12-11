@@ -3196,3 +3196,1991 @@ main:has(#choose-role) h5,
 main:has(#choose-role) h6 {
     font-size: 0.95rem;
 }
+
+/* ===== Phase pages, adapted from the Figma Make version (2026-12-11) =====
+   Landing pages: .phase-index (js/phase-index.js). Guides: .stage-guide
+   (js/stage-guide.js). Copied from Figma's style.css, scoped to those classes. */
+/* Cinematic phase indexes */
+.phase-index {
+    --phase-accent: var(--accent-neon-cyan);
+    --phase-secondary: var(--accent-neon-pink);
+    --active-card: 0;
+    max-width: 1180px;
+    min-height: 100vh;
+    padding-top: clamp(7.5rem, 12vw, 9rem);
+    padding-bottom: clamp(4rem, 8vw, 7rem);
+}
+
+.phase-hero {
+    position: relative;
+    max-width: 920px;
+    padding: 0 0 clamp(2rem, 5vw, 3.5rem);
+    margin-bottom: clamp(2.5rem, 6vw, 4.5rem);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.phase-hero::after {
+    content: "";
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: clamp(80px, 14vw, 160px);
+    height: 2px;
+    background: var(--phase-accent);
+}
+
+.phase-hero h1 {
+    max-width: 850px;
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    font-weight: 600;
+    line-height: 1.02;
+    letter-spacing: -0.045em;
+    text-transform: none;
+    text-shadow: none;
+    text-wrap: balance;
+}
+
+.phase-hero .lead {
+    max-width: 580px;
+    margin: 1.25rem 0 0;
+    color: rgba(224, 224, 224, 0.7);
+    font-size: clamp(1rem, 1.8vw, 1.2rem);
+}
+
+.phase-sequence {
+    position: relative;
+}
+
+.phase-sequence .toc-item {
+    position: relative;
+    z-index: 2;
+    min-width: 0;
+    text-decoration: none;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: #0b0c0f;
+    box-shadow: none;
+    opacity: 0;
+    transform: translateY(12px);
+    transition:
+        opacity 0.45s ease,
+        transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.2s ease,
+        background-color 0.2s ease;
+}
+
+.phase-index.is-ready .phase-sequence .toc-item {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.phase-index.is-ready .phase-sequence .toc-item:nth-child(2) { transition-delay: 0.05s; }
+.phase-index.is-ready .phase-sequence .toc-item:nth-child(3) { transition-delay: 0.1s; }
+.phase-index.is-ready .phase-sequence .toc-item:nth-child(4) { transition-delay: 0.15s; }
+.phase-index.is-ready .phase-sequence .toc-item:nth-child(5) { transition-delay: 0.2s; }
+.phase-index.is-ready .phase-sequence .toc-item:nth-child(6) { transition-delay: 0.25s; }
+
+.phase-sequence .toc-item:hover,
+.phase-sequence .toc-item:focus-visible,
+.phase-sequence .toc-item.is-active {
+    border-color: var(--phase-accent);
+    background: #101216;
+    transform: translateY(-2px);
+}
+
+.phase-sequence .toc-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 3.25rem;
+    min-height: 2rem;
+    margin-bottom: 1.5rem;
+    border: 1px solid color-mix(in srgb, var(--phase-accent) 55%, transparent);
+    background: transparent;
+    color: var(--phase-accent);
+    letter-spacing: 0.1em;
+}
+
+.phase-sequence .toc-item h3 {
+    margin: 0 0 0.65rem;
+    color: #fff;
+    font-size: clamp(1.15rem, 2vw, 1.4rem);
+    line-height: 1.25;
+    text-wrap: balance;
+}
+
+.phase-sequence .toc-item p {
+    margin: 0;
+    color: rgba(224, 224, 224, 0.65);
+    line-height: 1.6;
+}
+
+.phase-motion,
+.phase-motion span {
+    position: absolute;
+    display: block;
+    pointer-events: none;
+}
+
+.phase-path {
+    position: absolute;
+    z-index: 1;
+    pointer-events: none;
+}
+
+/* Pre-production: a storyboard board with frame and caption anatomy. */
+.phase-pre .phase-sequence {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1rem, 2vw, 1.5rem);
+    padding: clamp(1rem, 2.5vw, 2rem);
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background:
+        linear-gradient(rgba(0, 243, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 243, 255, 0.035) 1px, transparent 1px),
+        #07090b;
+    background-size: 28px 28px;
+}
+
+.phase-pre .phase-sequence .toc-item {
+    min-height: 300px;
+    padding: 0 1.5rem 1.5rem;
+    display: grid;
+    grid-template-rows: 150px auto 1fr;
+    align-items: start;
+    background: #0d0f12;
+}
+
+.phase-pre .phase-sequence .toc-item::before {
+    content: "";
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    left: 12px;
+    height: 126px;
+    border: 1px solid rgba(0, 243, 255, 0.25);
+    background:
+        linear-gradient(90deg, transparent 49.8%, rgba(0, 243, 255, 0.1) 50%, transparent 50.2%),
+        linear-gradient(transparent 49.8%, rgba(0, 243, 255, 0.1) 50%, transparent 50.2%),
+        radial-gradient(circle at 70% 38%, rgba(0, 243, 255, 0.12), transparent 24%);
+    transition: border-color 0.2s ease, background-position 0.35s ease;
+}
+
+.phase-pre .phase-sequence .toc-item::after {
+    content: "";
+    position: absolute;
+    top: 126px;
+    left: 24px;
+    width: 36px;
+    height: 24px;
+    border-left: 1px solid var(--phase-accent);
+    border-bottom: 1px solid var(--phase-accent);
+    opacity: 0;
+    transform: translate(-5px, 5px);
+    transition: opacity 0.2s ease, transform 0.25s ease;
+}
+
+.phase-pre .phase-sequence .toc-item:hover::before,
+.phase-pre .phase-sequence .toc-item:focus-visible::before,
+.phase-pre .phase-sequence .toc-item.is-active::before {
+    border-color: var(--phase-accent);
+    background-position: 3px -2px;
+}
+
+.phase-pre .phase-sequence .toc-item:hover::after,
+.phase-pre .phase-sequence .toc-item:focus-visible::after,
+.phase-pre .phase-sequence .toc-item.is-active::after {
+    opacity: 1;
+    transform: translate(0);
+}
+
+.phase-pre .phase-sequence .toc-number {
+    position: relative;
+    z-index: 1;
+    align-self: center;
+    justify-self: center;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    border: 0;
+    font-size: 2rem;
+    font-weight: 300;
+    letter-spacing: -0.04em;
+    text-shadow: 0 0 18px rgba(0, 243, 255, 0.35);
+}
+
+.phase-pre .phase-motion {
+    z-index: 0;
+    top: 12px;
+    right: 12px;
+    left: 12px;
+    height: 126px;
+    overflow: hidden;
+}
+
+.phase-pre .phase-motion span {
+    color: var(--phase-accent);
+    animation-play-state: paused;
+}
+
+.phase-pre .toc-item:hover .phase-motion span,
+.phase-pre .toc-item:focus-visible .phase-motion span,
+.phase-pre .toc-item.is-active .phase-motion span {
+    animation-play-state: running;
+}
+
+/* Planning path */
+.phase-pre .toc-item:nth-child(1) .phase-motion span:nth-child(1) {
+    top: 74px;
+    left: 10%;
+    width: 80%;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.32;
+    transform: rotate(-12deg) scaleX(0.35);
+    animation: phase-plan-line 2.8s ease-in-out infinite alternate;
+}
+
+.phase-pre .toc-item:nth-child(1) .phase-motion span:nth-child(2),
+.phase-pre .toc-item:nth-child(1) .phase-motion span:nth-child(3) {
+    width: 9px;
+    height: 9px;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    background: #0d0f12;
+}
+
+.phase-pre .toc-item:nth-child(1) .phase-motion span:nth-child(2) {
+    top: 83px;
+    left: 16%;
+}
+
+.phase-pre .toc-item:nth-child(1) .phase-motion span:nth-child(3) {
+    top: 49px;
+    left: 74%;
+    animation: phase-node-pulse 1.8s ease-in-out infinite;
+}
+
+/* Looking / aperture */
+.phase-pre .toc-item:nth-child(2) .phase-motion span:nth-child(1) {
+    top: 24px;
+    left: calc(50% - 39px);
+    width: 78px;
+    height: 78px;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    opacity: 0.38;
+    animation: phase-aperture 6s linear infinite;
+}
+
+.phase-pre .toc-item:nth-child(2) .phase-motion span:nth-child(1)::before,
+.phase-pre .toc-item:nth-child(2) .phase-motion span:nth-child(1)::after {
+    content: "";
+    position: absolute;
+    inset: 12px;
+    border: 1px solid currentColor;
+    transform: rotate(45deg);
+}
+
+.phase-pre .toc-item:nth-child(2) .phase-motion span:nth-child(1)::after {
+    inset: 24px;
+    border-radius: 50%;
+}
+
+.phase-pre .toc-item:nth-child(2) .phase-motion span:nth-child(2),
+.phase-pre .toc-item:nth-child(2) .phase-motion span:nth-child(3) {
+    top: 62px;
+    left: 13%;
+    width: 74%;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.18;
+}
+
+.phase-pre .toc-item:nth-child(2) .phase-motion span:nth-child(3) {
+    transform: rotate(90deg);
+}
+
+/* Script beats */
+.phase-pre .toc-item:nth-child(3) .phase-motion span {
+    left: 18%;
+    height: 2px;
+    background: currentColor;
+    opacity: 0.3;
+    transform-origin: left;
+    animation: phase-script-line 2.4s ease-in-out infinite alternate;
+}
+
+.phase-pre .toc-item:nth-child(3) .phase-motion span:nth-child(1) {
+    top: 39px;
+    width: 64%;
+}
+
+.phase-pre .toc-item:nth-child(3) .phase-motion span:nth-child(2) {
+    top: 62px;
+    width: 46%;
+    animation-delay: 0.25s;
+}
+
+.phase-pre .toc-item:nth-child(3) .phase-motion span:nth-child(3) {
+    top: 85px;
+    width: 56%;
+    animation-delay: 0.5s;
+}
+
+/* Mise-en-scene / moving light */
+.phase-pre .toc-item:nth-child(4) .phase-motion span:nth-child(1) {
+    inset: -40px 18% -30px;
+    background: conic-gradient(from 210deg, transparent, rgba(0, 243, 255, 0.2), transparent 32%);
+    transform-origin: 50% 100%;
+    animation: phase-light-sweep 3.8s ease-in-out infinite alternate;
+}
+
+.phase-pre .toc-item:nth-child(4) .phase-motion span:nth-child(2),
+.phase-pre .toc-item:nth-child(4) .phase-motion span:nth-child(3) {
+    bottom: 21px;
+    width: 28px;
+    height: 38px;
+    border: 1px solid currentColor;
+    opacity: 0.28;
+}
+
+.phase-pre .toc-item:nth-child(4) .phase-motion span:nth-child(2) { left: 25%; }
+.phase-pre .toc-item:nth-child(4) .phase-motion span:nth-child(3) { right: 25%; height: 52px; }
+
+/* Lens rings */
+.phase-pre .toc-item:nth-child(5) .phase-motion span {
+    top: 50%;
+    left: 50%;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    opacity: 0.25;
+    transform: translate(-50%, -50%);
+}
+
+.phase-pre .toc-item:nth-child(5) .phase-motion span:nth-child(1) {
+    width: 90px;
+    height: 90px;
+    border-style: dashed;
+    animation: phase-lens-spin 8s linear infinite;
+}
+
+.phase-pre .toc-item:nth-child(5) .phase-motion span:nth-child(2) {
+    width: 58px;
+    height: 58px;
+    animation: phase-lens-breathe 2.6s ease-in-out infinite alternate;
+}
+
+.phase-pre .toc-item:nth-child(5) .phase-motion span:nth-child(3) {
+    width: 14px;
+    height: 14px;
+    background: currentColor;
+    opacity: 0.18;
+}
+
+/* Juxtaposed movement */
+.phase-pre .toc-item:nth-child(6) .phase-motion span:nth-child(1),
+.phase-pre .toc-item:nth-child(6) .phase-motion span:nth-child(2) {
+    top: 22px;
+    bottom: 22px;
+    width: 34%;
+    border: 1px solid currentColor;
+    opacity: 0.24;
+}
+
+.phase-pre .toc-item:nth-child(6) .phase-motion span:nth-child(1) {
+    left: 12%;
+    animation: phase-contrast-left 2.5s ease-in-out infinite alternate;
+}
+
+.phase-pre .toc-item:nth-child(6) .phase-motion span:nth-child(2) {
+    right: 12%;
+    animation: phase-contrast-right 2.5s ease-in-out infinite alternate;
+}
+
+.phase-pre .toc-item:nth-child(6) .phase-motion span:nth-child(3) {
+    top: 16px;
+    bottom: 16px;
+    left: 50%;
+    width: 1px;
+    background: currentColor;
+    opacity: 0.34;
+}
+
+.phase-pre .phase-sequence .toc-item h3 {
+    margin: 1.35rem 0 0.65rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.phase-pre .phase-sequence .toc-item p {
+    align-self: end;
+}
+
+.phase-pre .phase-path {
+    top: 50%;
+    right: 0;
+    left: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(0, 243, 255, 0.35), transparent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 1s 0.2s ease;
+}
+
+.phase-pre.is-ready .phase-path {
+    transform: scaleX(1);
+}
+
+/* Production: a monitor-style contact sheet with a dominant setup. */
+.phase-production {
+    --phase-accent: var(--accent-neon-pink);
+}
+
+.phase-production .phase-sequence {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(180px, auto));
+    gap: clamp(1rem, 2vw, 1.5rem);
+    padding: clamp(1rem, 2.5vw, 2rem);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: #07080a;
+}
+
+.phase-production .phase-sequence .toc-item {
+    --camera-x: 0;
+    --camera-y: 0;
+    min-height: 180px;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    overflow: hidden;
+    background:
+        linear-gradient(rgba(255, 0, 127, 0.065) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 0, 127, 0.065) 1px, transparent 1px),
+        radial-gradient(circle at 70% 28%, rgba(255, 0, 127, 0.1), transparent 26%),
+        #0b0c0f;
+    background-size: 100% 33.333%, 33.333% 100%, auto, auto;
+}
+
+.phase-production .phase-motion {
+    z-index: 0;
+    inset: -8%;
+    overflow: hidden;
+    transform: translate(
+        calc(var(--camera-x) * 14px),
+        calc(var(--camera-y) * 10px)
+    );
+    transition: transform 0.2s ease-out;
+}
+
+.phase-production .phase-motion span:nth-child(1) {
+    top: -10%;
+    right: 0;
+    left: 0;
+    height: 1px;
+    opacity: 0;
+    background: linear-gradient(90deg, transparent, var(--phase-accent), transparent);
+    box-shadow: 0 0 16px var(--phase-accent);
+}
+
+.phase-production .toc-item:hover .phase-motion span:nth-child(1),
+.phase-production .toc-item:focus-visible .phase-motion span:nth-child(1),
+.phase-production .toc-item.is-active .phase-motion span:nth-child(1) {
+    opacity: 0.5;
+    animation: phase-camera-scan 2.6s linear infinite;
+}
+
+.phase-production .phase-motion span:nth-child(2) {
+    top: calc(38% + (var(--camera-y) * 20px));
+    left: calc(67% + (var(--camera-x) * 24px));
+    width: 7px;
+    height: 7px;
+    border: 1px solid var(--phase-accent);
+    border-radius: 50%;
+    opacity: 0.42;
+    transition: top 0.2s ease-out, left 0.2s ease-out;
+}
+
+.phase-production .phase-motion span:nth-child(3) {
+    top: 38%;
+    left: 67%;
+    width: 70px;
+    height: 70px;
+    border: 1px solid color-mix(in srgb, var(--phase-accent) 25%, transparent);
+    border-radius: 50%;
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.65);
+}
+
+.phase-production .toc-item:hover .phase-motion span:nth-child(3),
+.phase-production .toc-item:focus-visible .phase-motion span:nth-child(3),
+.phase-production .toc-item.is-active .phase-motion span:nth-child(3) {
+    animation: phase-focus-pulse 1.8s ease-out infinite;
+}
+
+.phase-production .phase-sequence .toc-item:nth-child(1) {
+    grid-column: 1 / span 2;
+    grid-row: 1 / span 2;
+    min-height: 380px;
+}
+
+.phase-production .phase-sequence .toc-item:nth-child(2) {
+    grid-column: 3;
+    grid-row: 1;
+}
+
+.phase-production .phase-sequence .toc-item:nth-child(3) {
+    grid-column: 3;
+    grid-row: 2;
+}
+
+.phase-production .phase-sequence .toc-item:nth-child(4) {
+    grid-column: 1;
+    grid-row: 3;
+}
+
+.phase-production .phase-sequence .toc-item:nth-child(5) {
+    grid-column: 2 / span 2;
+    grid-row: 3;
+}
+
+.phase-production .phase-sequence .toc-number {
+    position: absolute;
+    top: 1.25rem;
+    left: 1.25rem;
+    margin: 0;
+    background: rgba(7, 8, 10, 0.78);
+}
+
+.phase-production .phase-sequence .toc-item:nth-child(1) .toc-number {
+    top: 48%;
+    left: 50%;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    font-size: clamp(3rem, 7vw, 5.5rem);
+    font-weight: 300;
+    letter-spacing: -0.05em;
+    opacity: 0.38;
+    text-shadow: 0 0 28px rgba(255, 0, 127, 0.4);
+    transform: translate(-50%, -50%);
+    transition: opacity 0.2s ease, transform 0.3s ease;
+}
+
+.phase-production .phase-sequence .toc-item:nth-child(1):hover .toc-number,
+.phase-production .phase-sequence .toc-item:nth-child(1):focus-visible .toc-number,
+.phase-production .phase-sequence .toc-item:nth-child(1).is-active .toc-number {
+    opacity: 0.78;
+    transform: translate(-50%, -50%) scale(1.04);
+}
+
+.phase-production .phase-sequence .toc-item h3 {
+    max-width: 24ch;
+    margin-top: 4rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.phase-production .phase-sequence .toc-item:nth-child(1) h3 {
+    font-size: clamp(1.5rem, 3vw, 2.15rem);
+}
+
+.phase-production .phase-sequence .toc-item::before,
+.phase-production .phase-sequence .toc-item::after {
+    content: "";
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    opacity: 0;
+    transition: opacity 0.2s ease, transform 0.25s ease;
+}
+
+.phase-production .phase-sequence .toc-item::before {
+    top: 12px;
+    left: 12px;
+    border-top: 1px solid var(--phase-accent);
+    border-left: 1px solid var(--phase-accent);
+    transform: translate(-5px, -5px);
+}
+
+.phase-production .phase-sequence .toc-item::after {
+    right: 12px;
+    bottom: 12px;
+    border-right: 1px solid var(--phase-accent);
+    border-bottom: 1px solid var(--phase-accent);
+    transform: translate(5px, 5px);
+}
+
+.phase-production .phase-sequence .toc-item:hover::before,
+.phase-production .phase-sequence .toc-item:hover::after,
+.phase-production .phase-sequence .toc-item:focus-visible::before,
+.phase-production .phase-sequence .toc-item:focus-visible::after,
+.phase-production .phase-sequence .toc-item.is-active::before,
+.phase-production .phase-sequence .toc-item.is-active::after {
+    opacity: 1;
+    transform: translate(0);
+}
+
+.phase-production .phase-sequence .toc-item:hover,
+.phase-production .phase-sequence .toc-item:focus-visible,
+.phase-production .phase-sequence .toc-item.is-active {
+    background-position: 0 2px, 2px 0, 52% 35%, 0 0;
+}
+
+.phase-production .phase-path {
+    z-index: 4;
+    top: var(--focus-y, 2rem);
+    left: var(--focus-x, 2rem);
+    width: var(--focus-width, 50%);
+    height: var(--focus-height, 50%);
+    border: 1px solid var(--phase-accent);
+    box-shadow: 0 0 24px rgba(255, 0, 127, 0.12);
+    transition:
+        top 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+        left 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+        width 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+        height 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes phase-plan-line {
+    from { transform: rotate(-12deg) scaleX(0.35); }
+    to { transform: rotate(-12deg) scaleX(1); }
+}
+
+@keyframes phase-node-pulse {
+    50% { box-shadow: 0 0 0 9px rgba(0, 243, 255, 0.08); }
+}
+
+@keyframes phase-aperture {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes phase-script-line {
+    from { transform: scaleX(0.28); }
+    to { transform: scaleX(1); }
+}
+
+@keyframes phase-light-sweep {
+    from { transform: rotate(-18deg); }
+    to { transform: rotate(18deg); }
+}
+
+@keyframes phase-lens-spin {
+    from { transform: translate(-50%, -50%) rotate(0); }
+    to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+@keyframes phase-lens-breathe {
+    to { transform: translate(-50%, -50%) scale(1.22); opacity: 0.5; }
+}
+
+@keyframes phase-contrast-left {
+    to { transform: translateX(13px); background: rgba(0, 243, 255, 0.07); }
+}
+
+@keyframes phase-contrast-right {
+    to { transform: translateX(-13px); background: rgba(0, 243, 255, 0.16); }
+}
+
+@keyframes phase-camera-scan {
+    from { top: -10%; }
+    to { top: 110%; }
+}
+
+@keyframes phase-focus-pulse {
+    0% { opacity: 0.38; transform: translate(-50%, -50%) scale(0.65); }
+    75%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.25); }
+}
+
+/* Post-production: chapter links become clips on an editing timeline. */
+.phase-post .phase-sequence {
+    display: block;
+    padding: 4rem 1.25rem 1.25rem;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background:
+        repeating-linear-gradient(90deg, transparent 0 9.9%, rgba(255, 255, 255, 0.045) 10%),
+        #07080a;
+}
+
+.phase-post .phase-sequence::before {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 2.75rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    background:
+        repeating-linear-gradient(90deg, transparent 0 calc(5% - 1px), rgba(255, 255, 255, 0.28) calc(5% - 1px) 5%) bottom / 100% 8px no-repeat,
+        rgba(255, 255, 255, 0.025);
+}
+
+.phase-post .phase-sequence .toc-item {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    column-gap: 1.25rem;
+    min-height: 116px;
+    margin-bottom: 0.75rem;
+    padding: 1.25rem 1.5rem;
+    overflow: hidden;
+    border-left: 4px solid var(--phase-accent);
+}
+
+.phase-post .phase-sequence .toc-item:nth-child(even) {
+    --phase-accent: var(--accent-neon-pink);
+}
+
+.phase-post .phase-sequence .toc-item:nth-child(1) { width: 70%; margin-left: 2%; }
+.phase-post .phase-sequence .toc-item:nth-child(2) { width: 63%; margin-left: 24%; }
+.phase-post .phase-sequence .toc-item:nth-child(3) { width: 78%; margin-left: 9%; }
+.phase-post .phase-sequence .toc-item:nth-child(4) { width: 60%; margin-left: 34%; }
+.phase-post .phase-sequence .toc-item:nth-child(5) { width: 82%; margin-left: 14%; }
+
+.phase-post .phase-sequence .toc-item::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 22px;
+    opacity: 0.22;
+    background:
+        linear-gradient(135deg, transparent 42%, var(--phase-accent) 43% 56%, transparent 57%) 0 50% / 12px 12px repeat-x;
+}
+
+.phase-post .phase-sequence .toc-number {
+    grid-row: 1 / span 2;
+    align-self: center;
+    margin: 0;
+}
+
+.phase-post .phase-sequence .toc-item h3 {
+    align-self: end;
+}
+
+.phase-post .phase-path {
+    top: 0;
+    bottom: 0;
+    left: calc(7% + (var(--active-card) * 20%));
+    width: 1px;
+    background: #fff;
+    box-shadow: 0 0 12px rgba(255, 255, 255, 0.45);
+    transition: left 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.phase-post .phase-path::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -5px;
+    width: 11px;
+    height: 9px;
+    background: #fff;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+@media (max-width: 800px) {
+    .phase-index {
+        padding-top: 7rem;
+    }
+
+    .phase-sequence .toc-item,
+    .phase-index.is-ready .phase-sequence .toc-item {
+        opacity: 1;
+        transform: none;
+    }
+
+    .phase-pre .phase-sequence,
+    .phase-production .phase-sequence {
+        grid-template-columns: 1fr;
+        grid-template-rows: none;
+    }
+
+    .phase-production .phase-sequence .toc-item:nth-child(n) {
+        grid-column: auto;
+        grid-row: auto;
+        min-height: 220px;
+    }
+
+    .phase-pre .phase-path {
+        display: none;
+    }
+
+    .phase-production .phase-path {
+        display: block;
+        top: calc(var(--focus-y, 1rem) + 1rem);
+        left: 0.45rem;
+        width: 3px;
+        height: 56px;
+        border: 0;
+        background: var(--phase-accent);
+        box-shadow: 0 0 12px rgba(255, 0, 127, 0.42);
+        transition: top 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .phase-post .phase-sequence {
+        padding: 3.75rem 0.75rem 0.75rem;
+    }
+
+    .phase-post .phase-sequence .toc-item:nth-child(n) {
+        width: auto;
+        margin-left: 0;
+        grid-template-columns: 3.5rem minmax(0, 1fr);
+        padding: 1rem;
+    }
+
+    .phase-post .phase-path {
+        display: block;
+        top: var(--focus-y, 3.75rem);
+        bottom: auto;
+        left: 0.35rem;
+        width: 2px;
+        height: var(--focus-height, 116px);
+        border: 0;
+        background: #fff;
+        box-shadow: 0 0 10px rgba(255, 255, 255, 0.38);
+        transition:
+            top 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+            height 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .phase-post .phase-path::before {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .phase-sequence .toc-item {
+        opacity: 1;
+        transform: none;
+    }
+
+    .phase-post .phase-path {
+        transition: none;
+    }
+
+    .phase-motion,
+    .phase-motion span {
+        animation: none !important;
+        transform: none;
+        transition: none;
+    }
+
+    .phase-production .phase-path {
+        transition: none;
+    }
+}
+
+/* Stage overview workspaces */
+.stage-guide {
+    --stage-accent: var(--accent-neon-cyan);
+    --film-x: 0;
+    --film-y: 0;
+    max-width: 1180px;
+    padding-top: 100px;
+    padding-bottom: 5rem;
+    isolation: isolate;
+}
+
+.stage-guide-production,
+.stage-guide-post {
+    --stage-accent: var(--accent-neon-pink);
+}
+
+.stage-film-copy > .toc-number {
+    border: 1px solid color-mix(in srgb, var(--stage-accent) 45%, transparent);
+    background: transparent;
+    color: var(--stage-accent);
+    letter-spacing: 0.12em;
+}
+
+.stage-film-copy > h1 {
+    margin-bottom: 2rem;
+    font-family: var(--font-body);
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    line-height: 1;
+    text-transform: none;
+    text-shadow: none;
+}
+
+.stage-film-hero {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(260px, 0.78fr) minmax(420px, 1.22fr);
+    align-items: center;
+    gap: clamp(2rem, 5vw, 5rem);
+    min-height: clamp(420px, 55vw, 650px);
+    margin-bottom: clamp(2rem, 6vw, 5rem);
+    perspective: 1400px;
+}
+
+.stage-film-hero::before {
+    content: "";
+    position: absolute;
+    z-index: -2;
+    inset: 7% -4%;
+    background:
+        radial-gradient(circle at 72% 45%, color-mix(in srgb, var(--stage-accent) 15%, transparent), transparent 28%),
+        linear-gradient(115deg, transparent 30%, color-mix(in srgb, var(--stage-accent) 7%, transparent) 50%, transparent 68%);
+    filter: blur(18px);
+    transform: translate(
+        calc(var(--film-x) * -14px),
+        calc(var(--film-y) * -10px)
+    );
+    transition: transform 0.25s ease-out;
+}
+
+.stage-film-hero::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    right: 4%;
+    bottom: 7%;
+    width: 58%;
+    height: 68%;
+    border: 1px solid color-mix(in srgb, var(--stage-accent) 22%, transparent);
+    transform:
+        translate(
+            calc(var(--film-x) * 10px),
+            calc(var(--film-y) * 7px)
+        )
+        rotateY(-8deg)
+        rotateX(4deg);
+    transition: transform 0.25s ease-out;
+}
+
+.stage-film-copy {
+    position: relative;
+    z-index: 3;
+    transform:
+        translate(
+            calc(var(--film-x) * -9px),
+            calc(var(--film-y) * -7px)
+        )
+        translateZ(70px);
+    transition: transform 0.25s ease-out;
+}
+
+.stage-film-copy > .toc-number {
+    margin-bottom: 1.25rem;
+}
+
+.stage-film-copy > h1 {
+    margin: 0;
+}
+
+.stage-film-frame {
+    position: relative;
+    z-index: 2;
+    padding: 26px 0;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.18);
+    background: #030303;
+    box-shadow:
+        -24px 30px 60px rgba(0,0,0,0.55),
+        0 0 50px color-mix(in srgb, var(--stage-accent) 8%, transparent);
+    transform:
+        translate(
+            calc(var(--film-x) * 14px),
+            calc(var(--film-y) * 10px)
+        )
+        rotateY(calc(-7deg + (var(--film-x) * 4deg)))
+        rotateX(calc(3deg + (var(--film-y) * -3deg)))
+        translateZ(24px);
+    transform-style: preserve-3d;
+    transition: transform 0.25s ease-out, box-shadow 0.25s ease;
+}
+
+.stage-film-frame::before,
+.stage-film-frame::after {
+    content: "";
+    position: absolute;
+    z-index: 3;
+    right: 0;
+    left: 0;
+    height: 18px;
+    background:
+        repeating-linear-gradient(
+            90deg,
+            transparent 0 10px,
+            rgba(255,255,255,0.68) 10px 22px,
+            transparent 22px 34px
+        );
+    opacity: 0.32;
+}
+
+.stage-film-frame::before {
+    top: 4px;
+}
+
+.stage-film-frame::after {
+    bottom: 4px;
+}
+
+.stage-film-frame .chapter-banner {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: auto;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    background: #000;
+    transform: translateZ(18px) scale(1.002);
+}
+
+.stage-film-frame:hover {
+    box-shadow:
+        -30px 38px 76px rgba(0,0,0,0.62),
+        0 0 70px color-mix(in srgb, var(--stage-accent) 14%, transparent);
+}
+
+.stage-guide .textbook-content > p:first-of-type {
+    max-width: 760px;
+    margin: 0 auto 2.5rem;
+    color: rgba(224,224,224,0.78);
+    font-size: clamp(1rem, 1.6vw, 1.16rem);
+    line-height: 1.85;
+}
+
+.stage-workspace-nav {
+    position: sticky;
+    top: 68px;
+    z-index: 40;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    max-width: 900px;
+    margin: 0 auto 2rem;
+    border: 1px solid rgba(255,255,255,0.12);
+    background: rgba(5,5,5,0.92);
+    backdrop-filter: blur(14px);
+}
+
+.stage-workspace-nav a {
+    position: relative;
+    padding: 0.9rem 1rem;
+    color: #888;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-align: center;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: color 0.2s ease, background 0.2s ease;
+}
+
+.stage-workspace-nav a + a {
+    border-left: 1px solid rgba(255,255,255,0.1);
+}
+
+.stage-workspace-nav a::after {
+    content: "";
+    position: absolute;
+    right: 20%;
+    bottom: -1px;
+    left: 20%;
+    height: 2px;
+    background: var(--stage-accent);
+    opacity: 0;
+    transform: scaleX(0.4);
+    transition: opacity 0.2s ease, transform 0.25s ease;
+}
+
+.stage-workspace-nav a:hover,
+.stage-workspace-nav a:focus-visible,
+.stage-workspace-nav a.active {
+    color: #fff;
+    background: color-mix(in srgb, var(--stage-accent) 7%, transparent);
+}
+
+.stage-workspace-nav a.active::after {
+    opacity: 1;
+    transform: scaleX(1);
+}
+
+.stage-scenario {
+    max-width: 900px;
+    margin: 0 auto 4rem;
+    scroll-margin-top: 135px;
+}
+
+.stage-guide .tif-scenario {
+    min-height: 0;
+    margin: 0;
+    padding: clamp(1.5rem, 4vw, 3rem);
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, var(--stage-accent) 28%, transparent);
+    border-radius: 0;
+    background:
+        linear-gradient(135deg, color-mix(in srgb, var(--stage-accent) 6%, transparent), transparent 42%),
+        #0d0e14;
+    animation: stage-panel-in 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: -12px 16px 0 rgba(0,0,0,0.3);
+    transform: rotateX(0.6deg);
+    transform-origin: top;
+}
+
+.stage-guide .tif-start,
+.stage-guide .tif-end {
+    padding: clamp(1rem, 3vw, 2rem) 0;
+}
+
+.stage-guide .tif-start h2,
+.stage-guide .tif-end h2,
+.stage-guide .tif-content h2,
+.stage-guide .tif-content h3 {
+    font-family: var(--font-body);
+    letter-spacing: -0.02em;
+    text-transform: none;
+}
+
+.stage-guide .tif-choice,
+.stage-guide .tif-opt {
+    border-radius: 2px;
+}
+
+.stage-guide .tif-choice:hover:not(:disabled),
+.stage-guide .tif-choice:focus-visible {
+    transform: translateX(4px);
+}
+
+.stage-guide #stage-assignments,
+.stage-guide #stage-addons {
+    scroll-margin-top: 135px;
+}
+
+.stage-guide #stage-assignments {
+    max-width: 900px;
+    margin: 0 auto 1rem;
+    padding-top: 1rem;
+    border-bottom: 1px solid rgba(255,255,255,0.14);
+    font-family: var(--font-body);
+    font-size: clamp(2rem, 4vw, 3rem);
+    letter-spacing: -0.035em;
+    text-transform: none;
+}
+
+.stage-guide #stage-assignments + p {
+    max-width: 800px;
+    margin: 0 auto 2.5rem;
+    color: #aaa;
+}
+
+.stage-role-heading,
+.stage-addons-heading {
+    margin: 3rem 0 1.25rem;
+    color: var(--stage-accent);
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-align: left;
+    text-transform: uppercase;
+}
+
+.assignment-workspace {
+    display: grid;
+    grid-template-columns: minmax(210px, 250px) minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(1rem, 2.5vw, 2rem);
+    margin-bottom: 4rem;
+    perspective: 1500px;
+}
+
+.assignment-sidebar {
+    position: sticky;
+    top: 128px;
+}
+
+.stage-guide .assign-tabs {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    margin: 0;
+    overflow: visible;
+}
+
+.stage-guide .assign-tab {
+    width: 100%;
+    min-height: 76px;
+    padding: 1rem;
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 0;
+    background: #0b0c0f;
+    color: #bbb;
+    font: inherit;
+    font-size: 0.92rem;
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: left;
+    transform-origin: right center;
+    transform-style: preserve-3d;
+}
+
+.stage-guide .assign-tab::before {
+    content: "";
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-right: 0.65rem;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    vertical-align: 0.1em;
+}
+
+.stage-guide .assign-tab:hover,
+.stage-guide .assign-tab:focus-visible {
+    border-color: color-mix(in srgb, var(--stage-accent) 55%, transparent);
+    color: #fff;
+    transform: translateX(3px);
+}
+
+.stage-guide .assign-tab.active {
+    border-color: var(--stage-accent);
+    background:
+        linear-gradient(90deg, color-mix(in srgb, var(--stage-accent) 11%, transparent), transparent),
+        #0b0c0f;
+    color: var(--stage-accent);
+    box-shadow: -8px 9px 22px rgba(0,0,0,0.32);
+    transform: translateX(8px) translateZ(24px);
+}
+
+.stage-guide .assign-tab.active::before {
+    background: currentColor;
+    box-shadow: 0 0 10px currentColor;
+}
+
+.stage-guide .assign-tab small {
+    display: block;
+    margin: 0.45rem 0 0 1.1rem;
+    color: #777;
+    font-size: 0.72rem;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+}
+
+.assign-advanced {
+    display: inline;
+    color: var(--accent-neon-cyan);
+    font-size: 0.72rem;
+    font-weight: 400;
+}
+
+.assignment-outline {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    margin-top: 1.25rem;
+    padding: 1rem 0 0 1rem;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    border-left: 1px solid rgba(255,255,255,0.1);
+}
+
+.assignment-outline a {
+    position: relative;
+    padding: 0.35rem 0.5rem;
+    color: #707070;
+    font-size: 0.75rem;
+    line-height: 1.35;
+    text-decoration: none;
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.assignment-outline a::before {
+    content: "";
+    position: absolute;
+    top: 0.72rem;
+    left: -1.05rem;
+    width: 5px;
+    height: 5px;
+    border: 1px solid var(--stage-accent);
+    border-radius: 50%;
+    background: #050505;
+}
+
+.assignment-outline a:hover,
+.assignment-outline a:focus-visible,
+.assignment-outline a.active {
+    color: #fff;
+    transform: translateX(3px);
+}
+
+.assignment-outline a.active::before {
+    background: var(--stage-accent);
+    box-shadow: 0 0 8px var(--stage-accent);
+}
+
+.stage-guide .assign-panels {
+    position: relative;
+    min-width: 0;
+    margin: 0;
+    padding: clamp(1.25rem, 3vw, 2.5rem);
+    border-color: color-mix(in srgb, var(--stage-accent) 28%, transparent);
+    border-radius: 0;
+    background:
+        linear-gradient(145deg, rgba(255,255,255,0.025), transparent 34%),
+        rgba(0,0,0,0.18);
+    box-shadow:
+        -16px 20px 0 rgba(0,0,0,0.2),
+        -28px 34px 58px rgba(0,0,0,0.34);
+    transform: rotateY(-0.8deg);
+    transform-origin: left top;
+    transform-style: preserve-3d;
+}
+
+.stage-guide .assign-panels::before,
+.stage-guide .assign-panels::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+}
+
+.stage-guide-pre .assign-panels::before {
+    z-index: -1;
+    inset: 12px -12px -12px 12px;
+    border: 1px solid rgba(0,243,255,0.16);
+    background:
+        linear-gradient(rgba(0,243,255,0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,243,255,0.035) 1px, transparent 1px),
+        #080a0c;
+    background-size: 24px 24px;
+    transform: translateZ(-24px);
+}
+
+.stage-guide-production .assign-panels {
+    overflow: hidden;
+    background:
+        linear-gradient(rgba(255,0,127,0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,0,127,0.045) 1px, transparent 1px),
+        #09090c;
+    background-size: 33.333% 33.333%;
+}
+
+.stage-guide-production .assign-panels::after {
+    z-index: 4;
+    top: -12%;
+    right: 0;
+    left: 0;
+    height: 1px;
+    opacity: 0;
+    background: linear-gradient(90deg, transparent, var(--stage-accent), transparent);
+    box-shadow: 0 0 18px var(--stage-accent);
+}
+
+.stage-guide-production .assign-panels:has(.assign-panel.active)::after {
+    opacity: 0.38;
+    animation: stage-monitor-scan 4.5s linear infinite;
+}
+
+.stage-guide-post .assign-panels {
+    overflow: hidden;
+    background:
+        repeating-linear-gradient(90deg, transparent 0 9.9%, rgba(255,255,255,0.035) 10%),
+        repeating-linear-gradient(0deg, transparent 0 119px, rgba(255,0,127,0.055) 120px),
+        #08090b;
+}
+
+.stage-guide-post .assign-panels::after {
+    z-index: 4;
+    top: 0;
+    bottom: 0;
+    left: 7%;
+    width: 1px;
+    background: var(--stage-accent);
+    box-shadow: 0 0 14px color-mix(in srgb, var(--stage-accent) 52%, transparent);
+    animation: stage-playhead 7s ease-in-out infinite alternate;
+}
+
+.stage-guide .assign-panel.active {
+    animation: stage-panel-in 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.stage-guide .assign-panel > .role-tag {
+    margin-bottom: 1.25rem;
+}
+
+.stage-guide .assign-panel > h3,
+.stage-guide .assign-panel > .step-row,
+.stage-guide .assign-panel > .assign-del {
+    scroll-margin-top: 145px;
+}
+
+.stage-guide .forms-grid {
+    align-items: stretch;
+}
+
+.stage-guide .card-form {
+    max-width: none;
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.stage-guide .card-form:hover {
+    transform: translateY(-3px);
+}
+
+.stage-scenario-history {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    max-width: 900px;
+    margin: -1rem auto 1.5rem;
+    padding: 0;
+    overflow-x: auto;
+    list-style: none;
+}
+
+.stage-scenario-history li {
+    position: relative;
+    flex: 0 0 auto;
+    max-width: 260px;
+    padding: 0.65rem 1rem 0.65rem 1.45rem;
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+    color: #6f6f6f;
+    font-size: 0.72rem;
+    line-height: 1.35;
+}
+
+.stage-scenario-history li::before {
+    content: "";
+    position: absolute;
+    top: 0.95rem;
+    left: 0.35rem;
+    width: 6px;
+    height: 6px;
+    border: 1px solid var(--stage-accent);
+    border-radius: 50%;
+    background: #050505;
+}
+
+.stage-scenario-history li.active {
+    color: #fff;
+    border-bottom-color: var(--stage-accent);
+}
+
+.stage-scenario-history li.active::before {
+    background: var(--stage-accent);
+    box-shadow: 0 0 9px var(--stage-accent);
+}
+
+.assignment-workspace {
+    display: block;
+    --active-position: 12.5%;
+}
+
+.assignment-sidebar {
+    position: sticky;
+    top: 124px;
+    z-index: 30;
+    padding: 1rem;
+    border: 1px solid rgba(255,255,255,0.11);
+    background: rgba(5,5,5,0.94);
+    backdrop-filter: blur(14px);
+}
+
+.stage-guide .assign-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.8rem;
+}
+
+.stage-guide .assign-tab {
+    position: relative;
+    min-height: 132px;
+    padding: 1.15rem;
+    overflow: hidden;
+    transform-origin: center bottom;
+}
+
+.stage-guide .assign-tab.active {
+    transform: translateY(-7px) translateZ(24px);
+}
+
+.stage-guide .assign-tab small {
+    margin-left: 1.1rem;
+}
+
+.assign-step-count {
+    position: absolute;
+    right: 0.8rem;
+    bottom: 0.7rem;
+    color: #666;
+    font-size: 0.68rem;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.assignment-outline {
+    flex-direction: row;
+    gap: 0.35rem;
+    margin-top: 0.8rem;
+    padding: 0.8rem 0 0;
+    overflow-x: auto;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    border-left: 0;
+}
+
+.assignment-outline a {
+    flex: 0 0 auto;
+    padding: 0.35rem 0.65rem;
+    border: 1px solid rgba(255,255,255,0.09);
+}
+
+.assignment-outline a::before {
+    display: none;
+}
+
+.stage-guide .assign-panels {
+    margin-top: 1.25rem;
+    transform: none;
+}
+
+/* Existing role content becomes the phase-specific spatial object. */
+.stage-guide-pre .assign-tab {
+    padding-top: 4.7rem;
+    background:
+        linear-gradient(rgba(0,243,255,0.055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,243,255,0.055) 1px, transparent 1px),
+        #0b0d10;
+    background-size: 18px 18px;
+}
+
+.stage-guide-pre .assign-tab::after {
+    content: "";
+    position: absolute;
+    top: 0.8rem;
+    right: 0.8rem;
+    left: 0.8rem;
+    height: 2.8rem;
+    border: 1px solid rgba(0,243,255,0.26);
+    background: rgba(0,243,255,0.025);
+}
+
+.stage-guide-pre .assign-tab.active::after {
+    border-color: var(--stage-accent);
+    box-shadow: inset 0 0 22px rgba(0,243,255,0.08);
+}
+
+.stage-guide-production .assign-tab {
+    padding-top: 4.2rem;
+    background:
+        linear-gradient(rgba(255,0,127,0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,0,127,0.06) 1px, transparent 1px),
+        #0b0b0e;
+    background-size: 33.333% 33.333%;
+}
+
+.stage-guide-production .assign-tab::after {
+    content: "";
+    position: absolute;
+    top: 1rem;
+    left: 50%;
+    width: 22px;
+    height: 22px;
+    border: 1px solid rgba(255,0,127,0.45);
+    border-radius: 50%;
+    transform: translateX(-50%);
+}
+
+.stage-guide-production .assign-tab.active::after {
+    border-color: var(--stage-accent);
+    box-shadow: 0 0 0 9px rgba(255,0,127,0.08), 0 0 18px rgba(255,0,127,0.25);
+}
+
+.stage-guide-post .assignment-sidebar {
+    overflow: hidden;
+}
+
+.stage-guide-post .assignment-sidebar::after {
+    content: "";
+    position: absolute;
+    z-index: 5;
+    top: 0;
+    bottom: 0.7rem;
+    left: var(--active-position);
+    width: 1px;
+    background: #fff;
+    box-shadow: 0 0 10px rgba(255,255,255,0.42);
+    pointer-events: none;
+    transition: left 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.stage-guide-post .assign-tab {
+    min-height: 112px;
+    border-left: 4px solid var(--stage-accent);
+    background:
+        linear-gradient(135deg, transparent 42%, rgba(255,0,127,0.17) 43% 54%, transparent 55%) 0 100% / 13px 16px repeat-x,
+        #0b0b0e;
+}
+
+.stage-guide-post .assign-tab:nth-child(even) {
+    border-left-color: var(--accent-neon-cyan);
+    background:
+        linear-gradient(135deg, transparent 42%, rgba(0,243,255,0.15) 43% 54%, transparent 55%) 0 100% / 13px 16px repeat-x,
+        #0b0b0e;
+}
+
+.stage-guide-post .assign-tab.active {
+    border-color: var(--stage-accent);
+}
+
+.stage-guide-production .assign-panels::after,
+.stage-guide-post .assign-panels::after {
+    display: none;
+}
+
+@keyframes stage-panel-in {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes stage-monitor-scan {
+    from { top: -12%; }
+    to { top: 112%; }
+}
+
+@keyframes stage-playhead {
+    from { left: 7%; }
+    to { left: 93%; }
+}
+
+@media (max-width: 820px) {
+    .stage-guide {
+        padding-top: 7rem;
+    }
+
+    .stage-film-hero {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 2rem;
+        min-height: 0;
+        margin-bottom: 3rem;
+        perspective: none;
+    }
+
+    .stage-film-hero::after {
+        display: none;
+    }
+
+    .stage-film-copy,
+    .stage-film-frame {
+        transform: none;
+    }
+
+    .stage-film-frame {
+        order: 2;
+        padding: 18px 0;
+        box-shadow: 0 18px 48px rgba(0,0,0,0.45);
+    }
+
+    .stage-film-frame::before,
+    .stage-film-frame::after {
+        height: 12px;
+        background:
+            repeating-linear-gradient(
+                90deg,
+                transparent 0 8px,
+                rgba(255,255,255,0.65) 8px 17px,
+                transparent 17px 26px
+            );
+    }
+
+    .stage-workspace-nav {
+        top: 60px;
+        grid-template-columns: none;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(170px, 1fr);
+        margin-right: -1rem;
+        margin-left: -1rem;
+        overflow-x: auto;
+        scroll-snap-type: x proximity;
+    }
+
+    .stage-workspace-nav a {
+        scroll-snap-align: start;
+    }
+
+    .assignment-workspace {
+        display: block;
+    }
+
+    .assignment-sidebar {
+        position: sticky;
+        top: 112px;
+        z-index: 30;
+        margin: 0 -1rem 1rem;
+        padding: 0.75rem 1rem;
+        background: rgba(5,5,5,0.94);
+        backdrop-filter: blur(14px);
+    }
+
+    .stage-guide .assign-tabs {
+        flex-direction: row;
+        gap: 0.65rem;
+        padding-bottom: 0.25rem;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+    }
+
+    .stage-guide .assign-tab {
+        flex: 0 0 min(76vw, 270px);
+        min-height: 96px;
+        padding: 1rem;
+        scroll-snap-align: start;
+    }
+
+    .stage-guide-pre .assign-tab,
+    .stage-guide-production .assign-tab {
+        padding-top: 1rem;
+    }
+
+    .stage-guide-pre .assign-tab::after,
+    .stage-guide-production .assign-tab::after,
+    .stage-guide-post .assignment-sidebar::after {
+        display: none;
+    }
+
+    .assign-step-count {
+        right: 0.65rem;
+        bottom: 0.55rem;
+    }
+
+    .assignment-outline {
+        flex-direction: row;
+        gap: 0.5rem;
+        margin-top: 0.65rem;
+        padding: 0.65rem 0 0;
+        overflow-x: auto;
+        border-top: 1px solid rgba(255,255,255,0.1);
+        border-left: 0;
+    }
+
+    .assignment-outline a {
+        flex: 0 0 auto;
+        padding: 0.3rem 0.65rem;
+        border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .assignment-outline a::before {
+        display: none;
+    }
+
+    .stage-guide .assign-panels {
+        padding: 1.25rem;
+        box-shadow: none;
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .stage-guide .tif-scenario,
+    .stage-guide .assign-panel.active {
+        animation: none;
+    }
+
+    .stage-guide .assign-tab,
+    .stage-guide .tif-choice {
+        transform: none !important;
+    }
+
+    .stage-film-hero,
+    .stage-film-copy,
+    .stage-film-frame,
+    .stage-film-hero::before {
+        transform: none !important;
+        transition: none !important;
+    }
+
+    .stage-guide-production .assign-panels::after,
+    .stage-guide-post .assign-panels::after {
+        animation: none;
+    }
+
+}
+
+/* Phase guides: our settled heading sizes and colours win over the Figma
+   block above (section headings 24px cyan with a thin rule, role heading
+   20px cyan). */
+main.stage-guide #stage-assignments,
+main.stage-guide #stage-addons {
+    max-width: 900px;
+    margin: 2.5rem auto 1rem;
+    padding: 0 0 0.5rem;
+    border-bottom: 1px solid rgba(0, 243, 255, 0.3);
+    font-family: var(--font-heading);
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: normal;
+    text-align: left;
+    color: var(--accent-neon-cyan);
+}
+
+main.stage-guide #choose-role {
+    margin: 2.5rem 0 1.25rem;
+    font-family: var(--font-body);
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: normal;
+    text-transform: none;
+    color: var(--accent-neon-cyan);
+}
+
+/* Role workspace layout (ours, replacing Figma's sticky horizontal strip,
+   which crowded the cards): on wide screens the role cards sit in a column
+   beside the open assignment; on narrower screens they stack above it in a
+   roomy grid. */
+main.stage-guide .assignment-sidebar {
+    position: static;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    backdrop-filter: none;
+}
+
+main.stage-guide .assign-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    padding: 0;
+    overflow: visible;
+}
+
+main.stage-guide .assign-tab {
+    flex: none;
+    min-height: 0;
+    transform: none;
+}
+
+main.stage-guide .assign-tab.active {
+    transform: none;
+}
+
+main.stage-guide .assignment-outline {
+    display: flex;
+    flex-flow: row wrap;
+    gap: 0.4rem;
+    margin-top: 0.9rem;
+    padding: 0.9rem 0 0;
+    overflow: visible;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    border-left: 0;
+}
+
+main.stage-guide .assignment-outline a {
+    flex: 0 1 auto;
+    padding: 0.3rem 0.6rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+main.stage-guide .assignment-outline a::before {
+    display: none;
+}
+
+.stage-guide-post .assignment-sidebar::after {
+    display: none;
+}
+
+main.stage-guide .assign-panels {
+    margin-top: 1.5rem;
+}
+
+@media (min-width: 1000px) {
+    main.stage-guide #choose-role {
+        width: min(1100px, calc(100vw - 4rem));
+        margin-left: calc(50% - min(1100px, calc(100vw - 4rem)) / 2);
+    }
+
+    main.stage-guide .assignment-workspace {
+        display: grid;
+        grid-template-columns: 240px minmax(0, 1fr);
+        align-items: start;
+        gap: 2rem;
+        width: min(1100px, calc(100vw - 4rem));
+        margin-left: calc(50% - min(1100px, calc(100vw - 4rem)) / 2);
+    }
+
+    main.stage-guide .assignment-sidebar {
+        position: sticky;
+        top: 140px;
+    }
+
+    main.stage-guide .assign-tabs {
+        grid-template-columns: 1fr;
+    }
+
+    main.stage-guide .assignment-outline {
+        flex-direction: column;
+    }
+
+    main.stage-guide .assignment-outline a {
+        padding: 0.25rem 0 0.25rem 0.75rem;
+        border: 0;
+        border-left: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    main.stage-guide .assignment-outline a.active {
+        border-left-color: var(--stage-accent);
+    }
+
+    main.stage-guide .assign-panels {
+        margin-top: 0;
+    }
+}
+
+@media (max-width: 600px) {
+    main.stage-guide .assign-tabs {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* The film-frame hero's glow runs a few pixels past the window at 1024px. */
+main.stage-guide {
+    overflow-x: clip;
+}
+
+/* Phase guides: the add-on "Complete Worksheet" links take the quiet
+   Previous/Next style (plain uppercase text, cyan underline on hover)
+   instead of the old outlined glow button. */
+main.stage-guide .card-form .btn,
+main.stage-guide .card-form .btn:hover {
+    background: none;
+    border: none;
+    box-shadow: none;
+}
+
+main.stage-guide .card-form .btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0;
+    font-size: 0.85rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #b8b8b8;
+    text-decoration: none;
+    text-underline-offset: 0.35em;
+}
+
+main.stage-guide .card-form .btn:hover,
+main.stage-guide .card-form .btn:focus-visible {
+    color: var(--accent-neon-cyan);
+    text-decoration: underline;
+}

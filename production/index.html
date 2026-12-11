@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../style.css?v=b882cacb">
+    <link rel="stylesheet" href="../style.css?v=8192a5ed">
     <!-- /build:head -->
 </head>
 
@@ -45,42 +45,50 @@
     </nav>
     <!-- /build:nav -->
 
-    <main id="main-content" tabindex="-1" class="container" style="padding-top: 100px;">
-        <h1>Phase 2: Production</h1>
-        <p class="lead" style="margin-bottom: 3rem;">Lights, Camera, Action. Executing the vision.</p>
+    <main id="main-content" tabindex="-1" class="container phase-index phase-production">
+        <header class="phase-hero">
+            <h1>Phase 2: Production</h1>
+            <p class="lead">Lights, Camera, Action. Executing the vision.</p>
+        </header>
 
-        <div class="toc-grid">
+        <div class="toc-grid phase-sequence">
 
             <a href="guide.html" class="toc-item">
                 <span class="toc-number">2.1</span>
+                <span class="phase-motion" aria-hidden="true"><span></span><span></span><span></span></span>
                 <h3 aria-level="2">Production Stage</h3>
                 <p>Overview of the production phase.</p>
             </a>
 
             <a href="mise-en-scene.html" class="toc-item">
                 <span class="toc-number">2.2</span>
+                <span class="phase-motion" aria-hidden="true"><span></span><span></span><span></span></span>
                 <h3 aria-level="2">Mise-en-Sc&egrave;ne (On Set)</h3>
                 <p>Acting and Cinematic Style adjustments.</p>
             </a>
 
             <a href="cinematography.html" class="toc-item">
                 <span class="toc-number">2.3</span>
+                <span class="phase-motion" aria-hidden="true"><span></span><span></span><span></span></span>
                 <h3 aria-level="2">Cinematography (On Set)</h3>
                 <p>Framing, Moving the Camera, and The Long Take.</p>
             </a>
 
             <a href="sound-design.html" class="toc-item">
                 <span class="toc-number">2.4</span>
+                <span class="phase-motion" aria-hidden="true"><span></span><span></span><span></span></span>
                 <h3 aria-level="2">Sound Design</h3>
                 <p>Capturing the soundscape of Tokyo.</p>
             </a>
 
             <a href="composition.html" class="toc-item">
                 <span class="toc-number">2.5</span>
+                <span class="phase-motion" aria-hidden="true"><span></span><span></span><span></span></span>
                 <h3 aria-level="2">Cinematic Composition</h3>
                 <p>Leading lines, frame within a frame, and depth.</p>
             </a>
 
+            <div class="phase-path" aria-hidden="true"></div>
         </div>
     </main>
 
@@ -98,6 +106,7 @@
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" integrity="sha384-Z3REaz79l2IaAZqJsSABtTbhjgOUYyV3p90XNnAPCSHg3EMTz1fouunq9WZRtj3d" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js" integrity="sha384-O55L/6rhHr9CFvrxqv5luxOCcmVaBmETbZbJDP+Do8T0pztTACsFBD/IXCNkj7DV" crossorigin="anonymous"></script>
     <script src="../js/scroll-fx.js?v=9ce6a31c"></script>
+    <script src="../js/phase-index.js?v=dcfd72a5"></script>
     <script src="../js/glossary.js?v=71b7e607"></script>
     <script src="../js/mobile-nav.js?v=a1f0bbb8"></script>
 </body>

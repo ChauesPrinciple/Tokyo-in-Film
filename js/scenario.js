@@ -68,6 +68,23 @@
     scenario.nodes.forEach(n => { nodeMap[n.id] = n; });
     let maxH = 0;
     let currentWrap = null;
+    let currentIsNode = false;
+
+    // Tells the page which screen is showing (the phase guides list the
+    // screens a reader has visited). Bubbles from the guide's container.
+    function nodeLabel(node) {
+      if (node.title) return node.title;
+      const probe = document.createElement('div');
+      probe.innerHTML = node.question || node.content || '';
+      return probe.textContent.trim().replace(/\s+/g, ' ');
+    }
+
+    function announceStage(id, type, label) {
+      container.dispatchEvent(new CustomEvent('stage:scenario', {
+        bubbles: true,
+        detail: { id: id, type: type, label: label }
+      }));
+    }
 
     function applyHeight(wrap) {
       if (maxH > 0) wrap.style.minHeight = maxH + 'px';
@@ -94,7 +111,8 @@
         if (h > maxH) maxH = h;
       });
       document.body.removeChild(probe);
-      if (currentWrap) applyHeight(currentWrap);
+      // The start and end screens keep their own height.
+      if (currentWrap && currentIsNode) applyHeight(currentWrap);
     }
 
     function go(id) {
@@ -114,6 +132,8 @@
       applyHeight(wrap);
       container.appendChild(wrap);
       currentWrap = wrap;
+      currentIsNode = true;
+      announceStage(node.id, node.type, nodeLabel(node));
       container.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
@@ -232,7 +252,8 @@
       rb.onclick = () => showStart();
       e.appendChild(rb);
       const endInner = el('div', 'tif-inner'); endInner.appendChild(e);
-      wrap.appendChild(endInner); applyHeight(wrap); container.appendChild(wrap); currentWrap = wrap;
+      wrap.appendChild(endInner); container.appendChild(wrap); currentWrap = wrap; currentIsNode = false;
+      announceStage(scenario.nodes.length, 'end', 'Guide Complete');
     }
 
     function showStart() {
@@ -244,7 +265,8 @@
       btn.onclick = () => go(0);
       s.appendChild(btn);
       const startInner = el('div', 'tif-inner'); startInner.appendChild(s);
-      wrap.appendChild(startInner); applyHeight(wrap); container.appendChild(wrap); currentWrap = wrap;
+      wrap.appendChild(startInner); container.appendChild(wrap); currentWrap = wrap; currentIsNode = false;
+      announceStage(-1, 'start', scenario.title);
     }
 
     showStart();
