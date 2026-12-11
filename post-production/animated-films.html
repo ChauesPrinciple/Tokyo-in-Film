@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../style.css?v=0a6933d5">
+    <link rel="stylesheet" href="../style.css?v=904c857d">
     <!-- /build:head -->
 </head>
 
@@ -50,7 +50,7 @@
 
         <div class="textbook-content reading">
 
-            <video aria-hidden="true" src="../assets/images/libretexts/animation-editing-banner.mp4" class="chapter-banner" autoplay muted loop playsinline></video>
+            <video aria-hidden="true" src="../assets/images/libretexts/animation-editing-banner.mp4" class="chapter-banner" muted loop playsinline preload="none" poster="../assets/images/posters/animation-editing-banner-poster.jpg"></video>
 
             <!-- build:toc -->
             <div class="chapter-contents" role="navigation" aria-labelledby="chapter-contents-title">
@@ -233,13 +233,15 @@
                 Somebody just <strong>cut</strong> it. That is how much power sits in the edit.
             </p>
 
-            <p class="mt-align-center"><img alt="Nausica&auml; image 2" height="1038"
-                    src="../assets/images/libretexts/nausicaa-004.jpg"
-                    style="width: 500px; height: auto;" width="1920" /></p>
+            <figure class="frame-read" data-grid="thirds">
+                <div class="frame-read-stage"><img alt="Nausica&auml; image 2" width="1920" height="1038"
+                        src="../assets/images/libretexts/nausicaa-004.jpg" loading="lazy"></div>
+            </figure>
 
-            <p class="mt-align-center"><img alt="An image of Nausica&auml;" height="1038"
-                    src="../assets/images/libretexts/nausicaa-036.jpg"
-                    style="width: 500px; height: auto;" width="1920" /></p>
+            <figure class="frame-read" data-grid="center">
+                <div class="frame-read-stage"><img alt="An image of Nausica&auml;" width="1920" height="1038"
+                        src="../assets/images/libretexts/nausicaa-036.jpg" loading="lazy"></div>
+            </figure>
 
             <p>The film also carries the argument Miyazaki kept making for the rest of his career: live action is stuck
                 with whatever its effects can convincingly fake, while animation
@@ -249,9 +251,17 @@
                 a lecture. A protagonist who is a girl with authority rather than a girl with a destiny. Antagonists who
                 have reasons. If you want to see a filmmaker's whole later career in outline, this is where to look.</p>
 
-            <p class="mt-align-center"><img alt="Image from Nausica&auml; depicting flyer" height="1038"
-                    src="../assets/images/libretexts/nausicaa-009.jpg"
-                    style="width: 500px; height: auto;" width="1920" /></p>
+            <figure class="frame-read" id="nausicaa-ohmu" data-grid="thirds">
+                <div class="frame-read-stage"><img width="1920" height="1038" loading="lazy"
+                        src="../assets/images/libretexts/nausicaa-009.jpg"
+                        alt="A giant Ohmu fills the sky behind a small figure standing on a white glider, while two riders on running birds flee to the left through a cloud of dust."></div>
+                <figcaption><i>Nausica&auml; of the Valley of the Wind</i> (1984). Press a number to read its note, or show the grid to check the composition.</figcaption>
+                <ol class="frame-read-notes">
+                    <li data-x="62" data-y="22"><strong>Scale.</strong> The Ohmu fills the top two-thirds of the frame, and the frame cuts off its back. When something is too big for the frame, you feel it as a threat before anything moves.</li>
+                    <li data-x="42" data-y="49"><strong>The glider.</strong> The smallest figure in the shot sits nearest the center, directly in front of the creature. As you saw in <a href="../production/cinematography.html">Cinematography</a>, relative size tells you who holds power. Size gives the power to the Ohmu; placement tells you to watch the glider.</li>
+                    <li data-x="6" data-y="58"><strong>The riders.</strong> On the left, the riders run toward the edge of the frame. Their direction pulls your eye out of the shot while the glider at the center pulls it back in.</li>
+                </ol>
+            </figure>
 
             <p><i>Princess Mononoke</i> goes back to the same material later with a bigger budget and a harder edge, and
                 <i>Spirited Away</i> (2001) took the Academy Award for Best Animated Feature, the first anime ever to do it. Not bad for a tradition that Western distributors had spent the eighties chopping up for the
@@ -724,6 +734,8 @@
     <script src="../js/glossary.js?v=71b7e607"></script>
     <script src="../js/mobile-nav.js?v=a1f0bbb8"></script>
     <script src="../js/youtube-facade.js"></script>
+    <script src="../js/frame-tools.js?v=63ecb0f4"></script>
+    <script src="../js/calm-video.js?v=8c854e40"></script>
 </body>
 
 </html>

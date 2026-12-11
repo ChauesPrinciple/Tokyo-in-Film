@@ -2817,6 +2817,210 @@ blockquote,
     .sheet h2 { margin-top: 0.02in; }
     .sheet .pin, .sheet .shot b, .sheet th, .sheet .rule, .sheet .panel, .sheet .roles div, .sheet tbody tr:nth-child(even) td, .sheet .map .ln { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* ---------- Calm background video (js/calm-video.js) ---------- */
+.calm-video {
+    position: relative;
+}
+
+.calm-video-toggle {
+    position: absolute;
+    right: 0.6rem;
+    bottom: 0.6rem;
+    z-index: 2;
+    padding: 0.35rem 0.7rem;
+    font: 600 0.75rem/1.2 var(--font-body);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #fff;
+    background: rgba(5, 5, 5, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+/* Chapter banners carry their titles along the bottom, so the button sits top right */
+.calm-video > .calm-video-toggle {
+    top: 0.6rem;
+    bottom: auto;
+}
+
+/* Homepage hero: top right, clear of the centred title and button.
+   Above 768px the hero runs under the fixed nav, so drop below it. */
+.hero > .calm-video-toggle {
+    top: 4.75rem;
+    bottom: auto;
+}
+
+@media (max-width: 768px) {
+    .hero > .calm-video-toggle {
+        top: 0.4rem;
+        right: 0.4rem;
+        padding: 0.2rem 0.5rem;
+        font-size: 0.65rem;
+    }
+}
+
+.calm-video-toggle:hover {
+    color: var(--accent-neon-cyan);
+    border-color: var(--accent-neon-cyan);
+}
+
+.calm-video-toggle:focus-visible {
+    outline: 2px solid var(--accent-neon-cyan);
+    outline-offset: 3px;
+}
+
+/* ---------- Read the frame: grid overlay and numbered notes (js/frame-tools.js) ---------- */
+.frame-read {
+    margin: 2rem 0;
+}
+
+.frame-read-stage {
+    position: relative;
+    line-height: 0;
+}
+
+.frame-read-stage img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 6px;
+}
+
+.frame-read-grid {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.frame-read-grid line {
+    vector-effect: non-scaling-stroke;
+}
+
+.frame-read-grid .under {
+    stroke: rgba(0, 0, 0, 0.75);
+    stroke-width: 3;
+}
+
+.frame-read-grid .over {
+    stroke: var(--accent-neon-cyan);
+    stroke-width: 1.25;
+}
+
+.frame-read-marker {
+    position: absolute;
+    width: 2rem;
+    height: 2rem;
+    margin: -1rem 0 0 -1rem;
+    padding: 0;
+    border-radius: 50%;
+    border: 2px solid #050505;
+    background: var(--accent-neon-cyan);
+    color: #050505;
+    font: 700 0.95rem/1 var(--font-body);
+    cursor: pointer;
+    box-shadow: 0 0 0 2px rgba(0, 243, 255, 0.35);
+}
+
+.frame-read-marker[aria-pressed="true"] {
+    background: #fff;
+    box-shadow: 0 0 0 4px var(--accent-neon-cyan);
+}
+
+.frame-read-marker:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+}
+
+.frame-read.markers-off .frame-read-marker {
+    display: none;
+}
+
+.frame-read-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    margin: 0.6rem 0 0;
+    line-height: 1.4;
+}
+
+.frame-read-tools button {
+    padding: 0.25rem 0;
+    background: none;
+    border: 0;
+    color: var(--accent-neon-cyan);
+    font: 600 0.8rem/1.4 var(--font-body);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+.frame-read-tools button[aria-pressed="true"] {
+    color: #fff;
+    text-decoration: underline;
+    text-decoration-color: var(--accent-neon-cyan);
+    text-underline-offset: 0.3em;
+}
+
+.frame-read-tools button:hover,
+.frame-read-tools button:focus-visible {
+    text-decoration: underline;
+    outline: none;
+}
+
+.frame-read-tools button:focus-visible {
+    outline: 2px solid var(--accent-neon-cyan);
+    outline-offset: 3px;
+}
+
+.frame-read figcaption {
+    margin-top: 0.5rem;
+    font-size: 0.95rem;
+    color: #b8b8b8;
+    line-height: 1.6;
+}
+
+.textbook-content .frame-read-notes {
+    margin: 1rem 0 0;
+    padding-left: 1.6rem;
+    font-size: 1rem;
+    line-height: 1.7;
+}
+
+.frame-read-notes li {
+    padding: 0.35rem 0.6rem;
+    border-left: 3px solid transparent;
+    border-radius: 0 4px 4px 0;
+}
+
+.frame-read-notes a {
+    text-decoration: underline;
+    text-decoration-color: var(--accent-neon-cyan);
+    text-underline-offset: 0.2em;
+}
+
+.frame-read-notes li.is-active {
+    border-left-color: var(--accent-neon-cyan);
+    background: rgba(0, 243, 255, 0.08);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .frame-read-marker,
+    .frame-read-notes li {
+        transition: background-color 0.2s, box-shadow 0.2s, border-color 0.2s;
+    }
+}
+
+@media (max-width: 600px) {
+    .frame-read-marker {
+        width: 1.6rem;
+        height: 1.6rem;
+        margin: -0.8rem 0 0 -0.8rem;
+        font-size: 0.8rem;
+    }
 }
 
 /* Long chapters (pages with the "On this page" list): Figma Make v6 type
