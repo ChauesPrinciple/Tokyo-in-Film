@@ -3172,6 +3172,13 @@ main:has(#choose-role) h3 {
     font-size: 1.25rem;
 }
 
+/* The pink inline colour on "Choose Your Add On" and "Choose Your Role"
+   gives way to the guide heading cyan. */
+main:has(#choose-role) h2[style],
+main:has(#choose-role) h3[style] {
+    color: var(--accent-neon-cyan) !important;
+}
+
 main:has(#choose-role) h4 {
     font-size: 1.1rem;
 }
