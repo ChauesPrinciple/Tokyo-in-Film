@@ -2013,29 +2013,47 @@ blockquote,
     padding: 0 2rem 4rem;
 }
 
+/* Previous / Next between pages: one quiet style on every chapter, scaffold
+   and phase guide. Two fixed columns (Previous left, Next right) centred on
+   the 37.5rem reading width; long labels wrap inside their own button, so the
+   pair never stacks above phone width. */
 .chapter-nav {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-top: 4rem;
-    margin-bottom: 2rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: 1rem;
-    flex-wrap: wrap;
-}
-
-/* Previous / Next between chapters: quieter buttons above a rule */
-.chapter-nav {
+    align-items: stretch;
+    max-width: 37.5rem;
+    margin: 4rem auto 2rem;
     padding-top: 2rem;
     border-top: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 .chapter-nav .btn {
-    display: inline-flex;
+    display: flex;
     align-items: center;
     min-height: 44px;
-    padding: 0.6rem 1.25rem;
+    padding: 0.6rem 1rem;
     font-size: 0.85rem;
+    line-height: 1.35;
     letter-spacing: 0.08em;
+    white-space: normal;
+    overflow-wrap: break-word;
+    box-shadow: none;
+}
+
+.chapter-nav .btn:first-child {
+    grid-column: 1;
+    justify-content: flex-start;
+    text-align: left;
+}
+
+.chapter-nav .btn:last-child:not(:first-child) {
+    grid-column: 2;
+    justify-content: flex-end;
+    text-align: right;
+}
+
+.chapter-nav .btn:hover {
     box-shadow: none;
 }
 
@@ -2044,26 +2062,17 @@ blockquote,
     outline-offset: 3px;
 }
 
-main.container:has(> .textbook-content.reading) > .chapter-nav {
-    max-width: 37.5rem;
-    margin-left: auto;
-    margin-right: auto;
-}
-
 @media (max-width: 600px) {
     .chapter-nav {
-        flex-direction: column;
-        align-items: stretch;
+        grid-template-columns: 1fr;
     }
 
-    .chapter-nav .btn {
+    .chapter-nav .btn:first-child,
+    .chapter-nav .btn:last-child:not(:first-child) {
+        grid-column: 1;
         justify-content: center;
         text-align: center;
     }
-}
-
-.chapter-nav.center {
-    justify-content: center;
 }
 
 .embed-fill {
