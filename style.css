@@ -1583,6 +1583,94 @@ blockquote,
     color: var(--accent-neon-cyan);
 }
 
+/* Pull-line student quotation: one sentence set large, one highlighted
+   phrase, caption, and the full passage behind "Read the full analysis" */
+.pull-quote {
+    margin: 2.5rem 0;
+    padding-top: 1.25rem;
+    border-top: 1px solid #2a2a2a;
+}
+
+.pull-quote blockquote {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font-style: normal;
+    color: inherit;
+}
+
+.pull-quote blockquote p.pull-line {
+    font-size: clamp(1.3rem, 3vw, 1.85rem);
+    line-height: 1.35;
+    font-weight: 300;
+    letter-spacing: -0.01em;
+    color: #fff;
+    margin: 0 0 0.9rem;
+}
+
+.pull-quote mark {
+    background: linear-gradient(transparent 62%, rgba(255, 0, 127, 0.55) 62%);
+    color: inherit;
+    padding: 0 0.1em;
+}
+
+.pull-quote figcaption {
+    font-size: 0.85rem;
+    color: #9aa3ad;
+}
+
+.pull-quote figcaption strong {
+    color: #e8e8e8;
+    font-weight: 600;
+}
+
+.pull-quote figcaption cite {
+    font-style: italic;
+    color: var(--accent-neon-cyan);
+}
+
+.pull-quote details {
+    margin-top: 0.9rem;
+}
+
+.pull-quote summary {
+    cursor: pointer;
+    color: var(--accent-neon-cyan);
+    font-size: 0.9rem;
+    list-style: none;
+    display: inline-block;
+}
+
+.pull-quote summary::-webkit-details-marker {
+    display: none;
+}
+
+.pull-quote summary::before {
+    content: "+ ";
+    font-weight: 700;
+}
+
+.pull-quote details[open] summary::before {
+    content: "\2212  ";
+}
+
+.pull-quote summary:focus-visible {
+    outline: 2px solid var(--accent-neon-cyan);
+    outline-offset: 3px;
+}
+
+.pull-quote .pull-full {
+    margin-top: 0.75rem;
+    padding-left: 1rem;
+    border-left: 2px solid #333;
+    color: #d6d6d6;
+    line-height: 1.7;
+}
+
+.pull-quote blockquote.pull-full p {
+    margin: 0;
+}
+
 /* Worksheet / Interactive Forms Styling */
 .worksheet-input,
 .worksheet-textarea {
