@@ -1,10 +1,10 @@
 /* Journal assignment pages (kuleshov-effect, composition, audiovisual-juxtaposition, and the retired catharsis, visual-foreshadowing, rhythm-of-process)
- * and the Documentary Project page.
+ * the Documentary Project page and the homepage.
  *   - The section rail marks the section being read.
  *   - The film-frame hero leans toward the pointer, as on the phase guides.
  * It adds no words to the page. */
 (() => {
-    const page = document.querySelector('.journal-page, .doc-page');
+    const page = document.querySelector('.journal-page, .doc-page, .home-page');
     if (!page) return;
 
     const rail = page.querySelector('.journal-rail, .doc-rail');

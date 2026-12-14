@@ -7195,3 +7195,402 @@ main.journal-page {
         grid-template-columns: 1fr;
     }
 }
+
+/* ==========================================================================
+   Homepage (2026-12-14)
+   The hero video stays as it was. Below it: the section rail from the
+   journals, a full-width introduction with the Infinite Game as numbered
+   cards and the partners in one strip, the maps in a film-strip frame,
+   and the film list as a strip showing several films at once.
+   ========================================================================== */
+.home-page {
+    --stage-accent: var(--accent-neon-cyan);
+    max-width: 1180px;
+    padding-top: 2.5rem;
+    padding-bottom: 2rem;
+}
+
+.home-rail {
+    max-width: 640px;
+    grid-auto-columns: 1fr;
+}
+
+.home-section {
+    margin: clamp(3.5rem, 7vw, 5.5rem) auto 0;
+    scroll-margin-top: 130px;
+}
+
+.home-head {
+    max-width: 760px;
+    margin: 0 auto 1.75rem;
+    text-align: left;
+}
+
+.home-head h2 {
+    position: relative;
+    margin: 0;
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    font-size: clamp(1.9rem, 3.4vw, 2.6rem);
+    text-align: left;
+}
+
+.home-head h2::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    width: 72px;
+    height: 2px;
+    background: var(--stage-accent);
+    box-shadow: 0 0 10px var(--stage-accent);
+}
+
+.home-head p {
+    margin: 1rem 0 0;
+    color: #bbb;
+}
+
+/* Filming a Scene: one reading column */
+.home-lead.textbook-content {
+    max-width: 760px;
+    margin: 0 auto;
+    font-size: 1.075rem;
+    line-height: 1.78;
+}
+
+/* The Infinite Game: a wide panel whose three points read as steps */
+.home-game.textbook-content {
+    max-width: 1080px;
+    margin: 2.5rem auto 0;
+}
+
+.textbook-content .home-game .infinite-game-box,
+.home-game.textbook-content .infinite-game-box {
+    margin-top: 0 !important;
+    padding: clamp(1.5rem, 3.5vw, 2.5rem) !important;
+    border: 1px solid color-mix(in srgb, var(--stage-accent) 45%, transparent) !important;
+    border-radius: 0 !important;
+    background:
+        radial-gradient(circle at 85% 0%, color-mix(in srgb, var(--stage-accent) 12%, transparent), transparent 55%),
+        #0b0c10 !important;
+    box-shadow: none !important;
+}
+
+.home-game.textbook-content .infinite-game-box h3 {
+    font-size: clamp(1.1rem, 2vw, 1.35rem) !important;
+    text-shadow: none !important;
+}
+
+.home-game.textbook-content .infinite-game-box > p {
+    max-width: 760px;
+    font-size: 1rem;
+    line-height: 1.7;
+}
+
+.home-game.textbook-content ul.home-game-steps {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    margin: 1.75rem 0 0 !important;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.1);
+    counter-reset: step;
+}
+
+.home-game.textbook-content .home-game-steps li {
+    position: relative !important;
+    margin: 0 !important;
+    padding: 2.6rem 1.4rem 1.4rem !important;
+    background: #07080c;
+    font-size: 0.95rem;
+    line-height: 1.6 !important;
+    color: rgba(224, 224, 224, 0.85);
+    counter-increment: step;
+}
+
+.home-game.textbook-content .home-game-steps li::before {
+    content: counter(step, decimal-leading-zero) !important;
+    top: 1.05rem !important;
+    left: 1.4rem !important;
+    color: var(--stage-accent) !important;
+    font-size: 0.74rem !important;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+}
+
+.home-game.textbook-content .home-game-steps li::after {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 0;
+    height: 2px;
+    background: var(--stage-accent);
+    box-shadow: 0 0 12px var(--stage-accent);
+}
+
+.home-game-steps li:nth-child(1)::after { width: 34%; }
+.home-game-steps li:nth-child(2)::after { width: 67%; }
+.home-game-steps li:nth-child(3)::after { width: 100%; }
+
+.home-game.textbook-content .home-game-steps strong {
+    display: block;
+    margin-bottom: 0.4rem;
+}
+
+/* Local Partners: one strip under the panel */
+.home-partners {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    align-items: center;
+    gap: 1.5rem 2rem;
+    max-width: 1080px;
+    margin: 1.5rem auto 0;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.home-partners h3 {
+    margin: 0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--stage-accent);
+}
+
+.home-partner-logos {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.home-partners .partner-item {
+    margin: 0;
+}
+
+.home-partners .partner-item {
+    flex: none;
+}
+
+.home-partners .partner-item img {
+    height: 64px;
+    width: auto;
+    max-width: none;
+}
+
+.home-partners .partner-message {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: #aaa;
+}
+
+/* Tokyo Maps: tabs on top, the map inside a film strip */
+.home-maps {
+    max-width: 1080px;
+    padding: 0;
+}
+
+.home-maps .map-tabs {
+    justify-content: flex-start;
+}
+
+.home-maps .map-tab {
+    border-radius: 0;
+}
+
+.home-maps .map-tab.active {
+    background: color-mix(in srgb, var(--stage-accent) 12%, transparent);
+}
+
+.home-map-reel {
+    position: relative;
+    padding: 22px 0;
+    border: 1px solid color-mix(in srgb, var(--stage-accent) 45%, transparent);
+    background: #050507;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 30px color-mix(in srgb, var(--stage-accent) 10%, transparent);
+}
+
+.home-map-reel::before,
+.home-map-reel::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 22px;
+    background: repeating-linear-gradient(90deg, transparent 0 14px, rgba(255, 255, 255, 0.22) 14px 26px, transparent 26px 38px);
+    background-size: 38px 10px;
+    background-repeat: repeat-x;
+    background-position: 0 center;
+    pointer-events: none;
+}
+
+.home-map-reel::before { top: 0; }
+.home-map-reel::after { bottom: 0; }
+
+.home-maps .map-key-list {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.6rem;
+    justify-content: flex-start;
+    margin-top: 1.25rem;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 0;
+}
+
+.home-maps .map-key-list li {
+    padding: 0.45rem 0.8rem;
+    margin: 0;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.03);
+    font-size: 0.85rem;
+}
+
+.home-maps .map-panel > p {
+    text-align: left !important;
+}
+
+/* 2026 Film List: a strip that shows four films at a time */
+.home-films {
+    max-width: 1080px;
+    padding: 0;
+}
+
+.home-films .film-slider {
+    gap: 1rem;
+    padding-bottom: 0.25rem;
+}
+
+.home-films .film-slide {
+    position: relative;
+    flex: 0 0 calc((100% - 3rem) / 4);
+    scroll-snap-align: start;
+    align-items: flex-start;
+    justify-content: flex-start;
+    min-height: 330px;
+    padding: 2.4rem 1.25rem 2.4rem;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 0;
+    background: #0b0c10;
+    text-align: left;
+}
+
+.home-films .film-slide::before,
+.home-films .film-slide::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 14px;
+    background: repeating-linear-gradient(90deg, transparent 0 8px, rgba(255, 255, 255, 0.16) 8px 16px, transparent 16px 24px);
+    pointer-events: none;
+}
+
+.home-films .film-slide::before { top: 6px; }
+.home-films .film-slide::after { bottom: 6px; }
+
+.home-films .film-slide-number {
+    margin-bottom: 0.9rem;
+    color: var(--stage-accent);
+    font-size: 0.74rem;
+    letter-spacing: 0.14em;
+}
+
+.home-films .film-slide-title {
+    font-size: 1.05rem;
+    text-transform: none;
+}
+
+.home-films .film-slide-genre {
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    color: var(--accent-neon-pink);
+}
+
+.home-films .film-slide-logline {
+    font-size: 0.85rem;
+    font-style: normal;
+}
+
+.home-films .film-slide-director {
+    margin-top: auto;
+    font-size: 0.74rem;
+}
+
+.home-films .film-explore-btn {
+    margin-top: 1rem;
+}
+
+.home-films .film-slider-nav {
+    justify-content: flex-start;
+}
+
+.home-page .course-filmography {
+    max-width: 1080px;
+    margin: 2.5rem auto 0;
+    padding: 0;
+}
+
+@media (max-width: 1100px) {
+    .home-films .film-slide {
+        flex-basis: calc((100% - 2rem) / 3);
+    }
+}
+
+@media (max-width: 900px) {
+    .home-game.textbook-content ul.home-game-steps {
+        grid-template-columns: 1fr;
+    }
+
+    .home-partners {
+        grid-template-columns: 1fr;
+    }
+
+    .home-films .film-slide {
+        flex-basis: calc((100% - 1rem) / 2);
+    }
+}
+
+@media (max-width: 820px) {
+    .home-page {
+        padding-top: 1.5rem;
+    }
+
+    .home-rail {
+        grid-auto-columns: 1fr;
+    }
+}
+
+@media (max-width: 560px) {
+    .home-films .film-slide {
+        flex-basis: 82%;
+    }
+
+    .home-rail {
+        grid-auto-columns: 1fr;
+    }
+
+    .home-rail a {
+        padding: 0.75rem 0.35rem;
+        font-size: 0.66rem;
+        white-space: normal;
+    }
+
+    .home-maps .map-key-list {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .home-maps .map-key-list li {
+        white-space: normal;
+        font-size: 0.8rem;
+    }
+
+    .home-partner-logos {
+        flex-wrap: wrap;
+    }
+}
