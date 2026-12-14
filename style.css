@@ -5512,3 +5512,1425 @@ main.stage-guide .card-form .btn:focus-visible {
     color: var(--accent-neon-cyan);
     text-decoration: underline;
 }
+
+/* ===== Journal assignment pages (2026-12-14) =====
+   1.6 Catharsis, 2.5 Visual Foreshadowing, 3.5 The Rhythm of Process.
+   They borrow the phase guides' film-frame hero and section rail
+   (.stage-film-hero, .stage-workspace-nav) and the landing pages' panels.
+   The frame holds a drawn diagram of the journal's own terms, never a
+   stand-in picture. Rail state and hero parallax: js/journal-page.js. */
+.journal-page {
+    --stage-accent: var(--accent-neon-pink);
+    --film-x: 0;
+    --film-y: 0;
+    max-width: 1180px;
+    padding-top: 100px;
+    padding-bottom: 5rem;
+    isolation: isolate;
+}
+
+.journal-pre {
+    --stage-accent: var(--accent-neon-cyan);
+}
+
+.journal-hero {
+    min-height: clamp(420px, 50vw, 600px);
+}
+
+/* As on the phase guides, the hero glow runs a few pixels past the window at 1024px. */
+main.journal-page {
+    overflow-x: clip;
+}
+
+.journal-purpose.textbook-content {
+    max-width: 34rem;
+    margin: 2rem 0 0;
+    font-size: 1.02rem;
+    line-height: 1.75;
+    color: rgba(224, 224, 224, 0.8);
+}
+
+.journal-purpose p {
+    margin: 0;
+}
+
+.journal-purpose h2,
+.journal-eyebrow {
+    display: block;
+    margin: 0 0 0.75rem;
+    padding: 0;
+    border: 0;
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    line-height: 1.4;
+    text-transform: uppercase;
+    color: var(--stage-accent);
+}
+
+.journal-art-wrap {
+    position: relative;
+    z-index: 1;
+    aspect-ratio: 16 / 9;
+    background:
+        radial-gradient(circle at 70% 30%, color-mix(in srgb, var(--stage-accent) 12%, transparent), transparent 55%),
+        #07080c;
+    transform: translateZ(18px);
+}
+
+.journal-art {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.journal-art text {
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    fill: #9a9a9a;
+}
+
+.journal-art .ja-hot {
+    fill: var(--accent-neon-pink);
+}
+
+/* Catharsis: the tension curve, its false summits, and the drop */
+.journal-art .ja-grid path {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.06);
+}
+
+.journal-art .ja-curve {
+    fill: none;
+    stroke: var(--stage-accent);
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    filter: drop-shadow(0 0 6px color-mix(in srgb, var(--stage-accent) 60%, transparent));
+    animation: ja-draw 2.6s 0.3s cubic-bezier(0.45, 0, 0.2, 1) forwards;
+}
+
+.journal-art .ja-fill {
+    fill: color-mix(in srgb, var(--stage-accent) 9%, transparent);
+    opacity: 0;
+    animation: ja-fade 1.2s 2.2s ease forwards;
+}
+
+.journal-art .ja-mark {
+    stroke: var(--accent-neon-pink);
+    stroke-dasharray: 4 6;
+    opacity: 0.7;
+}
+
+.journal-art .ja-dot {
+    fill: #fff;
+    filter: drop-shadow(0 0 6px var(--stage-accent));
+}
+
+/* Foreshadowing: one object in three frames, tied by a thread */
+.journal-art .ja-thread {
+    fill: none;
+    stroke: var(--stage-accent);
+    stroke-width: 2;
+    stroke-dasharray: 6 8;
+    opacity: 0.85;
+    animation: ja-flow 2.8s linear infinite;
+}
+
+.journal-art .ja-frame rect {
+    fill: rgba(7, 8, 12, 0.88);
+    stroke: rgba(255, 255, 255, 0.28);
+}
+
+.journal-art .ja-last rect {
+    stroke: var(--stage-accent);
+}
+
+.journal-art .ja-obj {
+    fill: var(--stage-accent);
+}
+
+.journal-art .ja-ghost {
+    opacity: 0.45;
+}
+
+.journal-art .ja-last .ja-obj {
+    transform-box: fill-box;
+    transform-origin: center;
+    filter: drop-shadow(0 0 10px var(--stage-accent));
+    animation: ja-pulse 2.8s ease-in-out infinite;
+}
+
+/* Rhythm of Process: three timelines, the middle one cutting faster */
+.journal-art .ja-ruler path {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.22);
+}
+
+.journal-art .ja-track rect {
+    fill: color-mix(in srgb, var(--stage-accent) 18%, transparent);
+    stroke: color-mix(in srgb, var(--stage-accent) 55%, transparent);
+}
+
+.journal-art .ja-flow rect {
+    fill: color-mix(in srgb, var(--stage-accent) 32%, transparent);
+    stroke: var(--stage-accent);
+}
+
+.journal-art .ja-playhead {
+    stroke: #fff;
+    stroke-width: 1.5;
+    filter: drop-shadow(0 0 6px var(--stage-accent));
+    animation: ja-play 7s linear infinite;
+}
+
+@keyframes ja-draw {
+    to { stroke-dashoffset: 0; }
+}
+
+@keyframes ja-fade {
+    to { opacity: 1; }
+}
+
+@keyframes ja-flow {
+    to { stroke-dashoffset: -28; }
+}
+
+@keyframes ja-pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.12); }
+}
+
+@keyframes ja-play {
+    from { transform: translateX(0); }
+    to { transform: translateX(560px); }
+}
+
+/* Section rail: six links instead of the guides' three */
+.journal-rail {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: auto;
+    max-width: 1000px;
+    margin-bottom: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.journal-rail a {
+    padding-right: 0.75rem;
+    padding-left: 0.75rem;
+    white-space: nowrap;
+}
+
+/* Body: a 760px reading column; wide pieces step out to 1080px */
+.journal-body.textbook-content {
+    max-width: none;
+    margin: 0;
+    font-size: 1.075rem;
+    line-height: 1.78;
+}
+
+.journal-body > section {
+    max-width: 760px;
+    margin: clamp(3.5rem, 7vw, 5.5rem) auto 0;
+    scroll-margin-top: 130px;
+}
+
+.journal-body > section.journal-wide {
+    max-width: 1080px;
+}
+
+.journal-body p {
+    margin-bottom: 1.4rem;
+    color: rgba(224, 224, 224, 0.9);
+}
+
+.journal-body h2 {
+    position: relative;
+    display: block;
+    margin: 0 0 2rem;
+    padding: 0 0 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    font-size: clamp(1.75rem, 4vw, 2.15rem);
+    line-height: 1.2;
+}
+
+.journal-body h2::after {
+    content: "";
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: 72px;
+    height: 2px;
+    background: var(--stage-accent);
+}
+
+.journal-body h3 {
+    margin: 2.75rem 0 1.25rem;
+    font-size: clamp(1.25rem, 2.6vw, 1.45rem);
+    line-height: 1.3;
+}
+
+.journal-study .journal-eyebrow {
+    margin-bottom: 0.6rem;
+}
+
+/* How it Works: three beats in a row, the top rule filling as they go */
+.textbook-content ol.journal-beats {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    width: min(1080px, 100vw - 2rem);
+    margin: 0 0 0 calc(50% - min(540px, 50vw - 1rem));
+    padding: 0;
+    list-style: none;
+    counter-reset: beat;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.journal-beats li {
+    position: relative;
+    margin: 0;
+    padding: 2.75rem 1.5rem 1.6rem;
+    background: #0b0c10;
+    font-size: 0.97rem;
+    line-height: 1.65;
+    color: rgba(224, 224, 224, 0.85);
+    counter-increment: beat;
+}
+
+.journal-beats li::before {
+    content: counter(beat, decimal-leading-zero);
+    position: absolute;
+    top: 1.1rem;
+    left: 1.5rem;
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: var(--stage-accent);
+}
+
+.journal-beats li::after {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 0;
+    height: 2px;
+    background: var(--stage-accent);
+    box-shadow: 0 0 12px var(--stage-accent);
+}
+
+.journal-beats li:nth-child(1)::after { width: 34%; }
+.journal-beats li:nth-child(2)::after { width: 67%; }
+.journal-beats li:nth-child(3)::after { width: 100%; }
+
+.journal-beats strong {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-size: 1.05rem;
+    color: #fff;
+}
+
+/* Films to Choose From: numbered slates */
+.textbook-content ul.journal-films {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+    margin: 0 0 1.5rem;
+    padding: 0;
+    list-style: none;
+    counter-reset: film;
+}
+
+.journal-films li {
+    position: relative;
+    margin: 0;
+    padding: 1.1rem 1.25rem 1.1rem 3.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.02);
+    font-size: 0.97rem;
+    line-height: 1.55;
+    color: #bdbdbd;
+    counter-increment: film;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.journal-films li:hover {
+    border-color: color-mix(in srgb, var(--stage-accent) 55%, transparent);
+    background: color-mix(in srgb, var(--stage-accent) 5%, transparent);
+}
+
+.journal-films li::before {
+    content: counter(film, decimal-leading-zero);
+    position: absolute;
+    top: 1.2rem;
+    left: 1.25rem;
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: var(--stage-accent);
+}
+
+.journal-films em {
+    font-weight: 600;
+    color: #fff;
+}
+
+.journal-body .journal-note {
+    color: #aaa;
+    font-size: 0.95rem;
+}
+
+/* Prompts: three panels side by side */
+.journal-prompts {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+    counter-reset: prompt;
+}
+
+.journal-prompt {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 1.75rem 1.5rem 1.5rem;
+    border: 1px solid color-mix(in srgb, var(--stage-accent) 28%, transparent);
+    background:
+        linear-gradient(160deg, color-mix(in srgb, var(--stage-accent) 7%, transparent), transparent 45%),
+        #0d0e14;
+    box-shadow: -10px 14px 0 rgba(0, 0, 0, 0.3);
+    font-size: 0.95rem;
+    line-height: 1.65;
+    counter-increment: prompt;
+}
+
+.journal-prompt::before {
+    content: counter(prompt, decimal-leading-zero);
+    position: absolute;
+    top: 0.9rem;
+    right: 1.25rem;
+    font-size: 2.6rem;
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: var(--stage-accent);
+    opacity: 0.3;
+}
+
+.journal-body .journal-prompt h3 {
+    margin: 0 0 1rem;
+    padding-right: 3.5rem;
+    font-size: 1.15rem;
+}
+
+.journal-body .journal-prompt p {
+    margin-bottom: 0.75rem;
+    font-size: 0.95rem;
+}
+
+.journal-body .journal-prompt .journal-ask {
+    margin: 0.5rem 0 0.4rem;
+    font-size: 0.74rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--stage-accent);
+}
+
+.textbook-content .journal-prompt ul {
+    margin-bottom: 1.25rem;
+    padding-left: 1.1rem;
+}
+
+.journal-prompt li {
+    margin-bottom: 0.4rem;
+}
+
+.journal-prompt li::marker {
+    color: var(--stage-accent);
+}
+
+.journal-body .journal-prompt .journal-example {
+    margin: auto 0 0;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 0.9rem;
+    color: #aaa;
+}
+
+/* Textbook Contribution: one framed panel */
+.journal-body > section.journal-contribution {
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+    border: 1px solid color-mix(in srgb, var(--stage-accent) 30%, transparent);
+    border-left: 2px solid var(--stage-accent);
+    background:
+        linear-gradient(120deg, color-mix(in srgb, var(--stage-accent) 7%, transparent), transparent 55%),
+        #0b0c10;
+}
+
+.journal-contribution h2 {
+    margin-bottom: 1.25rem;
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.journal-contribution h2::after {
+    display: none;
+}
+
+.textbook-content .journal-contribution ul {
+    margin-bottom: 0;
+}
+
+/* Deliverables: label and requirement in two columns */
+.textbook-content ul.journal-specs {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.journal-specs li {
+    display: grid;
+    grid-template-columns: 8.5rem 1fr;
+    gap: 1.5rem;
+    margin: 0;
+    padding: 1.1rem 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 1rem;
+    line-height: 1.7;
+}
+
+.journal-specs strong {
+    padding-top: 0.25rem;
+    font-size: 0.76rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--stage-accent);
+}
+
+/* The Core Rule: three numbered moves */
+.textbook-content ol.journal-rule {
+    margin: 0 0 1.5rem;
+    padding: 0;
+    list-style: none;
+    counter-reset: rule;
+}
+
+.journal-rule li {
+    position: relative;
+    margin: 0 0 1rem;
+    padding: 0.2rem 0 0 3.25rem;
+    counter-increment: rule;
+}
+
+.journal-rule li::before {
+    content: counter(rule);
+    position: absolute;
+    top: 0.15rem;
+    left: 0;
+    display: grid;
+    place-items: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    border: 1px solid var(--stage-accent);
+    border-radius: 50%;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--stage-accent);
+}
+
+/* MLA timestamp table */
+.journal-table-wrap {
+    margin: 1rem 0 1.5rem;
+    overflow-x: auto;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: #0b0c10;
+}
+
+.journal-timestamps {
+    width: 100%;
+    min-width: 34rem;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    line-height: 1.55;
+}
+
+.journal-timestamps th {
+    padding: 0.8rem 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-align: left;
+    text-transform: uppercase;
+    color: #999;
+}
+
+.journal-timestamps td {
+    padding: 0.8rem 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    vertical-align: top;
+    color: rgba(224, 224, 224, 0.85);
+}
+
+.journal-timestamps tr:last-child td {
+    border-bottom: 0;
+}
+
+.journal-timestamps td:nth-child(1),
+.journal-timestamps td:nth-child(2) {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.86rem;
+}
+
+.journal-timestamps td:nth-child(1) {
+    width: 32%;
+}
+
+.journal-timestamps td:nth-child(2) {
+    white-space: nowrap;
+}
+
+.journal-timestamps td:nth-child(1) {
+    color: #ff6fae;
+    text-decoration: line-through;
+    text-decoration-color: rgba(255, 0, 127, 0.55);
+}
+
+.journal-timestamps td:nth-child(2) strong {
+    color: var(--accent-neon-cyan);
+}
+
+/* Evaluation: four score tiles, each bar sized by its points */
+.textbook-content ul.journal-scores {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    margin: 0 0 1.5rem;
+    padding: 0;
+    list-style: none;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.journal-scores li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 1.25rem;
+    background: #0b0c10;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    color: #aaa;
+}
+
+.journal-scores li::before {
+    content: "";
+    width: calc(var(--pts, 25) * 4%);
+    height: 3px;
+    margin-bottom: 0.5rem;
+    background: var(--stage-accent);
+    box-shadow: 0 0 10px color-mix(in srgb, var(--stage-accent) 70%, transparent);
+}
+
+.journal-scores strong {
+    font-size: 1rem;
+    color: #fff;
+}
+
+.journal-page .chapter-nav {
+    max-width: 1080px;
+    margin-right: auto;
+    margin-left: auto;
+}
+
+@media (max-width: 900px) {
+    .journal-prompts {
+        grid-template-columns: 1fr;
+    }
+
+    .textbook-content ol.journal-beats {
+        grid-template-columns: 1fr;
+        width: auto;
+        margin-left: 0;
+    }
+
+    .textbook-content ul.journal-scores {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 820px) {
+    .journal-page {
+        padding-top: 7rem;
+    }
+
+    .journal-hero {
+        min-height: 0;
+    }
+
+    .journal-rail {
+        grid-auto-columns: max-content;
+    }
+
+    .journal-rail a {
+        padding-right: 1.1rem;
+        padding-left: 1.1rem;
+    }
+}
+
+@media (max-width: 640px) {
+    .textbook-content ul.journal-films {
+        grid-template-columns: 1fr;
+    }
+
+    .journal-specs li {
+        grid-template-columns: 1fr;
+        gap: 0.2rem;
+    }
+
+    /* Timestamp table: each row becomes wrong form, right form, then why */
+    .journal-timestamps {
+        min-width: 0;
+    }
+
+    .journal-timestamps thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .journal-timestamps tr {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 0.35rem 1rem;
+        padding: 0.9rem 1rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .journal-timestamps tr:last-child {
+        border-bottom: 0;
+    }
+
+    .journal-timestamps td {
+        padding: 0;
+        border: 0;
+    }
+
+    .journal-timestamps td:nth-child(1) {
+        width: auto;
+    }
+
+    .journal-timestamps td:nth-child(3) {
+        grid-column: 1 / -1;
+        font-size: 0.9rem;
+    }
+
+    .journal-body.textbook-content {
+        font-size: 1rem;
+        line-height: 1.72;
+    }
+}
+
+@media (max-width: 420px) {
+    .textbook-content ul.journal-scores {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ===== Documentary Project page (2026-12-14) =====
+   The Shibuya Crossing timelapse hero stays exactly where it is; the page
+   is built around it: viewfinder marks over the shot, a fade into the page,
+   then the phase guides' section rail and the landing pages' panels. */
+.doc-hero::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 0;
+    display: block;
+    height: 40%;
+    background: linear-gradient(to bottom, transparent, var(--bg-color));
+    pointer-events: none;
+}
+
+.doc-hero .hero-content {
+    z-index: 2;
+}
+
+.doc-hero h1 {
+    font-size: clamp(2.5rem, 7vw, 5.25rem);
+    letter-spacing: -0.045em;
+    line-height: 1;
+    text-shadow: 0 4px 30px rgba(0, 0, 0, 0.6);
+}
+
+/* Viewfinder: four corner marks and a centre cross over the timelapse */
+.doc-viewfinder {
+    position: absolute;
+    inset: clamp(4.75rem, 9vw, 6.5rem) clamp(1rem, 4vw, 3rem) clamp(1.5rem, 5vw, 3.5rem);
+    z-index: 1;
+    pointer-events: none;
+    background:
+        linear-gradient(var(--accent-neon-cyan), var(--accent-neon-cyan)) top left / 28px 1px no-repeat,
+        linear-gradient(var(--accent-neon-cyan), var(--accent-neon-cyan)) top left / 1px 28px no-repeat,
+        linear-gradient(var(--accent-neon-cyan), var(--accent-neon-cyan)) top right / 28px 1px no-repeat,
+        linear-gradient(var(--accent-neon-cyan), var(--accent-neon-cyan)) top right / 1px 28px no-repeat,
+        linear-gradient(var(--accent-neon-cyan), var(--accent-neon-cyan)) bottom left / 28px 1px no-repeat,
+        linear-gradient(var(--accent-neon-cyan), var(--accent-neon-cyan)) bottom left / 1px 28px no-repeat,
+        linear-gradient(var(--accent-neon-cyan), var(--accent-neon-cyan)) bottom right / 28px 1px no-repeat,
+        linear-gradient(var(--accent-neon-cyan), var(--accent-neon-cyan)) bottom right / 1px 28px no-repeat;
+    opacity: 0.55;
+}
+
+.doc-viewfinder span {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 18px;
+    height: 18px;
+    transform: translate(-50%, -50%);
+    background:
+        linear-gradient(rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.7)) center / 100% 1px no-repeat,
+        linear-gradient(rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.7)) center / 1px 100% no-repeat;
+    opacity: 0;
+}
+
+.doc-page {
+    --stage-accent: var(--accent-neon-cyan);
+    max-width: 1180px;
+    padding-top: 0;
+    padding-bottom: 5rem;
+}
+
+.doc-intro .textbook-content {
+    max-width: 760px;
+    font-size: clamp(1.05rem, 1.6vw, 1.16rem);
+    line-height: 1.85;
+    color: rgba(224, 224, 224, 0.85);
+}
+
+.doc-intro {
+    padding-top: clamp(2rem, 5vw, 3.5rem);
+}
+
+.doc-intro .doc-statement {
+    margin: 2.25rem 0;
+    padding-left: 1.25rem;
+    border-left: 2px solid var(--accent-neon-pink);
+    font-size: clamp(1.6rem, 3.6vw, 2.3rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+    color: #fff;
+}
+
+.doc-rail {
+    margin-top: clamp(2.5rem, 6vw, 4rem);
+    max-width: 1000px;
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: auto;
+}
+
+.doc-rail a {
+    padding-right: 0.75rem;
+    padding-left: 0.75rem;
+    white-space: nowrap;
+}
+
+/* Sections: a 760px column; wide ones step out to 1080px */
+.doc-section {
+    max-width: 760px;
+    margin: clamp(4rem, 8vw, 6rem) auto 0;
+    scroll-margin-top: 130px;
+}
+
+.doc-section.doc-wide {
+    max-width: 1080px;
+}
+
+.doc-page .doc-section h2,
+.doc-page .doc-goals-eval h2 {
+    position: relative;
+    display: block;
+    margin: 0 0 2rem;
+    padding: 0 0 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    font-size: clamp(1.75rem, 4vw, 2.15rem);
+    line-height: 1.2;
+}
+
+.doc-page .doc-section h2::after,
+.doc-page .doc-goals-eval h2::after {
+    content: "";
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: 72px;
+    height: 2px;
+    background: var(--stage-accent);
+}
+
+.doc-section .textbook-content {
+    max-width: none;
+    font-size: 1.075rem;
+    line-height: 1.78;
+}
+
+.doc-section .textbook-content h3 {
+    margin: 2.75rem 0 1.25rem;
+    font-size: clamp(1.25rem, 2.6vw, 1.45rem);
+    line-height: 1.3;
+}
+
+.doc-section-lead {
+    margin-bottom: 1.5rem;
+    color: #aaa;
+}
+
+/* Two strands */
+.doc-strands {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem;
+}
+
+.doc-strand {
+    position: relative;
+    padding: clamp(1.75rem, 4vw, 2.5rem);
+    border: 1px solid color-mix(in srgb, var(--stage-accent) 28%, transparent);
+    background:
+        linear-gradient(150deg, color-mix(in srgb, var(--stage-accent) 8%, transparent), transparent 50%),
+        #0d0e14;
+    box-shadow: -10px 14px 0 rgba(0, 0, 0, 0.3);
+    transition: border-color 0.25s ease, transform 0.25s ease;
+}
+
+.doc-strand:nth-child(2) {
+    --stage-accent: var(--accent-neon-pink);
+}
+
+.doc-strand:hover {
+    border-color: var(--stage-accent);
+    transform: translateY(-3px);
+}
+
+.doc-strand h3 {
+    margin: 0 0 1rem;
+    font-size: clamp(1.35rem, 2.6vw, 1.7rem);
+    letter-spacing: -0.02em;
+}
+
+.doc-strand p {
+    margin: 0;
+    color: rgba(224, 224, 224, 0.82);
+    line-height: 1.75;
+}
+
+/* Seven recreations: labeled empty frames, the 2 + 2 + 3 rule at a glance */
+.doc-shots {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin: 0.5rem 0 2.25rem;
+}
+
+.doc-shot {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    aspect-ratio: 16 / 10;
+    padding: 0.45rem 0.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.doc-shot b {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #888;
+}
+
+.doc-shot i {
+    font-size: 0.6rem;
+    font-style: normal;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    line-height: 1.2;
+    text-transform: uppercase;
+    color: #bbb;
+}
+
+.doc-shot-est {
+    border-color: var(--accent-neon-cyan);
+    background: color-mix(in srgb, var(--accent-neon-cyan) 8%, transparent);
+}
+
+.doc-shot-broll {
+    border-color: var(--accent-neon-pink);
+    background: color-mix(in srgb, var(--accent-neon-pink) 8%, transparent);
+}
+
+.doc-shot-either {
+    border-style: dashed;
+}
+
+/* Shot-Match Sheet: four labelled rows */
+.textbook-content ul.doc-sheet {
+    margin: 0 0 1.5rem;
+    padding: 0.5rem 1.5rem;
+    list-style: none;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: #0b0c10;
+}
+
+.doc-sheet li {
+    display: grid;
+    grid-template-columns: 10.5rem 1fr;
+    gap: 1.25rem;
+    margin: 0;
+    padding: 1rem 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 0.98rem;
+    line-height: 1.7;
+}
+
+.doc-sheet li:last-child {
+    border-bottom: 0;
+}
+
+.doc-sheet strong {
+    padding-top: 0.2rem;
+    font-size: 0.76rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--stage-accent);
+}
+
+/* Where to Steal From: film cards */
+.textbook-content ul.doc-steal {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+    width: min(1080px, 100vw - 2rem);
+    margin: 0 0 1.5rem calc(50% - min(540px, 50vw - 1rem));
+    padding: 0;
+    list-style: none;
+}
+
+.doc-steal li {
+    margin: 0;
+    padding: 1.1rem 1.25rem;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-top: 2px solid color-mix(in srgb, var(--stage-accent) 60%, transparent);
+    background: rgba(255, 255, 255, 0.02);
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: #bdbdbd;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.doc-steal li:hover {
+    border-color: color-mix(in srgb, var(--stage-accent) 55%, transparent);
+    background: color-mix(in srgb, var(--stage-accent) 5%, transparent);
+}
+
+.doc-steal em {
+    font-weight: 600;
+    color: #fff;
+}
+
+/* Development stages: three panels joined by a rule */
+.doc-stages {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+    counter-reset: stage;
+}
+
+.doc-stage {
+    position: relative;
+    padding: 1.75rem 1.5rem 1.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: #0b0c10;
+}
+
+.doc-stage::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 0;
+    height: 2px;
+    background: var(--stage-accent);
+    box-shadow: 0 0 12px var(--stage-accent);
+}
+
+.doc-stage:nth-child(1)::before { width: 34%; }
+.doc-stage:nth-child(2)::before { width: 67%; background: var(--accent-neon-pink); box-shadow: 0 0 12px var(--accent-neon-pink); }
+.doc-stage:nth-child(3)::before { width: 100%; }
+
+.doc-stage h3 {
+    margin: 0 0 1.25rem;
+    font-size: 1.25rem;
+}
+
+.doc-stage ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.doc-stage li,
+.doc-stage li:hover {
+    margin: 0;
+    padding: 0.9rem 0;
+    border-left: 0;
+    background: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 0.93rem;
+    line-height: 1.6;
+    color: #b5b5b5;
+}
+
+.doc-stage li strong {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-size: 0.74rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--stage-accent);
+}
+
+/* Editing */
+.doc-section .doc-lead {
+    margin-bottom: 2rem;
+    padding: 1.5rem 0 1.5rem 1.25rem;
+    border-left: 2px solid var(--stage-accent);
+    font-size: clamp(1.1rem, 2vw, 1.25rem);
+    line-height: 1.7;
+    color: #fff;
+}
+
+.doc-edit-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+}
+
+.doc-edit {
+    padding: 1.25rem 1.35rem;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-left: 2px solid var(--accent-neon-cyan);
+    background: #0b0c10;
+}
+
+.doc-section .doc-edit h4 {
+    margin: 0 0 0.6rem;
+    font-size: 1.05rem;
+}
+
+.doc-section .doc-edit p {
+    margin: 0 0 0.5rem;
+    font-size: 0.95rem;
+    line-height: 1.65;
+}
+
+.doc-section .doc-edit p:last-child {
+    margin-bottom: 0;
+}
+
+.doc-transitions {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1px;
+    margin-bottom: 1.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.doc-section .doc-transitions p {
+    margin: 0;
+    padding: 1.1rem 1.25rem;
+    background: #0b0c10;
+    font-size: 0.95rem;
+    line-height: 1.6;
+}
+
+.doc-transitions strong {
+    display: block;
+    margin-bottom: 0.2rem;
+    color: var(--accent-neon-cyan);
+}
+
+.doc-watch-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+}
+
+.doc-watch {
+    padding: 1.1rem 1.25rem;
+    border: 1px solid color-mix(in srgb, var(--accent-neon-pink) 30%, transparent);
+    background: color-mix(in srgb, var(--accent-neon-pink) 6%, #0b0c10);
+}
+
+.doc-section .doc-watch p {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.6;
+}
+
+.doc-watch strong {
+    display: block;
+    margin-bottom: 0.2rem;
+    color: var(--accent-neon-pink);
+}
+
+.textbook-content ul.doc-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    padding: 0;
+    list-style: none;
+}
+
+.doc-chips li {
+    margin: 0;
+    padding: 0.45rem 1rem;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    font-size: 0.9rem;
+}
+
+.doc-section .doc-closing-note {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    color: #aaa;
+}
+
+/* Goals and weighted evaluation */
+.doc-goals-eval {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(2rem, 5vw, 4rem);
+}
+
+.doc-goals,
+.doc-weights {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.doc-goals {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.doc-goals li {
+    margin: 0;
+    padding: 1.25rem;
+    background: #0b0c10;
+    font-size: 0.93rem;
+    line-height: 1.6;
+    color: #b5b5b5;
+}
+
+.doc-goals strong {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-size: 1rem;
+    color: #fff;
+}
+
+.doc-goals-eval > div > p {
+    margin-bottom: 1.25rem;
+    color: #aaa;
+}
+
+.doc-weights li {
+    position: relative;
+    margin: 0;
+    padding: 0.9rem 0 1.1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 0.93rem;
+    line-height: 1.6;
+    color: #b5b5b5;
+}
+
+.doc-weights li::after {
+    content: "";
+    display: block;
+    width: calc(var(--w, 10) * 3.333%);
+    height: 3px;
+    margin-top: 0.7rem;
+    background: linear-gradient(90deg, var(--accent-neon-cyan), var(--accent-neon-pink));
+    box-shadow: 0 0 10px rgba(0, 243, 255, 0.35);
+}
+
+.doc-weights strong {
+    color: #fff;
+}
+
+/* Submission */
+.textbook-content ul.doc-checklist {
+    margin: 0 0 1.5rem;
+    padding: 0;
+    list-style: none;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: #0b0c10;
+}
+
+.doc-checklist li {
+    position: relative;
+    margin: 0;
+    padding: 1rem 1.25rem 1rem 3.25rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 0.98rem;
+    line-height: 1.65;
+}
+
+.doc-checklist li:last-child {
+    border-bottom: 0;
+}
+
+.doc-checklist li::before {
+    content: "";
+    position: absolute;
+    top: 1.3rem;
+    left: 1.25rem;
+    width: 0.9rem;
+    height: 0.9rem;
+    border: 1px solid var(--stage-accent);
+}
+
+.doc-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+    margin-top: 2.5rem;
+}
+
+.doc-pair-item {
+    padding: 1.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.doc-pair-item:last-child {
+    border-color: color-mix(in srgb, var(--accent-neon-pink) 35%, transparent);
+}
+
+.doc-section .doc-pair-item h3 {
+    margin: 0 0 0.75rem;
+    font-size: 1.15rem;
+}
+
+.doc-section .doc-pair-item p {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.65;
+}
+
+/* Closing */
+.doc-finale {
+    max-width: 760px;
+    margin: clamp(5rem, 10vw, 8rem) auto 0;
+    padding: clamp(2.5rem, 6vw, 4rem) clamp(1.25rem, 4vw, 3rem);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background:
+        radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--accent-neon-cyan) 12%, transparent), transparent 60%),
+        #0b0c10;
+    text-align: center;
+}
+
+.doc-finale h2 {
+    display: block;
+    margin: 0 0 1.25rem;
+    border: 0;
+    font-size: clamp(1.9rem, 4.5vw, 2.6rem);
+    letter-spacing: -0.035em;
+}
+
+.doc-finale p {
+    max-width: 600px;
+    margin: 0 auto 2rem;
+    color: rgba(224, 224, 224, 0.85);
+    line-height: 1.75;
+}
+
+@media (max-width: 900px) {
+    .doc-stages,
+    .doc-goals-eval {
+        grid-template-columns: 1fr;
+    }
+
+    .doc-shots {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 820px) {
+    .doc-rail {
+        grid-auto-columns: max-content;
+    }
+}
+
+@media (max-width: 640px) {
+    .doc-strands,
+    .doc-edit-grid,
+    .doc-transitions,
+    .doc-watch-grid,
+    .doc-pair,
+    .doc-goals,
+    .textbook-content ul.doc-steal {
+        grid-template-columns: 1fr;
+    }
+
+    .textbook-content ul.doc-steal {
+        width: auto;
+        margin-left: 0;
+    }
+
+    .doc-sheet li {
+        grid-template-columns: 1fr;
+        gap: 0.2rem;
+    }
+
+    .textbook-content ul.doc-sheet {
+        padding: 0.25rem 1.1rem;
+    }
+
+    .doc-viewfinder {
+        inset: 4.5rem 0.75rem 1rem;
+    }
+
+    .doc-shot {
+        padding: 0.4rem 0.35rem;
+    }
+
+    .doc-shot i {
+        font-size: 0.52rem;
+        letter-spacing: 0;
+    }
+}
