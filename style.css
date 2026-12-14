@@ -6241,6 +6241,12 @@ main.journal-page {
         font-size: 1rem;
         line-height: 1.72;
     }
+
+    /* the diagram shrinks to about half size here; keep its labels legible */
+    .journal-art text {
+        font-size: 21px;
+        letter-spacing: 0.08em;
+    }
 }
 
 @media (max-width: 420px) {
