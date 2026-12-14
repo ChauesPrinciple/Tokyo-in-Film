@@ -5533,6 +5533,11 @@ main.stage-guide .card-form .btn:focus-visible {
     --stage-accent: var(--accent-neon-cyan);
 }
 
+/* Journal titles run long ("Juxtaposition"); keep them inside the copy column */
+.journal-hero .stage-film-copy > h1 {
+    font-size: clamp(2.25rem, 4.6vw, 4.2rem);
+}
+
 .journal-hero {
     min-height: clamp(420px, 50vw, 600px);
 }
@@ -5730,6 +5735,75 @@ main.journal-page {
     35%, 100% { opacity: 0; }
 }
 
+/* Concept lists with four techniques */
+.textbook-content ul.journal-beats.journal-beats-4 {
+    grid-template-columns: repeat(4, 1fr);
+}
+
+.journal-beats-4 li:nth-child(1)::after { width: 25%; }
+.journal-beats-4 li:nth-child(2)::after { width: 50%; }
+.journal-beats-4 li:nth-child(3)::after { width: 75%; }
+.journal-beats-4 li:nth-child(4)::after { width: 100%; }
+
+/* Juxtaposition: one character against a uniform environment */
+.journal-art .ja-figure circle,
+.journal-art .ja-figure rect {
+    fill: rgba(255, 255, 255, 0.14);
+    stroke: rgba(255, 255, 255, 0.28);
+}
+
+.journal-art .ja-outsider {
+    fill: var(--stage-accent);
+    filter: drop-shadow(0 0 10px var(--stage-accent));
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: ja-pulse 2.8s ease-in-out infinite;
+}
+
+/* Composition: leading lines into a frame within a frame */
+.journal-art .ja-lines {
+    fill: none;
+    stroke: var(--stage-accent);
+    stroke-width: 1.5;
+    stroke-dasharray: 6 8;
+    opacity: 0.75;
+    animation: ja-flow 2.8s linear infinite;
+}
+
+.journal-art .ja-inner rect {
+    fill: rgba(7, 8, 12, 0.9);
+    stroke: var(--stage-accent);
+    stroke-width: 2.5;
+    filter: drop-shadow(0 0 8px color-mix(in srgb, var(--stage-accent) 60%, transparent));
+}
+
+.journal-art .ja-subject circle,
+.journal-art .ja-subject rect {
+    fill: #e8e8e8;
+    stroke: none;
+}
+
+.journal-art .ja-fore {
+    fill: rgba(255, 255, 255, 0.07);
+}
+
+/* Audiovisual juxtaposition: a violent image track over a gentle sound track */
+.journal-art .ja-jag {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.55);
+    stroke-width: 2;
+    stroke-linejoin: round;
+}
+
+.journal-art .ja-wave {
+    fill: none;
+    stroke: var(--stage-accent);
+    stroke-width: 2.5;
+    stroke-dasharray: 10 6;
+    filter: drop-shadow(0 0 6px color-mix(in srgb, var(--stage-accent) 60%, transparent));
+    animation: ja-flow 2.8s linear infinite;
+}
+
 @keyframes ja-draw {
     to { stroke-dashoffset: 0; }
 }
@@ -5823,7 +5897,7 @@ main.journal-page {
 }
 
 /* How it Works: three beats in a row, the top rule filling as they go */
-.textbook-content ol.journal-beats {
+.textbook-content :is(ol, ul).journal-beats {
     position: relative;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -6199,7 +6273,8 @@ main.journal-page {
         grid-template-columns: 1fr;
     }
 
-    .textbook-content ol.journal-beats {
+    .textbook-content :is(ol, ul).journal-beats,
+    .textbook-content ul.journal-beats.journal-beats-4 {
         grid-template-columns: 1fr;
         width: auto;
         margin-left: 0;
