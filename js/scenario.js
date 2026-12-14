@@ -31,6 +31,9 @@
 .tif-choice{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:.75rem 1.1rem;color:#ccd;text-align:left;cursor:pointer;font-size:.93rem;transition:all .15s;width:100%}
 .tif-choice:hover:not(:disabled){border-color:#00f5ff;background:rgba(0,245,255,.07);color:#fff}
 .tif-choice:disabled{opacity:.5;cursor:not-allowed}
+.tif-choice.picked:disabled{opacity:1;border-color:#00f5ff;color:#fff}
+.tif-lead{font-size:.8rem;text-transform:uppercase;letter-spacing:.1em;color:#00f5ff;margin:0 0 .6rem}
+.tif-lead strong{color:#fff}
 .tif-feedback{background:rgba(255,45,120,.1);border-left:3px solid #ff2d78;border-radius:0 4px 4px 0;padding:.7rem 1rem;font-size:.9rem;color:#ffb3cc;margin-top:.8rem}
 .tif-proceed{display:inline-block;margin-top:1.5rem;padding:.55rem 2rem;background:#00f5ff;color:#000;border:none;border-radius:30px;font-weight:700;font-size:.9rem;cursor:pointer;letter-spacing:.05em;text-transform:uppercase;transition:background .15s}
 .tif-proceed:hover:not(:disabled){background:#fff}
@@ -153,12 +156,18 @@
         btn.onclick = () => {
           Array.from(choices.querySelectorAll('.tif-choice')).forEach(b => b.disabled = true);
           if (ch.feedback) {
+            // Feedback explains what the choice costs or gains, so the
+            // reader moves on when ready instead of on a timer.
+            btn.classList.add('picked');
             const fb = el('div', 'tif-feedback'); fb.innerHTML = ch.feedback; choices.appendChild(fb);
-            setTimeout(() => {
+            const cont = el('button', 'tif-proceed'); cont.textContent = 'Continue';
+            cont.onclick = () => {
               if (ch.endMessage !== undefined) showEnd(ch.endMessage);
               else if (ch.next === -1) showEnd();
               else go(ch.next);
-            }, 1800);
+            };
+            choices.appendChild(cont);
+            cont.focus();
           } else if (ch.endMessage !== undefined) {
             showEnd(ch.endMessage);
           } else if (ch.next === -1) {

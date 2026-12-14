@@ -1,126 +1,174 @@
-/* Post-Production Decision Making Guide — Scenario Data (H5P 24675) */
-initScenario({
-  title: 'Post-Production Decision Making Guide',
-  subtitle: 'Work through this guide to navigate your post-production process before completing the worksheets below.',
-  nodes: [
-    {id:0, type:'text', title:'Post-Production Roles Guide',
-     content:'<h3>Post-Production Roles</h3><p>In a small student film team of 3&ndash;5 people, roles are simplified to streamline the process while covering all key aspects of post-production. Each team member may take on multiple responsibilities.</p><p><strong>Director</strong></p><ul><li>Oversees the creative vision of the project.</li><li>Provides input and approvals during footage review, editing, sound design, visual effects, and color grading.</li><li>Ensures all decisions align with the narrative and style of the film.</li></ul><p><strong>Editor</strong></p><ul><li>Organizes and reviews all footage to create the rough cut.</li><li>Ensures continuity and narrative flow in the editing process.</li><li>Integrates sound, visual effects, and transitions into the timeline.</li><li>Exports the final cut with proper titles and credits.</li></ul><p><strong>Sound Designer</strong></p><ul><li>Adds and balances sound effects, music, and dialogue.</li><li>Ensures audio quality and synchronization with visuals.</li><li>Works with the Editor to align sound with the film\'s tone.</li></ul><p><strong>VFX Artist (Optional)</strong></p><ul><li>Implements visual effects such as titles, transitions, or special scene enhancements.</li><li>Works with the Editor to ensure seamless integration of effects.</li><li>Handles any necessary motion graphics or overlays.</li></ul><p><strong>Colorist</strong></p><ul><li>Adjusts exposure, contrast, and color balance for visual consistency.</li><li>Collaborates with the Director to apply grading that enhances mood and supports the film\'s style.</li></ul><hr><p><strong>Suggested Team Breakdown</strong></p><p><strong>3-Person Team:</strong> Director/Editor &mdash; Sound Designer &mdash; Colorist/VFX Artist</p><p><strong>4-Person Team:</strong> Director &mdash; Editor &mdash; Sound Designer &mdash; Colorist/VFX Artist</p><p><strong>5-Person Team:</strong> Director &mdash; Editor &mdash; Sound Designer &mdash; VFX Artist &mdash; Colorist</p><hr><p><strong>Tips for Small Teams</strong></p><ul><li><strong>Flexible Roles</strong>: Be prepared to overlap responsibilities as needed.</li><li><strong>Communication</strong>: Regularly review progress as a team to stay aligned.</li><li><strong>Efficiency</strong>: Prioritize key tasks like editing, sound, and grading to meet deadlines.</li></ul>',
-     next:1},
+/* Post-Production Decision Guide: Documentary Project
+ * The whole group works through one tree together. Each decision names the
+ * role that leads it and the roles that give input, using the four roles in
+ * Choose Your Role below. Built on the H5P Post-Production Guide (24675),
+ * rewritten for the Documentary Project. */
+(function () {
+  function lead(role, input) {
+    return "<p class=\"tif-lead\"><strong>" + role + "</strong> leads this decision" + (input ? ", with input from the " + input : "") + ".</p>";
+  }
 
-    {id:1, type:'branch',
-     question:'<p>First and foremost, have you collected all of the footage necessary for the editing process?</p>',
-     choices:[
-       {text:'Yes.', next:2},
-       {text:'No.', next:-1, endMessage:'We cannot move on to post-production until we have finished production! Do not pass go. :('}
-     ]},
+  initScenario({
+    title: "Post-Production Decision Guide",
+    subtitle: "Work through this guide together as a group while you edit. Each decision names the role that leads it, but the whole group decides.",
+    nodes: [
+      {id:0, type:"text", title:"Your Documentary in Post-Production",
+       content:"<p>In post-production your group builds the 3:00 cut first, with titles and credits, then compresses the same story into a 1:30 cut that stands alone. You also finish the 7 Shot-Match Sheets and a self-evaluation that names the editing techniques you used and why.</p><p>A group of three takes the <strong>Editor</strong>, the <strong>Sound Designer</strong> and the <strong>Colorist</strong>. A fourth member takes the <strong>VFX Artist</strong>, the advanced role. Each decision below names the role that leads it, but the group decides together.</p>",
+       next:1},
 
-    {id:2, type:'branch',
-     question:'<p>Have all files been renamed or tagged to reflect their content and purpose (e.g., Scene 3, Take 2)? Are there any duplicate or mislabeled files that need to be corrected?</p>',
-     choices:[
-       {text:'Yes, everything is clearly labeled so that everyone can understand.', next:4},
-       {text:'No, we need some ideas.', next:3}
-     ]},
+      {id:1, type:"branch", title:"Project settings",
+       question:lead("Editor") + "<p>The footage is in. How do you set up the project?</p>",
+       choices:[
+         {text:"Match the timeline to the footage we shot: the same frame rate and resolution.", next:2,
+          feedback:"<p>Correct. The frame rate belongs to the camera. A timeline that matches the source plays back cleanly.</p>"},
+         {text:"Set the timeline to 60 frames per second so it looks smoother.", next:2,
+          feedback:"<p>If you shot at a different frame rate, the software has to invent or throw away frames, and the footage will stutter. Match the timeline to what you shot.</p>"}
+       ]},
 
-    {id:3, type:'video', title:'Organizing Your Project',
-     videoId:'nP6W7zJQs_I',
-     questions:[
-       {type:'tf',
-        question:'All of our footage files have been renamed with a clear, consistent system (e.g., Scene-01_Take-02) so that any team member can find what they need without asking.',
-        correct:true},
-       {type:'info',
-        text:'Even a simple folder structure \u2014 RAW / SELECTS / EXPORTS \u2014 will save significant time during editing. Name files before you start cutting, not after.'}
-     ],
-     next:4},
+      {id:2, type:"branch", title:"Opening image",
+       question:lead("Editor", "whole group") + "<p>What is the first image of the 3:00 cut?</p>",
+       choices:[
+         {text:"An establishing recreation that shows where we are.", next:4,
+          feedback:"<p>This orients the viewer at once and puts one of your recreations to work.</p>"},
+         {text:"The interview subject talking.", next:3,
+          feedback:"<p>A talking head gives the viewer a voice but no place.</p>"}
+       ]},
 
-    {id:4, type:'branch',
-     question:'<p>Are there any gaps in the narrative or transitions that feel abrupt or unclear, wherein we might add b-roll or establishing footage?</p>',
-     choices:[
-       {text:'Yes.', next:5},
-       {text:'No, we have all the shots we need.', next:6}
-     ]},
+      {id:3, type:"branch", title:"Opening sound",
+       question:lead("Sound Designer", "Editor") + "<p>You want the subject's voice in the opening but not their face. How do you do it?</p>",
+       choices:[
+         {text:"A J cut: start the interview audio under the establishing shot, then cut to the subject.", next:4,
+          feedback:"<p>The viewer hears the person before seeing them and is already in the place. Name the J cut in your self-evaluation.</p>"},
+         {text:"Open on the subject anyway.", next:4,
+          feedback:"<p>It works, but the viewer starts without a place. Try the J cut and compare.</p>"}
+       ]},
 
-    {id:5, type:'video', title:'Story Gaps &mdash; B-Roll Example',
-     videoId:'Xtj0nvAGeMw',
-     questions:[
-       {type:'info',
-        text:'This is not asking you to use this site or any other &mdash; it is an example of using B-Roll footage to create movement and to fill in story gaps.'},
-       {type:'tf',
-        question:'After watching, I can identify at least one moment in our cut where B-roll or an establishing shot would bridge a gap or smooth an abrupt transition.',
-        correct:true},
-       {type:'check',
-        question:'Before proceeding, consider where your B-roll will come from:',
-        options:[
-          'Re-visit your raw footage \u2014 are there cutaways, textures, or establishing shots you did not originally plan to use but could repurpose here?',
-          'If you need new coverage, plan to capture it during class excursions rather than scheduling a separate shoot day.'
-        ]}
-     ],
-     next:6},
+      {id:4, type:"branch", title:"Long answer",
+       question:lead("Editor", "Sound Designer") + "<p>One interview answer runs 50 seconds, and only parts of it are useful. What do you do?</p>",
+       choices:[
+         {text:"Cut it down and cover the cuts with cutaways.", next:5,
+          feedback:"<p>Correct. A cutaway over the audio hides the edit and shows the viewer what the subject describes. The Sound Designer smooths the audio across each cut.</p>"},
+         {text:"Use jump cuts to keep the best moments.", next:5,
+          feedback:"<p>Jump cuts are a standard documentary tool for compressing an interview. Use them on purpose and name them in your self-evaluation.</p>"},
+         {text:"Keep the whole answer.", next:5,
+          feedback:"<p>Fifty seconds is more than a quarter of a 3:00 cut. Keep only the lines the story needs.</p>"}
+       ]},
 
-    {id:6, type:'branch',
-     question:'<p>Have you considered cutting any shots that do not add value to the scene or disrupt pacing?</p>',
-     choices:[
-       {text:'Yes, we left them on the cutting room floor; let\'s proceed.', next:8},
-       {text:'No. How do I know what to cut?', next:7}
-     ]},
+      {id:5, type:"branch", title:"Changing locations",
+       question:lead("Sound Designer", "Editor") + "<p>The documentary moves from a quiet shrine to a busy street. How do you carry the transition?</p>",
+       choices:[
+         {text:"A J cut: start the street sound before the picture changes.", next:6,
+          feedback:"<p>The viewer hears the next place before they see it, which prepares them for the change.</p>"},
+         {text:"An L cut: let the shrine sound run over the first street shot.", next:6,
+          feedback:"<p>This holds the viewer in the quiet a moment longer. It works when the contrast is the point.</p>"},
+         {text:"A hard cut on picture and sound together.", next:6,
+          feedback:"<p>A hard cut makes the change sudden. Use it when you want the viewer to feel the jump.</p>"}
+       ]},
 
-    {id:7, type:'text', title:'Editing Guide',
-     content:'<p>Editing is an art that balances technical precision with emotional resonance. Here\'s a focused guide to help you make the best decisions during the editing process:</p><h3><strong>1. Review the Script and Notes</strong></h3><ul><li><strong>Provide Context:</strong> Familiarize yourself with the tone, purpose, and intent behind each scene. The script acts as a roadmap.</li><li><strong>Highlight Preferences:</strong> Identify takes favored by the director or flagged for specific considerations, like continuity issues or standout moments.</li><li><strong>Organize Your Workflow:</strong> Use markers, labels, or folders to categorize takes according to scenes, quality, or key elements noted during filming.</li></ul><h3><strong>2. Watch All the Takes</strong></h3><ul><li><strong>Use Split-Screen Tools:</strong> Compare multiple takes side-by-side to spot differences in performance and technical aspects quickly.</li><li><strong>Look for Surprises:</strong> Watch for moments of spontaneity or brilliance that might elevate a scene.</li><li><strong>Avoid Bias:</strong> Stay open-minded and avoid relying solely on initial impressions or production-day notes.</li></ul><h3><strong>3. Focus on Performance</strong></h3><ul><li><strong>Emotional Authenticity:</strong> Choose takes that convey genuine emotion and depth, enhancing the narrative.</li><li><strong>Assess Chemistry:</strong> Pay attention to how actors interact and react to one another.</li><li><strong>Avoid Obvious Errors:</strong> Eliminate takes with noticeable issues like flubbed lines, missed cues, or awkward physicality.</li></ul><h3><strong>4. Consider Technical Aspects</strong></h3><ul><li><strong>Lighting and Framing:</strong> Select takes with consistent and visually pleasing lighting and camera composition.</li><li><strong>Sound Clarity:</strong> Ensure dialogue and background audio are clean and free from interference or distortion.</li><li><strong>Error-Free Visuals:</strong> Avoid takes with visible crew or equipment, reflections, or framing inconsistencies.</li></ul>',
-     next:8},
+      {id:6, type:"branch", title:"Audio levels and gaps",
+       question:lead("Sound Designer") + "<p>The interview is loud in one clip and quiet in the next, and there is a gap between two takes. What do you do?</p>",
+       choices:[
+         {text:"Balance the levels in the mixer and fill the gap with room tone from that location.", next:7,
+          feedback:"<p>Correct. Nothing spikes or disappears, and matching room tone hides the cut.</p>"},
+         {text:"Leave the levels and fill the gap with music.", next:7,
+          feedback:"<p>Uneven levels pull the viewer out, and music changes the mood of the scene. Balance the levels and use room tone.</p>"}
+       ]},
 
-    {id:8, type:'branch',
-     question:'<p>Have you reviewed the sound design with the Director for alignment with the creative vision, or are there specific audio elements that need reworking based on feedback?</p>',
-     choices:[
-       {text:'We got this; keep your advice.', next:10},
-       {text:'I love videos. Help please.', next:9}
-     ]},
+      {id:7, type:"branch", title:"Color match",
+       question:lead("Colorist", "Editor") + "<p>Two clips from the same kitchen do not match: one is warmer and darker. What do you do?</p>",
+       choices:[
+         {text:"Adjust the contrast and color so the two clips match.", next:8,
+          feedback:"<p>Correct. Clips within the same setting should match, or the viewer notices the jump.</p>"},
+         {text:"Put the same strong filter on every clip in the film.", next:8,
+          feedback:"<p>A filter on everything does not fix a mismatch between two clips. Match the clips first, then decide on a look.</p>"}
+       ]},
 
-    {id:9, type:'text', title:'Sound Design Guide',
-     content:'<p>Sound design is one of the most powerful tools in post-production. Here\'s what to focus on:</p><h3><strong>1. Dialogue Clarity</strong></h3><ul><li>Review all recorded dialogue for background noise, distortion, or inconsistent levels.</li><li>Use noise reduction tools if available, but prioritize clean recordings from the shoot.</li><li>Ensure lip sync is accurate throughout every cut.</li></ul><h3><strong>2. Room Tone and Ambience</strong></h3><ul><li>Add room tone (recorded ambient silence from the location) under all dialogue to fill audio gaps between cuts.</li><li>Layer environmental sounds (city noise, wind, indoor hum) that match each location in your film.</li></ul><h3><strong>3. Sound Effects</strong></h3><ul><li>Add foley or library sound effects that reinforce on-screen actions (footsteps, door closes, etc.).</li><li>Keep effects subtle &mdash; they should support the scene, not distract from it.</li></ul><h3><strong>4. Music</strong></h3><ul><li>Find royalty-free music that matches the emotional tone of your film.</li><li>Fade music in and out gradually. Avoid abrupt cuts in music.</li><li>Keep dialogue scenes music-light so conversations remain clear.</li></ul><h3><strong>5. Final Mix</strong></h3><ul><li>Dialogue should be the loudest element (approx. &minus;12 to &minus;6 dBFS peaks).</li><li>Music and ambience sit lower, filling the space without competing.</li><li>Export your final audio as a stereo mix.</li></ul>',
-     next:10},
+      {id:8, type:"branch", title:"The 1:30 cut",
+       question:lead("Editor", "whole group") + "<p>The 3:00 cut is done. Moving to the 1:30 cut, what does the group remove first?</p>",
+       choices:[
+         {text:"A whole section the story can stand without.", next:9,
+          feedback:"<p>This is the decision the two-cut project teaches. Removing a section keeps the rest of the cut at its natural pace.</p>"},
+         {text:"A few frames from every shot.", next:9,
+          feedback:"<p>Trimming everything makes every shot feel rushed and saves little time. Remove whole sections first, then trim.</p>"},
+         {text:"The recreations, since they are the hardest to fit.", next:9,
+          feedback:"<p>The recreations are the spine of the project and are graded on the Shot-Match Sheets. Keep them working in both cuts.</p>"}
+       ]},
 
-    {id:10, type:'branch',
-     question:'<p>Has the color grading been reviewed with the Director for consistency and to ensure it supports the film\'s mood and style?</p>',
-     choices:[
-       {text:'Yes, we\'re happy with the look.', next:12},
-       {text:'No, we need guidance on color grading.', next:11}
-     ]},
+      {id:9, type:"branch", title:"Does it stand alone?",
+       question:lead("Editor", "whole group") + "<p>How do you check that the 1:30 cut stands alone?</p>",
+       choices:[
+         {text:"Show it to someone who has not seen the 3:00 cut and ask what it is about.", next:10,
+          feedback:"<p>Correct. If they can say where it is, what it feels like and why it matters, the short cut works.</p>"},
+         {text:"Watch it again ourselves.", next:10,
+          feedback:"<p>The group already knows the story, so you fill gaps without noticing. Show it to someone new.</p>"}
+       ]},
 
-    {id:11, type:'text', title:'Color Grading Guide',
-     content:'<p>Color grading unifies the visual feel of your film and reinforces its emotional tone. Here\'s a focused approach:</p><h3><strong>1. Exposure and White Balance Correction</strong></h3><ul><li>First, correct any exposure problems so all shots are consistently lit.</li><li>Fix white balance inconsistencies between shots filmed in different conditions (indoor vs. outdoor).</li></ul><h3><strong>2. Match Shots in the Same Scene</strong></h3><ul><li>Every shot in a scene should feel like it was filmed under the same conditions. Match skin tones, shadows, and highlights across cuts.</li><li>Use scopes (waveform, vectorscope) if your editing software provides them.</li></ul><h3><strong>3. Apply a Creative Look</strong></h3><ul><li><strong>Cool, desaturated blues</strong>: Isolation, distance, tension.</li><li><strong>Warm ambers and oranges</strong>: Intimacy, nostalgia, comfort.</li><li><strong>High contrast with crushed blacks</strong>: Thriller, drama, intensity.</li><li><strong>Soft, faded look</strong>: Memory, dream sequences, gentle nostalgia.</li><li>Study the films from our course list &mdash; what color palette does your reference film use?</li></ul><h3><strong>4. Keep It Consistent</strong></h3><ul><li>Apply the same grade (or LUT/preset) to all shots from the same scene.</li><li>Review your full film from start to finish with the grade applied before exporting.</li></ul>',
-     next:12},
+      {id:10, type:"branch", title:"Music",
+       question:lead("Sound Designer", "Editor") + "<p>What music will you use?</p>",
+       choices:[
+         {text:"A royalty-free track, with its source written down.", next:11,
+          feedback:"<p>This is safe to publish. Keep the source and the license for your submission.</p>"},
+         {text:"Original music made by someone in the group.", next:11,
+          feedback:"<p>This is yours to use. Credit the composer.</p>"},
+         {text:"A popular song we like.", next:11,
+          feedback:"<p>Commercial music is not cleared for your documentary, and platforms may block it. Choose royalty-free or original music.</p>"}
+       ]},
 
-    {id:12, type:'branch',
-     question:'<p>Does your film require any visual effects &mdash; such as titles, transitions, or special scene enhancements?</p>',
-     choices:[
-       {text:'Yes, we need to add VFX.', next:13},
-       {text:'No, we have all the shots we need.', next:14}
-     ]},
+      {id:11, type:"branch", title:"Group size",
+       question:"<p>Does your group have a fourth member taking the VFX Artist role?</p>",
+       choices:[
+         {text:"Yes. We are a group of four.", next:20},
+         {text:"No. We are a group of three.", next:30}
+       ]},
 
-    {id:13, type:'video', title:'Adding VFX (Optional)',
-     videoId:'cNbVl6LCEFI',
-     questions:[
-       {type:'info',
-        text:'Feel free to skip to 1:43 to avoid the ad. He is using the free software Blender.'},
-       {type:'tf',
-        question:'Do you remember that some models are provided if you don\'t have any — both Cybercity and Kaiju?',
-        correct:true},
-       {type:'info',
-        text:'The rest of the video does get technical, and you\'re more than welcome to attempt it! However, the basics needed are covered in this section.'},
-       {type:'check',
-        question:'Before committing to VFX, plan for them:',
-        options:[
-          'Identify which shots genuinely need VFX and which could be achieved practically on set. Practical effects are almost always faster and cheaper than digital.',
-          'If you are using Blender, keep render times and export settings in mind. A complex shot can take hours to render on a laptop, so build render time into your post-production schedule.',
-          'Build a fallback version of each VFX shot (practical or simplified digital) in case your render does not finish in time for submission.'
-        ]}
-     ],
-     next:14},
+      {id:20, type:"branch", title:"Titles",
+       question:lead("VFX Artist", "Editor") + "<p>How will the titles and lower thirds look?</p>",
+       choices:[
+         {text:"Simple and readable, held long enough to read twice.", next:21,
+          feedback:"<p>A documentary title has one job: to be read. Keep it clear of busy backgrounds.</p>"},
+         {text:"Styled after the titles in a film on the list.", next:21,
+          feedback:"<p>This can tie the documentary to its influences. Check that the style stays readable over your footage.</p>"}
+       ]},
 
-    {id:14, type:'branch',
-     question:'<p>Do you have a plan to double-check that all titles, credits, and export settings (e.g., resolution, format) are correct for submission requirements?</p>',
-     choices:[
-       {text:'Yes.', next:-1},
-       {text:'Yes. If you were going to say No...', next:-1}
-     ]}
-  ]
-}, 'scenario-post');
+      {id:21, type:"branch", title:"Effects",
+       question:lead("VFX Artist", "whole group") + "<p>Would an effect help the documentary?</p>",
+       choices:[
+         {text:"Only if it explains something, such as a map or a label.", next:30,
+          feedback:"<p>Correct. In a documentary, an effect should help the viewer understand what is real.</p>"},
+         {text:"A kaiju walking through the street, for fun.", next:30,
+          feedback:"<p>Save it for the Deconstruct assignment. In the documentary it would make the viewer doubt the rest of what you show.</p>"}
+       ]},
+
+      {id:30, type:"branch", title:"Final check",
+       question:lead("Colorist", "Editor") + "<p>Before export, how do you check the cut?</p>",
+       choices:[
+         {text:"Scrub every cut point for black holes, flash frames and sync.", next:31,
+          feedback:"<p>Correct. These errors are easy to miss at full speed and obvious to a viewer.</p>"},
+         {text:"Watch it once at normal speed.", next:31,
+          feedback:"<p>A single flash frame passes too fast to see at full speed. Check each cut point.</p>"}
+       ]},
+
+      {id:31, type:"branch", title:"Shot-Match frames",
+       question:lead("Colorist", "whole group") + "<p>Where do you take the recreation frames for the Shot-Match Sheets?</p>",
+       choices:[
+         {text:"From the final, graded cut.", next:32,
+          feedback:"<p>Correct. The sheet should show the frame as it appears in your documentary.</p>"},
+         {text:"From the raw footage.", next:32,
+          feedback:"<p>Raw footage does not show your grade. Take the frames from the final cut.</p>"}
+       ]},
+
+      {id:32, type:"branch", title:"Export",
+       question:lead("Editor", "Colorist") + "<p>How do you export the two cuts?</p>",
+       choices:[
+         {text:"MP4 at the highest quality we can, matching the timeline, with the cuts ending at 3:00 and 1:30.", next:49,
+          feedback:"<p>Correct. That is what the submission asks for.</p>"},
+         {text:"The smallest file possible, so it uploads quickly.", next:49,
+          feedback:"<p>A small file loses detail. Export at the highest quality your footage and software will carry.</p>"}
+       ]},
+
+      {id:49, type:"text", title:"Next Steps",
+       content:"<p>The group delivers the 3:00 cut, the 1:30 cut, the 7 Shot-Match Sheets and a self-evaluation that names the editing techniques you used and why.</p><p>Each member also completes the in-class assignment for their role under Choose Your Role below: Editor, <strong>Genre Emulation</strong>; Sound Designer, <strong>Tone Flip</strong>; Colorist, <strong>Visual + Rhythm Remix</strong>; VFX Artist, <strong>Deconstruct</strong>.</p><p>To plan the structure and pacing of a short location piece, use the <a href=\"https://docs.google.com/forms/d/e/1FAIpQLSdFan9NcmhHkkoo9gCbfEr2dAy_ww_OHZUxpgGeA-4RDTW8VQ/viewform\" target=\"_blank\" rel=\"noopener\">Favorite Place Mini-Location Feature worksheet</a>. To cut a vertical version from the same footage, use the <a href=\"https://docs.google.com/forms/d/e/1FAIpQLSdAkeGIUaRQP5_9E9MVDxE7iNgnLllly8Cnr96ewifkn3vcrA/viewform\" target=\"_blank\" rel=\"noopener\">Tokyo Reel worksheet</a>.</p>",
+       next:-1}
+    ]
+  }, "scenario-post");
+})();

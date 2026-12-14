@@ -1,116 +1,179 @@
-/* Production Decision Making Guide — Scenario Data (H5P 24672) */
-initScenario({
-  title: 'Production Decision Making Guide',
-  subtitle: 'Work through this guide to plan and reflect on your production process before completing the worksheets below.',
-  nodes: [
-    {id:0, type:'text', title:'Daily Set-Up and Shot Planning',
-     content:'<p><strong>Key Decisions</strong>: Camera angles, shot order, lighting setup, sound checks.</p><ul><li><strong>Decision Lead</strong>: <strong>Director</strong>, with input from <strong>Cinematographer</strong> and <strong>Assistant Director (AD)</strong> or <strong>Sound Technician</strong> where applicable.</li><li><strong>Supporting Roles</strong>:<ul><li>Cinematographer finalizes camera and lighting setup.</li><li>In a 3-person team, the Director may double as AD; the third member handles sound and continuity.</li></ul></li><li><strong>Collaboration Flow</strong>: Start with a brief team review of the storyboard or shot list before each session. Confirm roles, locations, and equipment before moving to the set.</li></ul><p><strong>Minimum team of 3:</strong> Director &mdash; Cinematographer &mdash; Sound/Continuity. Auxiliary tasks (acting, location management) are shared as needed.</p>',
-     next:1},
+/* Production Decision Guide: Documentary Project
+ * The whole group works through one tree together. Each decision names the
+ * role that leads it and the roles that give input, using the four roles in
+ * Choose Your Role below. Built on the H5P Production Guide (24672),
+ * rewritten for the Documentary Project. */
+(function () {
+  function lead(role, input) {
+    return "<p class=\"tif-lead\"><strong>" + role + "</strong> leads this decision" + (input ? ", with input from the " + input : "") + ".</p>";
+  }
 
-    {id:1, type:'branch',
-     question:'<p>Have you chosen (looked up, found on a map, got directions, or viewed the place\'s webpage/excursion information) your proposed filming locations and thought through how you intend to create camera angles, shot order, lighting setup, and sound checks?</p>',
-     choices:[
-       {text:'Yes. The location is secured, and you\'ve verified it meets your needs.', next:2},
-       {text:'No. The location is not secured yet.', next:1, feedback:'<p><strong>Secure the location first.</strong> Assign one team member to confirm access (permit, hours, group-size limits, any entry fees) and identify a backup location in case of weather or access issues. Come back to this step once confirmed.</p>'}
-     ]},
+  initScenario({
+    title: "Production Decision Guide",
+    subtitle: "Work through this guide together as a group before and during each shoot. Each decision names the role that leads it, but the whole group decides.",
+    nodes: [
+      {id:0, type:"text", title:"Your Documentary in Production",
+       content:"<p>In production your group shoots the documentary footage and the 7 recreations. Aim for 10 times your runtime in footage, and record room tone everywhere you shoot. Clean interview sound matters more than pretty pictures.</p><p>A group of three takes the <strong>Cinematographer</strong>, the <strong>Camera Operator</strong> and the <strong>Director</strong>. A fourth member takes the <strong>Production Designer</strong>, the advanced role. Each decision below names the role that leads it, but the group decides together.</p>",
+       next:1},
 
-    {id:2, type:'branch',
-     question:'<p>Does the location align with the scene\'s visual and narrative goals?</p>',
-     choices:[
-       {text:'Yes: The location matches the mood and visual style of our scene.', next:3},
-       {text:'No: The location doesn\'t fully match our vision.', next:3,
-        feedback:'<p><strong>Adapting an Imperfect Location</strong></p><ul><li><strong>Shoot tight.</strong> Close-ups and medium shots hide background elements that break continuity or don\u2019t match the scene. You rarely need to show the full environment.</li><li><strong>Control your frame.</strong> Reposition the camera to exclude problem areas \u2014 a different angle, lower or higher eyeline, or a foreground element can mask what doesn\u2019t work.</li><li><strong>Use lighting to isolate.</strong> A strong key light on your subject draws attention away from the background. Dimming or darkening the background simplifies the visual space.</li><li><strong>Dress what you can.</strong> Move or remove objects, add props, or change what is visible within the frame. Small changes read as larger transformations on camera.</li><li><strong>Revise the shot list.</strong> Some shots from your original list may need to be cut or swapped. Identify which shots are critical to the scene and which can be adapted without losing the story.</li></ul>'}
-     ]},
+      {id:1, type:"branch", title:"Before you leave",
+       question:lead("Director", "whole group") + "<p>Is access confirmed, and are the batteries charged and the cards empty?</p>",
+       choices:[
+         {text:"Yes. Access is confirmed and the equipment is ready.", next:2},
+         {text:"Not yet.", next:2,
+          feedback:"<p>The Director confirms access today: opening hours, any rules about tripods or filming inside, and the backup location. The Camera Operator charges every battery and empties every card the night before.</p>"}
+       ]},
 
-    {id:3, type:'video', title:'Everyone has a plan until...',
-     videoId:'_iUCOSECblQ',
-     questions:[
-       {type:'mc',
-        question:'How can planning before visiting a location improve your shoot?',
-        options:['It frees you to focus on performance and creativity on set because the logistics are already resolved.','It guarantees high-quality footage regardless of the conditions on the day.','It eliminates the need to capture a variety of shots.','It removes the need to rehearse with your cast beforehand.'],
-        correct:0},
-       {type:'check',
-        question:'The video provides four basic choices for adding variety to your shots. Select any or all that you think you will be able to use in your project to craft a better narrative with the camera:',
-        options:['The Push Forward','The Slider Reveal','The Jib','The Orbit']},
-       {type:'tf',
-        question:'The video demonstrates that adding foreground elements can improve depth in your shots, such as using props or natural objects to enhance movements like the push forward or slider reveal.',
-        correct:true},
-       {type:'tf',
-        question:'<p><strong>Separate reflection (not from the video above):</strong> I have given thought to what I can use as cutaway scenes to add narrative depth specifically to a film set in Japan.</p><p><em>Common Motifs in Japanese Film and Animation Cutaways: Train Tracks &mdash; transitions, journeys; Train Stations &mdash; departure and connection; Rain &mdash; renewal and melancholy; Rain on Glass &mdash; introspection; Urban Neon Lights &mdash; modernity and isolation; Shoji Screens &mdash; traditional settings and separation; Mountains and Nature &mdash; timeless elements; Seasonal Changes (Cherry Blossoms, Snow) &mdash; impermanence; Cityscapes at Night &mdash; alienation or beauty; Reflections in Water &mdash; duality; Flying Birds &mdash; freedom or transitions; Close-ups of Everyday Objects &mdash; tea cups, shoes, books.</em></p>',
-        correct:true},
-       {type:'info',
-        text:'Even though we are recreating a short scene from an established film, our creation is something new, and we also need to punctuate it with a clear beginning, middle, and end. We want to think of this in the shots we take, and not when we are trying to put them together in post production.'}
-     ],
-     next:4},
+      {id:2, type:"branch", title:"Today's shoot",
+       question:lead("Director", "Cinematographer") + "<p>What is the group filming today?</p>",
+       choices:[
+         {text:"An interview and the B-roll around it.", next:10},
+         {text:"Recreations at the real locations.", next:20}
+       ]},
 
-    {id:4, type:'text', title:'Production Checklist',
-     content:'<h3><strong>Pre-Shoot Preparations</strong></h3><ol><li><p><strong>Camera and Equipment Check</strong>: Inspect all camera gear including lenses, batteries, memory cards, and backups. Test lighting equipment, reflectors, and stands. Confirm all audio equipment including microphones, boom poles, and recording devices is operational.</p></li><li><p><strong>Shot List and Storyboards</strong>: Review the finalized shot list and confirm it aligns with the storyboard and script. Print or digitize the shot list for easy reference on set.</p></li><li><p><strong>Set Design and Props</strong>: Verify that all props, set decorations, and wardrobe items are in place and ready. Conduct a final walkthrough of the set to confirm readiness.</p></li><li><p><strong>Rehearsals</strong>: Schedule and conduct rehearsals with the cast to refine performances and blocking. Practice camera movements and timing with the crew to ensure smooth execution.</p></li><li><p><strong>Schedule and Call Sheet</strong>: Confirm the day\'s schedule and distribute the call sheet to all cast and crew. Double-check arrival times and special requirements for key personnel.</p></li></ol><hr><h3><strong>During the Shoot</strong></h3><ol><li><p><strong>Camera and Lighting Setup</strong>: Set up the camera and lighting equipment as per the shot requirements. Perform a final test to ensure proper framing, exposure, and focus. Check for consistent lighting between shots to avoid continuity errors.</p></li><li><p><strong>Sound and Audio</strong>: Perform a sound check to ensure audio clarity and minimize background noise. Monitor sound levels continuously during the shoot.</p></li><li><p><strong>Actor Preparation</strong>: Ensure actors are in full wardrobe, makeup, and ready for their scenes. Communicate the scene\'s context and emotional tone to the actors.</p></li><li><p><strong>Shot Execution</strong>: Use the shot list to capture all necessary angles and scenes. Review footage after each take to confirm quality and continuity.</p></li><li><p><strong>Time Management</strong>: Keep track of the schedule and allocate adequate time for each shot. Avoid overruns by setting strict limits for retakes unless absolutely necessary.</p></li><li><p><strong>Crew Communication</strong>: Maintain clear and constant communication using radios or designated signals. Hold brief check-ins between shots to address any concerns or updates.</p></li><li><p><strong>Problem-Solving</strong>: Have contingency plans for technical issues, weather changes, or unexpected delays. Stay adaptable and consult the crew for creative solutions when challenges arise.</p></li></ol>',
-     next:5},
+      /* Interview day */
+      {id:10, type:"branch", title:"Interview order",
+       question:lead("Director", "Camera Operator") + "<p>The shop gives you 20 minutes. What does the group film first?</p>",
+       choices:[
+         {text:"The interview, then B-roll with the time left.", next:11,
+          feedback:"<p>The interview is the hardest part to replace. Once you have it, the Camera Operator knows which cutaways to film.</p>"},
+         {text:"B-roll first, then the interview.", next:11,
+          feedback:"<p>If time runs out, the group leaves with pictures and no voice. Film what you cannot get again first.</p>"}
+       ]},
 
-    {id:5, type:'branch',
-     question:'<p>Have you reviewed the shot list and storyboard for feasibility?</p>',
-     choices:[
-       {text:'Yes: The shots are achievable with your current resources.', next:6},
-       {text:'No: Some shots may require adjustments.', next:7}
-     ]},
+      {id:11, type:"branch", title:"Camera positions",
+       question:lead("Cinematographer", "Camera Operator") + "<p>The Director is about to start the interview. Where are the cameras?</p>",
+       choices:[
+         {text:"The Cinematographer holds the interview frame. The Camera Operator takes a second angle on the subject's hands and work.", next:12,
+          feedback:"<p>A second angle gives the editor a way to cut inside an answer without a jump cut. Match settings on both cameras so the angles cut together.</p>"},
+         {text:"One camera on the interview. The Camera Operator films B-roll outside at the same time.", next:12,
+          feedback:"<p>This builds your footage count. The Camera Operator listens back afterward to learn which cutaways the answers need.</p>"}
+       ]},
 
-    {id:6, type:'branch',
-     question:'<p>Do your planned shots consider environmental factors (e.g., noise, lighting)?</p>',
-     choices:[
-       {text:'Yes: External factors are accounted for in the plan.', next:8},
-       {text:'No: You haven\'t addressed environmental challenges.', next:5,
-        feedback:'<p><strong>Re-examine your shot list with the environment in mind.</strong> Weather, ambient noise, and available light can force changes to angles, timing, or equipment. Revisit your shot list with those constraints, then return to this step.</p>'}
-     ]},
+      {id:12, type:"branch", title:"One-word answers",
+       question:lead("Director") + "<p>The practitioner gives one-word answers. What does the Director do?</p>",
+       choices:[
+         {text:"Ask them to walk the group through what they are doing as they work.", next:13,
+          feedback:"<p>People explain their work more easily when their hands are busy. You get the answer and the cutaway in the same take.</p>"},
+         {text:"Switch to observation and drop the interview.", next:13,
+          feedback:"<p>This can save the documentary if the subject is not comfortable on camera. The story will now rest on images and sound, so the Camera Operator shoots more details.</p>"}
+       ]},
 
-    {id:7, type:'branch',
-     question:'<p>Do your planned shots consider environmental factors (e.g., noise, lighting)?</p>',
-     choices:[
-       {text:'Yes: External factors are accounted for in the plan.', next:8},
-       {text:'No: You haven\'t addressed environmental challenges.', next:5}
-     ]},
+      {id:13, type:"branch", title:"Cutaways",
+       question:lead("Camera Operator", "Director") + "<p>The subject says, \"I make the broth every morning.\" What does the Camera Operator film next?</p>",
+       choices:[
+         {text:"The broth: the pot, the steam, the ladle and the hands.", next:30,
+          feedback:"<p>Correct. This is a cutaway. The editor lays it over the line so the viewer sees what the subject describes.</p>"},
+         {text:"A wide shot of the whole kitchen.", next:30,
+          feedback:"<p>A wide shot is useful as an establishing shot, but it does not show the broth. Film the detail the words name.</p>"}
+       ]},
 
-    {id:8, type:'branch',
-     question:'<p>Do you have the necessary equipment (camera, sound, lighting)?</p>',
-     choices:[
-       {text:'Yes: All required equipment is available and functional.', next:9},
-       {text:'No: Some equipment is unavailable or untested.', next:-1, endMessage:'Please secure all required equipment before beginning production. Speak with your professor if needed.'}
-     ]},
+      /* Recreation day */
+      {id:20, type:"branch", title:"Changed location",
+       question:lead("Cinematographer", "Director") + "<p>You reach a recreation spot, and a building in the original frame is gone. What does the group do?</p>",
+       choices:[
+         {text:"Match what is left: the same camera height, angle and focal length.", next:21,
+          feedback:"<p>This keeps the composition. The Director notes what changed for the Shot-Match Sheet.</p>"},
+         {text:"Move until the remaining elements line up the same way.", next:21,
+          feedback:"<p>This works if the layers and leading lines still match the original. Note the new camera position so the group can find it again.</p>"},
+         {text:"Skip it and film a replacement recreation.", next:21,
+          feedback:"<p>You still need 7. The replacement has to come from the film list and be filmed on this trip or the next.</p>"}
+       ]},
 
-    {id:9, type:'video', title:'Troubleshooting Your Scene',
-     videoId:'3sXXlFsD1ow',
-     questions:[
-       {type:'tf',
-        question:'If we are struggling with the complexity of a shot or scene, there is almost always a simpler way to achieve a similar effect.',
-        correct:true},
-       {type:'tf',
-        question:'We have identified the single scene that is the core of our short film, and treat all other scenes as adaptable if resources or time force changes.',
-        correct:true},
-       {type:'check',
-        question:'If a shot or scene on your list is not working, consider these adjustments before the shoot:',
-        options:[
-          'Replace dialogue-heavy moments with action or reaction shots. Expression and body language often communicate more than a line read by a nervous actor.',
-          'Simplify the most technically ambitious shot. A hand-held version of a planned dolly, or a static version of a planned crane, usually reads fine on a 30-second short.',
-          'Cut what does not serve the core scene. Runtime is not the goal; every shot should earn its place.'
-        ]}
-     ],
-     next:10},
+      {id:21, type:"branch", title:"Crowd",
+       question:lead("Cinematographer", "Camera Operator") + "<p>A crowd fills the recreation frame. What does the group do?</p>",
+       choices:[
+         {text:"Wait for a gap. The Camera Operator films B-roll of the crowd meanwhile.", next:22,
+          feedback:"<p>Crowds move in waves at stations and crossings, and the wait still adds footage.</p>"},
+         {text:"Move to the backup spot on the shot list.", next:22,
+          feedback:"<p>This is what the backup is for. Come back to the first spot at the end of the day if there is time.</p>"},
+         {text:"Reframe tighter to cut the crowd out.", next:22,
+          feedback:"<p>A tighter frame may lose the elements that make it read as the original. Check the list of what must stay in frame first.</p>"}
+       ]},
 
-    {id:10, type:'text', title:'Weather Check',
-     content:'<h2><a href="https://weather.yahoo.co.jp/weather/" target="_blank">Click Here to Check the Weather!</a></h2><p>Check the weather forecast for your filming location and date. Have a contingency plan ready in case of rain or extreme weather conditions.</p>',
-     next:11},
+      {id:22, type:"branch", title:"Shot-Match notes",
+       question:lead("Cinematographer") + "<p>Before the group leaves the spot, what do you record for the Shot-Match Sheet?</p>",
+       choices:[
+         {text:"The focal length, camera height, light direction and time of day.", next:30,
+          feedback:"<p>Correct. The Shot-Match Sheet asks for all four. They are easy to write down now and impossible to recover later.</p>"},
+         {text:"Nothing. The footage shows everything.", next:30,
+          feedback:"<p>The footage shows the frame, but not the focal length or the camera height. Write them down before you move the tripod.</p>"}
+       ]},
 
-    {id:11, type:'branch',
-     question:'<p>If you were previously concerned about the production portion of your project, are you ready to continue?</p>',
-     choices:[
-       {text:'Yeah, we good.', next:12},
-       {text:'Help.', next:-1, endMessage:'<strong>Please ask the professor for help.</strong>'}
-     ]},
+      /* Every shoot */
+      {id:30, type:"branch", title:"Bystander audio",
+       question:lead("Director", "Camera Operator") + "<p>Playing back a clip, you can clearly hear a bystander's conversation. What does the group do?</p>",
+       choices:[
+         {text:"Do not use that audio. Record the shot again or replace the sound with room tone.", next:31,
+          feedback:"<p>Correct. Identifiable bystander voices should not go into the documentary without their consent.</p>"},
+         {text:"Keep it. It adds atmosphere.", next:31,
+          feedback:"<p>That person did not agree to be in your film. Replace the audio or record the shot again.</p>"}
+       ]},
 
-    {id:12, type:'branch',
-     question:'<p>Have you kept track of the schedule and allocated adequate time for each shot, and maintained clear and constant communication using radios or designated signals to address concerns and updates during the shoot?</p>',
-     choices:[
-       {text:'Yes.', next:-1},
-       {text:'No.', next:-1, feedback:'<p><strong>Before wrapping up:</strong> Confirm the day’s schedule with your team, assign someone to monitor time on each shot, and establish a clear signal or channel for on-set communication. Falling behind on one shot can cascade through the rest of the day.</p>'}
-     ]}
-  ]
-}, 'scenario-prod');
+      {id:31, type:"branch", title:"Room tone",
+       question:lead("Camera Operator") + "<p>When do you record room tone?</p>",
+       choices:[
+         {text:"At every location, 30 seconds with everyone silent, before the group leaves.", next:32,
+          feedback:"<p>Correct. Room tone fills gaps in the edit and smooths cuts between takes. It has to come from the same place at the same time.</p>"},
+         {text:"Later, somewhere quiet.", next:32,
+          feedback:"<p>Room tone from a different place will not match. Record it on location before you pack up.</p>"}
+       ]},
+
+      {id:32, type:"branch", title:"Footage count",
+       question:lead("Director", "whole group") + "<p>The 3:00 cut needs about 30 minutes of footage. After the first day you have 12. What does the group do?</p>",
+       choices:[
+         {text:"Plan more details, routes and people at work for the next shoot.", next:33,
+          feedback:"<p>Most of an editor's choices come from B-roll. Short clips of details and movement add up fast.</p>"},
+         {text:"Let each clip run longer next time.", next:33,
+          feedback:"<p>Long clips of the same frame add minutes but not choices. The editor needs different shots, not longer ones.</p>"}
+       ]},
+
+      {id:33, type:"branch", title:"Group size",
+       question:"<p>Does your group have a fourth member taking the Production Designer role?</p>",
+       choices:[
+         {text:"Yes. We are a group of four.", next:40},
+         {text:"No. We are a group of three.", next:43}
+       ]},
+
+      {id:40, type:"branch", title:"Identity of the place",
+       question:lead("Production Designer", "Cinematographer") + "<p>What tells the viewer this is your place or your craft?</p>",
+       choices:[
+         {text:"The specific details: signage, tools, materials and uniforms.", next:41,
+          feedback:"<p>Correct. The Production Designer lists them, and the camera team films each one.</p>"},
+         {text:"The wide shots. They show everything.", next:41,
+          feedback:"<p>Wide shots show the space, but details are what a viewer remembers. Plan close shots of what makes this place different.</p>"}
+       ]},
+
+      {id:41, type:"branch", title:"Dressing the frame",
+       question:lead("Production Designer", "Director") + "<p>A pile of boxes sits in front of the counter in the interview frame. What does the group do?</p>",
+       choices:[
+         {text:"Ask the owner before moving anything, and put it back after.", next:42,
+          feedback:"<p>Correct. It is their space. Note anything you moved so continuity holds between takes.</p>"},
+         {text:"Leave it and reframe so the boxes do not block the subject.", next:42,
+          feedback:"<p>This is a fair documentary choice: film the space as you find it.</p>"}
+       ]},
+
+      {id:42, type:"branch", title:"Staging two people",
+       question:lead("Production Designer", "Director") + "<p>Two people will talk on camera together. How do you place them?</p>",
+       choices:[
+         {text:"In a shape the viewer can read in one wide frame, such as a triangle with the work counter.", next:43,
+          feedback:"<p>A clear shape lets a wide shot show the relationship without cutting to close-ups. The Geometry worksheet walks through this.</p>"},
+         {text:"Side by side, facing the camera.", next:43,
+          feedback:"<p>Simple to film, but it flattens the scene. Give them something to look at or work on between them.</p>"}
+       ]},
+
+      {id:43, type:"branch", title:"Helping another group",
+       question:lead("Director", "whole group") + "<p>Each student must help another group's documentary for at least two hours. What does each of you keep as proof?</p>",
+       choices:[
+         {text:"Photos on their set and a short log of what you did.", next:49,
+          feedback:"<p>This is what the submission asks for. Write the log the same day.</p>"},
+         {text:"Nothing. The other group can confirm it.", next:49,
+          feedback:"<p>Proof is part of your submission. Take a photo and write two or three lines about your role.</p>"}
+       ]},
+
+      {id:49, type:"text", title:"Next Steps",
+       content:"<p>The group delivers dailies and B-roll, named so the editor can find them, plus room tone from every location and notes for each Shot-Match Sheet.</p><p>Each member also completes the in-class assignment for their role under Choose Your Role below: Cinematographer, <strong>Stock Footage</strong>; Camera Operator, <strong>Railways</strong>; Director, <strong>Choreography</strong>; Production Designer, <strong>Miniatures</strong>.</p><p>Log the location audio you recorded in the <a href=\"https://docs.google.com/forms/d/e/1FAIpQLSeYTqSGYgxHJX4edkuBJbur7Fe3BuV0Vbq1M7NvZx3_Lap6wg/viewform\" target=\"_blank\" rel=\"noopener\">Location Sound Log worksheet</a>. To plan the staging of a scene with two or more people, use the <a href=\"https://docs.google.com/forms/d/14ersztTw2N55woj4V0EMPW7Li-h6QLplTgjyMJ1FSzo/viewform\" target=\"_blank\" rel=\"noopener\">Geometry worksheet</a>.</p>",
+       next:-1}
+    ]
+  }, "scenario-prod");
+})();
