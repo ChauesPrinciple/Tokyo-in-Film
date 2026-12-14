@@ -1,4 +1,4 @@
-/* Journal assignment pages (kuleshov effect at catharsis.html, visual-foreshadowing, rhythm-of-process)
+/* Journal assignment pages (kuleshov-effect, composition, audiovisual-juxtaposition, and the retired catharsis, visual-foreshadowing, rhythm-of-process)
  * and the Documentary Project page.
  *   - The section rail marks the section being read.
  *   - The film-frame hero leans toward the pointer, as on the phase guides.
