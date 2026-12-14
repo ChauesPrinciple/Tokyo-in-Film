@@ -4497,6 +4497,19 @@ main:has(#choose-role) h6 {
     transition: transform 0.25s ease-out;
 }
 
+/* Between the phone layout and wide screens the hero sits close to the
+   window edge, and the 70px depth pushes the title past it. Use less depth. */
+@media (min-width: 821px) and (max-width: 1200px) {
+    .stage-film-copy {
+        transform:
+            translate(
+                calc(var(--film-x) * -9px),
+                calc(var(--film-y) * -7px)
+            )
+            translateZ(16px);
+    }
+}
+
 .stage-film-copy > .toc-number {
     margin-bottom: 1.25rem;
 }
