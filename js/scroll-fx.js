@@ -37,7 +37,9 @@
                 var target = document.querySelector(href);
                 if (target) {
                     e.preventDefault();
-                    lenis.scrollTo(target, { offset: -70 });
+                    // Respect the target's scroll-margin-top, which clears the sticky section bar
+                    var margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 70;
+                    lenis.scrollTo(target, { offset: -margin });
                 }
             });
         });
