@@ -163,6 +163,8 @@
                 replaced = true;
 
                 // Recursively process the rest (afterNode) to catch multiple terms in one block
+                // Scan both sides: text before the match can hold other terms too
+                processNode(beforeNode, terms);
                 processNode(afterNode, terms);
             });
         } else if (node.nodeType === 1 && !['SCRIPT', 'STYLE', 'IMG', 'IFRAME'].includes(node.tagName)) {
