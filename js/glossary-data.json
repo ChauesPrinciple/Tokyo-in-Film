@@ -885,5 +885,45 @@
   {
     "term": "Zoom Shot",
     "definition": "The act of changing the lens's focal length during a shot to appear to move closer to or further from the subject."
+  },
+  {
+    "term": "Eyeline Match",
+    "definition": "A cut from a character looking off screen to a shot of what they are looking at."
+  },
+  {
+    "term": "Juxtaposition",
+    "definition": "Placing two shots, sounds or images side by side so that together they create a meaning neither has alone."
+  },
+  {
+    "term": "Leading Lines",
+    "definition": "Any visual element (a road, a fence, a shadow, a row of buildings) that creates a path pulling the eye toward the focal point."
+  },
+  {
+    "term": "Headroom",
+    "definition": "The gap between the top of the subject's head and the top of the frame; usually about ten percent."
+  },
+  {
+    "term": "Looking Room",
+    "definition": "Space left in front of a subject's gaze, on the side of the frame they face. Also called lead room."
+  },
+  {
+    "term": "Frame Within a Frame",
+    "definition": "Using doorways, windows and partitions inside the shot to frame a subject, often to suggest confinement, surveillance or isolation."
+  },
+  {
+    "term": "Three Planes of Depth",
+    "definition": "Foreground, middle ground and background layered in one shot so a flat image reads as three-dimensional."
+  },
+  {
+    "term": "Contrapuntal Music",
+    "definition": "Music whose mood runs against the image, such as upbeat or classical music over violence, panic or grief."
+  },
+  {
+    "term": "Acoustic Scale Contrast",
+    "definition": "An abrupt change in the size of the sound, such as a cut from overwhelming city noise to dead silence."
+  },
+  {
+    "term": "Audiovisual Juxtaposition",
+    "definition": "Pairing sound and image that say different things, so the audience has to reconcile them."
   }
 ]
