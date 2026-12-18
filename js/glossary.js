@@ -1,5 +1,5 @@
 // Glossary: loads term data from js/glossary-data.json and wraps matching
-// words in content areas with hover/tap tooltips.
+// words in the running text of content areas with click/tap tooltips.
 //
 // Other scripts can wait on `window.glossaryReady` (a Promise resolving to the
 // term array). The ?v= on the data URL is rewritten by tools/build.py.
@@ -80,10 +80,11 @@
         }
 
         document.querySelectorAll('.glossary-term').forEach(term => {
-            // Keyboard: each term is a focusable control that shows its definition
+            // Definitions open on click or tap (or Enter/Space), not on hover or
+            // focus, so the many highlighted terms stay out of the reader's way.
             term.setAttribute('tabindex', '0');
             term.setAttribute('role', 'button');
-            term.addEventListener('focus', () => showTooltip(term));
+            term.setAttribute('aria-label', term.textContent + ': show definition');
             term.addEventListener('blur', () => { if (currentTooltipTerm === term) hideTooltip(); });
             term.addEventListener('keydown', e => {
                 if (e.key === 'Enter' || e.key === ' ') {
@@ -95,11 +96,7 @@
                 }
             });
 
-            // Desktop hover
-            term.addEventListener('mouseenter', e => showTooltip(e.target));
-            term.addEventListener('mouseleave', hideTooltip);
-
-            // Mobile touch/click support
+            // Click or tap toggles the definition
             term.addEventListener('click', e => {
                 e.preventDefault();
                 e.stopPropagation();
@@ -111,13 +108,27 @@
             });
         });
 
-        // Close tooltip when tapping elsewhere on mobile
+        // Close on a click elsewhere, or on Escape from anywhere
         document.addEventListener('click', e => {
             if (tooltipVisible && !e.target.classList.contains('glossary-term') && !tooltip.contains(e.target)) {
                 hideTooltip();
             }
         });
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape' && tooltipVisible) hideTooltip();
+        });
     });
+
+    const TEXT_SELECTOR = 'p, li, dd, td, blockquote';
+    const SKIP_SELECTOR = [
+        'a', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+        'strong', 'b', 'em', 'i', 'cite', 'q',
+        'code', 'pre', 'kbd', 'button', 'label', 'summary',
+        'figcaption', 'caption', 'th', 'small', 'nav',
+        '.glossary-term', '.role-tag', '.eyebrow', '.kicker', '.toc-number',
+        // banners, taglines, interactive tools and forms are not running text
+        'header', '[class*="hero"]', '.lens-sim', '.card-form'
+    ].join(', ');
 
     function processNode(node, terms) {
         // Process text nodes only
@@ -125,12 +136,11 @@
             const content = node.nodeValue;
             let replaced = false;
 
-            // Skip if inside specific tags (links, already processed, headers)
-            if (node.parentNode.tagName === 'A' ||
-                node.parentNode.tagName === 'H1' ||
-                node.parentNode.tagName === 'H2' ||
-                node.parentNode.tagName === 'H3' ||
-                node.parentNode.classList.contains('glossary-term')) {
+            // Only the running text of the book: paragraphs, list items and
+            // table cells. Headings, titles (italics), bold labels, links,
+            // buttons, captions and other formatted text are left alone.
+            const parent = node.parentElement;
+            if (!parent || parent.closest(SKIP_SELECTOR) || !parent.closest(TEXT_SELECTOR)) {
                 return;
             }
 

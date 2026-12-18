@@ -1425,7 +1425,7 @@ blockquote,
 
 /* Glossary Styles */
 .glossary-term {
-    cursor: help;
+    cursor: pointer;
     text-decoration: underline dotted var(--accent-neon-cyan);
     color: #fff;
     transition: color 0.2s;
