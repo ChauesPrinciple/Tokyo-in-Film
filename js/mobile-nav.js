@@ -52,11 +52,13 @@ document.addEventListener('keydown', (e) => {
     }
 });
 
-// Top menu marker (2026-12-14): a viewfinder frame sits on the current page's
-// link and slides to any link you point at. When it lands, the link lights in
-// its own colour and that colour runs out through the background wave pattern
-// as one ring. Wide screens only (the menu is a dropdown below 1101px).
-// Under reduced motion the frame moves without sliding and no ring is sent.
+// Top menu marker (2026-12-14, click burst and section hue 2026-12-18): a
+// viewfinder frame sits on the current page's link and slides to any link you
+// point at. Clicking a link sends that link's colour out through the background
+// wave pattern as one ring; the page you land on plays it from its own menu
+// link (or from the menu button below 1101px, where the menu is a dropdown).
+// The ring plays even under reduced motion, by the author's choice. Every page
+// in a section also tints the background wave pattern with the section colour.
 (() => {
     const list = document.querySelector('.nav-list');
     if (!list) return;
@@ -67,6 +69,14 @@ document.addEventListener('keydown', (e) => {
 
     const wide = window.matchMedia('(min-width: 1101px)');
     const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const home = links.find((a) => a.classList.contains('active')) || null;
+    const colourOf = (a) => a.style.getPropertyValue('--nav-colour');
+
+    // Section hue: the background wave pattern takes the current section's colour
+    if (home) {
+        document.documentElement.style.setProperty('--page-hue', colourOf(home));
+        document.body.classList.add('has-page-hue');
+    }
 
     const frame = document.createElement('span');
     frame.className = 'nav-marker';
@@ -79,20 +89,18 @@ document.addEventListener('keydown', (e) => {
     wave.setAttribute('aria-hidden', 'true');
     document.body.appendChild(wave);
 
-    const home = links.find((a) => a.classList.contains('active')) || null;
     let at = null;
     let settle = 0;
     let rippling = 0;
 
-    const ripple = (a) => {
-        if (still.matches) return;
-        const r = a.getBoundingClientRect();
+    const ripple = (from, colour) => {
+        const r = from.getBoundingClientRect();
         const x = r.left + r.width / 2;
         const y = r.top + r.height / 2;
         const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 120;
         wave.style.setProperty('--wave-x', `${x}px`);
         wave.style.setProperty('--wave-y', `${y}px`);
-        wave.style.backgroundColor = a.style.getPropertyValue('--nav-colour');
+        wave.style.backgroundColor = colour;
         const start = performance.now();
         const duration = 1900;
         const id = ++rippling;
@@ -109,7 +117,7 @@ document.addEventListener('keydown', (e) => {
         requestAnimationFrame(step);
     };
 
-    const moveTo = (a, send) => {
+    const moveTo = (a) => {
         if (!wide.matches || !a) {
             frame.classList.remove('on');
             links.forEach((l) => l.classList.remove('nav-lit'));
@@ -124,29 +132,40 @@ document.addEventListener('keydown', (e) => {
         frame.style.setProperty('--my', `${box.top - listBox.top - 7}px`);
         frame.style.setProperty('--mw', `${box.width + 20}px`);
         frame.style.setProperty('--mh', `${box.height + 14}px`);
-        frame.style.setProperty('--mc', a.style.getPropertyValue('--nav-colour'));
+        frame.style.setProperty('--mc', colourOf(a));
         frame.classList.add('on');
         links.forEach((l) => l.classList.toggle('nav-lit', l === a));
-        const changed = at !== a;
         at = a;
         clearTimeout(settle);
-        settle = setTimeout(() => {
-            frame.classList.remove('travel');
-            if (send && changed) ripple(a);
-        }, travel ? 320 : 0);
+        settle = setTimeout(() => frame.classList.remove('travel'), travel ? 320 : 0);
     };
 
+    // A click starts the burst at once; the page it opens plays it in full.
+    const KEY = 'tif-nav-burst';
     links.forEach((a) => {
-        a.addEventListener('pointerenter', () => moveTo(a, true));
-        a.addEventListener('focus', () => moveTo(a, true));
+        a.addEventListener('pointerenter', () => moveTo(a));
+        a.addEventListener('focus', () => moveTo(a));
+        a.addEventListener('click', (e) => {
+            if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+            try { sessionStorage.setItem(KEY, colourOf(a)); } catch (err) { /* storage off */ }
+            ripple(wide.matches ? a : (document.getElementById('mobile-menu') || a), colourOf(a));
+        });
     });
-    list.addEventListener('pointerleave', () => moveTo(home, false));
-    list.addEventListener('focusout', (e) => { if (!list.contains(e.relatedTarget)) moveTo(home, false); });
-    wide.addEventListener('change', () => { at = null; moveTo(home, false); });
-    window.addEventListener('resize', () => { if (at) { const a = at; at = null; moveTo(a, false); } });
+    list.addEventListener('pointerleave', () => moveTo(home));
+    list.addEventListener('focusout', (e) => { if (!list.contains(e.relatedTarget)) moveTo(home); });
+    wide.addEventListener('change', () => { at = null; moveTo(home); });
+    window.addEventListener('resize', () => { if (at) { const a = at; at = null; moveTo(a); } });
 
-    // Land on the current page once the fonts have set the link widths.
-    const start = () => moveTo(home, true);
+    // Land on the current page once the fonts have set the link widths, and
+    // play the burst if this page was opened from a menu click.
+    const start = () => {
+        moveTo(home);
+        let colour = null;
+        try { colour = sessionStorage.getItem(KEY); sessionStorage.removeItem(KEY); } catch (err) { /* storage off */ }
+        if (!colour) return;
+        const from = wide.matches ? (home || list) : (document.getElementById('mobile-menu') || list);
+        ripple(from, colour);
+    };
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(start);
     else window.addEventListener('load', start);
 })();
