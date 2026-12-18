@@ -100,6 +100,21 @@
             .lens-sim-panel { grid-template-columns: 1fr; }
             .ls-hud .r { display: none; }
             .ls-bar { grid-template-columns: 96px 1fr; }
+            /* phones: readable type (13 px and up) and 44 px tap targets */
+            #lens-sim .lens-sim-panel-title, #lens-sim .ls-cannot-title { font-size: 13px; }
+            #lens-sim .ls-hint, #lens-sim #ls-cannot-note { font-size: 13px; }
+            .ls-hud { font-size: 13px; }
+            .ls-warn, .ls-nogl { font-size: 13px; }
+            .ls-row > span:first-child, .ls-toggle-row label, .ls-bar { font-size: 13px; }
+            .ls-row .ls-val, .ls-readout { font-size: 13px; }
+            .ls-row input[type="range"] { height: 44px; }
+            .ls-chips { gap: 8px; }
+            .ls-chips button { font-size: 14px; min-height: 44px; min-width: 44px; padding: 8px 12px; }
+            .ls-chips button small { font-size: 13px; }
+            .ls-toggle-row label { min-height: 44px; }
+            .ls-toggle-row input[type="checkbox"] { width: 20px; height: 20px; }
+            .ls-textbar button { font-size: 14px; min-height: 44px; padding: 8px 14px; }
+            .ls-track em { font-size: 13px; }
         }
         @media print {
             .lens-sim-stage, .lens-sim-panel, .ls-cannot, .ls-textbar { display: none; }
@@ -866,7 +881,7 @@
                     <h3 class="ls-cannot-title">What a crop cannot show</h3>
                     <p id="ls-cannot-main"></p>
                     <div id="ls-cannot-bars"></div>
-                    <p id="ls-cannot-note" style="margin:6px 0 0;font-size:12px;color:#7888aa"></p>
+                    <p id="ls-cannot-note" style="margin:6px 0 0;color:#7888aa"></p>
                 </div>
                 <div class="ls-textbar"><button type="button" id="ls-text" aria-expanded="false" aria-controls="ls-note">Show just the text</button></div>
                 <div class="ls-note" id="ls-note" aria-live="polite"><div id="ls-note-body"></div></div>
