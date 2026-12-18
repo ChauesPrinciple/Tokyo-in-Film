@@ -865,7 +865,10 @@ nav ul li a,
     /* Hamburger Menu */
     .menu-toggle {
         display: block;
-        cursor: pointer;
+        cursor: pointer;
+        /* 45 by 45 px tap area; the negative margin keeps the header layout unchanged */
+        padding: 8px 10px;
+        margin: -8px -10px;
     }
 
     .menu-toggle .bar {
@@ -1331,7 +1334,9 @@ blockquote,
 
 @media (max-width: 768px) {
     .art-banner-wrap {
-        min-height: 100px;
+        /* min-height with aspect-ratio 4/1 forced a 400 px width into narrow columns */
+        min-height: 0;
+        max-width: 100%;
     }
 
     .banner-text {
@@ -2170,6 +2175,11 @@ blockquote,
     .assign-panels {
         border-radius: 8px;
     }
+}
+
+/* File-naming formats are long unbroken strings; let them wrap instead of being clipped on phones */
+.assign-panels code {
+    overflow-wrap: anywhere;
 }
 
 .assign-del {
