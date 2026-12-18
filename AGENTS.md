@@ -42,6 +42,13 @@ All HTML is UTF-8 with CRLF line endings and no BOM. Never use PowerShell `Get-C
 without explicit UTF-8 — `tools/sitelib.py` `read()`/`write()` handle this correctly.
 `check.py` flags mojibake (`â€™`, `Â½`, U+FFFD, ...).
 
+## What is live
+
+The live site is `origin/main`, served at https://tokyoinfilm.com/. This folder is shared by several sessions and
+its working copy can be behind or ahead of live. Audits, reviews and maps read from `origin/main` after `git fetch`
+(`git show origin/main:<path>` or a clean worktree), never from uncommitted files here. Before editing, start from
+an up-to-date `main` and commit what you finish, so nothing is left half-done for the next session.
+
 ## What is not deployed
 
 `.gitignore` excludes `*.docx *.pdf *.py *.ps1 *.bak`, `Student Work/`, `scratch-*`, `backup-*`, `debug_*`,
