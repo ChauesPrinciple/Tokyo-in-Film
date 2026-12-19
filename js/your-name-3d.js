@@ -9,7 +9,7 @@
   // Names and descriptions copied from Field Sheet 04.
   var LOCS = [
     { slug: 'suga-shrine-stairs', n: 1, name: 'Suga Shrine stairs, Yotsuya', ja: '須賀神社',
-      desc: 'The stairs with the red handrail from the last scene.', lat: 35.685080, lon: 139.723361, heading: 200, pitch: -18, range: 150, ground: 57.0, laser: true },
+      desc: 'The stairs with the red handrail from the last scene.', lat: 35.685080, lon: 139.723361, heading: 216.6, pitch: -18, range: 75, ground: 57.0, target: 63.2, laser: true },
     { slug: 'yotsuya-akasaka-exit', n: 2, name: 'Yotsuya Station', ja: '四ツ谷駅',
       desc: 'The Akasaka entrance, where the date begins.', lat: 35.685226, lon: 139.729939, heading: 300, ground: 55.7 },
     { slug: 'shinanomachi-footbridge', n: 3, name: 'Shinanomachi footbridge', ja: '信濃町駅',
@@ -118,6 +118,11 @@
   function setLaser(loc, on) {
     if (!loc.laser) return;
     laserBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    // The ground model sits up to 1.8 m above the real steps, so fade the map
+    // while the laser scan is on, or it covers the scanned stairs.
+    var globe = viewer.scene.globe;
+    globe.translucency.enabled = on;
+    globe.translucency.frontFaceAlpha = on ? 0.3 : 1;
     if (!laser[loc.slug]) {
       if (!on) return;
       status('Loading the laser scan...');
@@ -167,8 +172,8 @@
   }
 
   function fly(loc) {
-    var gh = grids[loc.slug] ? loc.ground : 0;
-    var target = new C.BoundingSphere(C.Cartesian3.fromDegrees(loc.lon, loc.lat, gh + 10), 60);
+    var th = grids[loc.slug] ? (loc.target || loc.ground + 10) : 10;
+    var target = new C.BoundingSphere(C.Cartesian3.fromDegrees(loc.lon, loc.lat, th), 60);
     viewer.camera.flyToBoundingSphere(target, {
       offset: new C.HeadingPitchRange(C.Math.toRadians(loc.heading), C.Math.toRadians(loc.pitch || -25), loc.range || 320),
       duration: 1.5
