@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>TEST: Your Name in 3D - Tokyo in Film</title>
+    <!-- build:head -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../style.css?v=e6ecadd5">
+    <!-- /build:head -->
+    <link rel="stylesheet" href="https://cesium.com/downloads/cesiumjs/releases/1.124/Build/Cesium/Widgets/widgets.css">
+    <style>
+        .y3d-wrap { max-width: 1100px; margin: 0 auto; }
+        .y3d-viewer { position: relative; width: 100%; height: 70vh; min-height: 360px; background: #111; border-radius: 6px; overflow: hidden; }
+        .y3d-locs { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; padding: 0; list-style: none; }
+        .y3d-locs button { font: inherit; padding: 10px 14px; border: 1px solid #888; border-radius: 4px; background: #fff; cursor: pointer; min-height: 44px; }
+        .y3d-locs button[aria-pressed="true"] { background: #111; color: #fff; border-color: #111; }
+        .y3d-note { font-size: 0.95rem; }
+        .y3d-status { font-size: 0.9rem; color: #555; }
+        .y3d-credit { font-size: 0.85rem; color: #555; }
+    </style>
+</head>
+
+<body>
+    <!-- build:nav -->
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <nav>
+        <div class="nav-brand">
+            <div class="logo">
+                <button type="button" class="logo-toggle" aria-expanded="false" aria-controls="site-switcher">Tokyo in Film</button>
+                <div class="dropdown-menu" id="site-switcher">
+                    <a href="../index.html" class="dropdown-item current">Tokyo in Film</a>
+                    <a href="https://chauesprinciple.github.io/Ancient-literature/" class="dropdown-item">Ancient Literature</a>
+                </div>
+            </div>
+            <a href="https://www.instagram.com/chaues/" target="_blank" rel="noopener" class="ig-icon" aria-label="Instagram"></a>
+        </div>
+        <button type="button" class="menu-toggle" id="mobile-menu" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="primary-nav">
+            <span class="bar"></span>
+            <span class="bar"></span>
+            <span class="bar"></span>
+        </button>
+        <ul class="nav-list" id="primary-nav">
+            <li><a href="../index.html">Home</a></li>
+            <li><a href="../documentary-project.html">Documentary Project</a></li>
+            <li><a href="../pre-production/index.html">Pre-Production</a></li>
+            <li><a href="../production/index.html">Production</a></li>
+            <li><a href="../post-production/index.html">Post-Production</a></li>
+            <li><a href="../glossary.html">Glossary</a></li>
+            <li><a href="../free-guides.html" class="active">Free Guides</a></li>
+        </ul>
+    </nav>
+    <!-- /build:nav -->
+
+    <main id="main-content" tabindex="-1" class="container" style="padding-top: 100px;">
+        <div class="y3d-wrap">
+            <p class="eyebrow">TEST PAGE &middot; not linked from the site</p>
+            <h1><em>Your Name</em> in 3D</h1>
+            <p class="y3d-note">The five locations from <a href="field-sheet-pilgrimage-your-name.html">Field Sheet 04</a>.</p>
+            <ul class="y3d-locs" id="y3d-locs" aria-label="Locations"></ul>
+            <p class="y3d-note" id="y3d-desc" aria-live="polite"></p>
+            <div class="y3d-viewer" id="y3d-viewer"></div>
+            <p class="y3d-status" id="y3d-status" aria-live="polite"></p>
+            <p class="y3d-credit">3D buildings: MLIT Project PLATEAU (3D city model), clipped by Tokyo in Film. Map: &copy; OpenStreetMap contributors.</p>
+        </div>
+    </main>
+
+    <!-- build:footer -->
+    <footer>
+        <p>&copy; 2026 Tokyo in Film.</p>
+        <div class="attribution-text">
+            <p><a href="https://chauesprinciple.github.io/Tokyo-in-Film/">Tokyo in Film</a> &copy; 2023 by <a href="https://chauesprinciple.github.io/ChauesProductions/">Robert Ladd</a> is licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/">Creative Commons Attribution-ShareAlike 4.0 International</a>.</p>
+            <p><strong>Originally adapted from:</strong> <em>Moving Pictures: An Introduction to Cinema</em> by Russell Sharman.</p>
+        </div>
+    </footer>
+    <!-- /build:footer -->
+
+    <script src="../js/mobile-nav.js?v=f4c6a6b4"></script>
+    <script src="https://cesium.com/downloads/cesiumjs/releases/1.124/Build/Cesium/Cesium.js"></script>
+    <script src="../js/your-name-3d.js?v=da81bad3"></script>
+</body>
+
+</html>
