@@ -9,7 +9,7 @@
   // Names and descriptions copied from Field Sheet 04.
   var LOCS = [
     { slug: 'suga-shrine-stairs', n: 1, name: 'Suga Shrine stairs, Yotsuya', ja: '須賀神社',
-      desc: 'The stairs with the red handrail from the last scene.', lat: 35.685080, lon: 139.723361, heading: 200 },
+      desc: 'The stairs with the red handrail from the last scene.', lat: 35.685080, lon: 139.723361, heading: 200, range: 160 },
     { slug: 'yotsuya-akasaka-exit', n: 2, name: 'Yotsuya Station', ja: '四ツ谷駅',
       desc: 'The Akasaka entrance, where the date begins.', lat: 35.685226, lon: 139.729939, heading: 300 },
     { slug: 'shinanomachi-footbridge', n: 3, name: 'Shinanomachi footbridge', ja: '信濃町駅',
@@ -42,7 +42,7 @@
   function load(loc) {
     if (loading[loc.slug]) return loading[loc.slug];
     var url = base + '/' + loc.slug + '/tileset.json';
-    loading[loc.slug] = C.Cesium3DTileset.fromUrl(url, { maximumScreenSpaceError: 8 }).then(function (ts) {
+    loading[loc.slug] = C.Cesium3DTileset.fromUrl(url, { maximumScreenSpaceError: 16 }).then(function (ts) {
       viewer.scene.primitives.add(ts);
       window.y3d.ready[loc.slug] = true;
       return ts;
@@ -58,7 +58,7 @@
     status('Loading ' + loc.name + '...');
     var target = new C.BoundingSphere(C.Cartesian3.fromDegrees(loc.lon, loc.lat, 40), 60);
     viewer.camera.flyToBoundingSphere(target, {
-      offset: new C.HeadingPitchRange(C.Math.toRadians(loc.heading), C.Math.toRadians(-25), 320),
+      offset: new C.HeadingPitchRange(C.Math.toRadians(loc.heading), C.Math.toRadians(-25), loc.range || 320),
       duration: 1.5
     });
     load(loc).then(function () {
