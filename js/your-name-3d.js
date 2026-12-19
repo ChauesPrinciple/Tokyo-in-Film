@@ -17,7 +17,7 @@
     { slug: 'national-art-center', n: 4, name: 'National Art Center, Tokyo', ja: '国立新美術館',
       desc: 'The curved glass front, lobby, and café from the date.', lat: 35.665188, lon: 139.726364, heading: 330, ground: 57.5 },
     { slug: 'shintoshin-footbridge', n: 5, name: 'Shintoshin footbridge, Nishi-Shinjuku', ja: '新都心歩道橋',
-      desc: 'The footbridge by the Sompo Japan building, where Taki walks.', lat: 35.693274, lon: 139.697117, heading: 90, ground: 67.0 }
+      desc: 'The footbridge by the Sompo Japan building, where Taki walks.', lat: 35.693274, lon: 139.697117, heading: 0, pitch: -55, range: 230, ground: 67.0 }
   ];
 
   var statusEl = document.getElementById('y3d-status');
@@ -28,7 +28,7 @@
   var C = window.Cesium;
 
   var viewer = new C.Viewer('y3d-viewer', {
-    baseLayer: new C.ImageryLayer(new C.OpenStreetMapImageryProvider({ url: 'https://tile.openstreetmap.org/' })),
+    baseLayer: new C.ImageryLayer(new C.OpenStreetMapImageryProvider({ url: 'https://tile.openstreetmap.org/', maximumLevel: 19 })),
     baseLayerPicker: false, geocoder: false, timeline: false, animation: false,
     homeButton: false, sceneModePicker: false, navigationHelpButton: true,
     fullscreenButton: true, infoBox: false, selectionIndicator: false
@@ -56,8 +56,10 @@
   }
 
   // A pin on each spot, so the exact place reads even among plain blocks.
+  var pins = {};
   function pin(loc) {
-    viewer.entities.add({
+    pins[loc.slug] = viewer.entities.add({
+      show: false,
       position: C.Cartesian3.fromDegrees(loc.lon, loc.lat, 0),
       point: { pixelSize: 14, color: C.Color.RED, outlineColor: C.Color.WHITE, outlineWidth: 3, disableDepthTestDistance: Number.POSITIVE_INFINITY },
       label: { text: String(loc.n), font: '600 14px Inter, sans-serif', fillColor: C.Color.WHITE, outlineColor: C.Color.BLACK, outlineWidth: 3,
@@ -70,10 +72,11 @@
     btn.setAttribute('aria-pressed', 'true');
     descEl.textContent = loc.n + '. ' + loc.name + ' ' + loc.ja + ': ' + loc.desc;
     current = loc.slug;
+    Object.keys(pins).forEach(function (k) { pins[k].show = (k === loc.slug); });
     status('Loading ' + loc.name + '...');
     var target = new C.BoundingSphere(C.Cartesian3.fromDegrees(loc.lon, loc.lat, 10), 60);
     viewer.camera.flyToBoundingSphere(target, {
-      offset: new C.HeadingPitchRange(C.Math.toRadians(loc.heading), C.Math.toRadians(-25), loc.range || 320),
+      offset: new C.HeadingPitchRange(C.Math.toRadians(loc.heading), C.Math.toRadians(loc.pitch || -25), loc.range || 320),
       duration: 1.5
     });
     load(loc).then(function () {
