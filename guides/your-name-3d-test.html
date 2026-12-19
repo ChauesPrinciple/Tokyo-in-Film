@@ -20,6 +20,8 @@
         @media (max-width: 640px) { .y3d-locs { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; } .y3d-locs button { white-space: nowrap; } .y3d-viewer { height: 60vh; } }
         .y3d-locs button { font: inherit; padding: 10px 14px; border: 1px solid #888; border-radius: 4px; background: #fff; cursor: pointer; min-height: 44px; }
         .y3d-locs button[aria-pressed="true"] { background: #111; color: #fff; border-color: #111; }
+        .y3d-toggle { font: inherit; padding: 8px 12px; border: 1px solid #888; border-radius: 4px; background: #fff; cursor: pointer; min-height: 44px; }
+        .y3d-toggle[aria-pressed="true"] { background: #b00; color: #fff; border-color: #b00; }
         .y3d-note { font-size: 0.95rem; }
         .y3d-status { font-size: 0.9rem; color: #555; }
         .y3d-credit { font-size: 0.85rem; color: #555; }
@@ -64,9 +66,10 @@
             <p class="y3d-note">The five locations from <a href="field-sheet-pilgrimage-your-name.html">Field Sheet 04</a>.</p>
             <ul class="y3d-locs" id="y3d-locs" aria-label="Locations"></ul>
             <p class="y3d-note" id="y3d-desc" aria-live="polite"></p>
+            <p><button type="button" class="y3d-toggle" id="y3d-laser" aria-pressed="false" hidden>Laser scan</button></p>
             <div class="y3d-viewer" id="y3d-viewer"></div>
             <p class="y3d-status" id="y3d-status" aria-live="polite"></p>
-            <p class="y3d-credit">3D buildings: MLIT Project PLATEAU (3D city model), clipped by Tokyo in Film. Map: &copy; OpenStreetMap contributors.</p>
+            <p class="y3d-credit">3D buildings: MLIT Project PLATEAU (3D city model), clipped by Tokyo in Film. Laser scan: Tokyo Metropolitan Government, Tokyo Digital Twin point cloud (CC BY 4.0). Map: &copy; OpenStreetMap contributors.</p>
         </div>
     </main>
 
@@ -82,7 +85,7 @@
 
     <script src="../js/mobile-nav.js?v=f4c6a6b4"></script>
     <script src="https://cesium.com/downloads/cesiumjs/releases/1.124/Build/Cesium/Cesium.js"></script>
-    <script src="../js/your-name-3d.js?v=f5f6b14d"></script>
+    <script src="../js/your-name-3d.js?v=02cc9332"></script>
 </body>
 
 </html>

@@ -9,7 +9,7 @@
   // Names and descriptions copied from Field Sheet 04.
   var LOCS = [
     { slug: 'suga-shrine-stairs', n: 1, name: 'Suga Shrine stairs, Yotsuya', ja: '須賀神社',
-      desc: 'The stairs with the red handrail from the last scene.', lat: 35.685080, lon: 139.723361, heading: 200, range: 160, ground: 57.0 },
+      desc: 'The stairs with the red handrail from the last scene.', lat: 35.685080, lon: 139.723361, heading: 200, pitch: -18, range: 150, ground: 57.0, laser: true },
     { slug: 'yotsuya-akasaka-exit', n: 2, name: 'Yotsuya Station', ja: '四ツ谷駅',
       desc: 'The Akasaka entrance, where the date begins.', lat: 35.685226, lon: 139.729939, heading: 300, ground: 55.7 },
     { slug: 'shinanomachi-footbridge', n: 3, name: 'Shinanomachi footbridge', ja: '信濃町駅',
@@ -112,6 +112,30 @@
     return loading[loc.slug];
   }
 
+  // Optional laser-scan layer (Tokyo Digital Twin aerial point cloud, CC BY 4.0),
+  // only where a location folder has laser/tileset.json.
+  var laser = {}, laserBtn = document.getElementById('y3d-laser');
+  function setLaser(loc, on) {
+    if (!loc.laser) return;
+    laserBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    if (!laser[loc.slug]) {
+      if (!on) return;
+      status('Loading the laser scan...');
+      laser[loc.slug] = C.Cesium3DTileset.fromUrl(base + '/' + loc.slug + '/laser/tileset.json', { maximumScreenSpaceError: 8 }).then(function (ts) {
+        ts.style = new C.Cesium3DTileStyle({ pointSize: 3 });
+        viewer.scene.primitives.add(ts);
+        if (current === loc.slug) status('');
+        return ts;
+      }).catch(function (e) { status('Could not load the laser scan.'); console.error(e); });
+    }
+    laser[loc.slug].then(function (ts) { if (ts) ts.show = on; });
+  }
+  laserBtn.addEventListener('click', function () {
+    var loc = LOCS.filter(function (l) { return l.slug === current; })[0];
+    if (loc) setLaser(loc, laserBtn.getAttribute('aria-pressed') !== 'true');
+  });
+  window.y3d.laser = laser;
+
   // A pin on each spot, so the exact place reads even among plain blocks.
   var pins = {};
   function pin(loc) {
@@ -130,6 +154,8 @@
     descEl.textContent = loc.n + '. ' + loc.name + ' ' + loc.ja + ': ' + loc.desc;
     current = loc.slug;
     Object.keys(pins).forEach(function (k) { pins[k].show = (k === loc.slug); });
+    laserBtn.hidden = !loc.laser;
+    LOCS.forEach(function (l) { if (l !== loc && laser[l.slug]) setLaser(l, false); });
     status('Loading ' + loc.name + '...');
     gridsReady.then(function () { fly(loc); });
     load(loc).then(function () {
