@@ -39,15 +39,72 @@
   var current = null, loading = {};
   window.y3d = { viewer: viewer, ready: {} };
 
+  // Ground height. Each location folder may hold terrain.json + terrain.bin:
+  // a grid of ground heights above the ellipsoid (the same zero PLATEAU uses),
+  // built from PLATEAU's own ground model. Where a grid exists, the map is
+  // raised to meet the buildings. Where it doesn't, the buildings are lowered
+  // flat onto the map instead.
+  var grids = {};
+  var FALLBACK = 60; // metres; roughly central Tokyo's ground above the ellipsoid
+  function loadGrid(loc) {
+    return fetch(base + '/' + loc.slug + '/terrain.json').then(function (r) {
+      if (!r.ok) throw new Error('no terrain');
+      return r.json();
+    }).then(function (g) {
+      return fetch(base + '/' + loc.slug + '/' + g.file).then(function (r) { return r.arrayBuffer(); }).then(function (buf) {
+        g.h = new Float32Array(buf);
+        grids[loc.slug] = g;
+      });
+    }).catch(function () { /* no grid for this location */ });
+  }
+  function sample(lon, lat) {
+    for (var k in grids) {
+      var g = grids[k];
+      if (lon < g.west || lon > g.east || lat < g.south || lat > g.north) continue;
+      var fx = (lon - g.west) / (g.east - g.west) * (g.cols - 1);
+      var fy = (g.north - lat) / (g.north - g.south) * (g.rows - 1);
+      var x0 = Math.floor(fx), y0 = Math.floor(fy);
+      var x1 = Math.min(x0 + 1, g.cols - 1), y1 = Math.min(y0 + 1, g.rows - 1);
+      var tx = fx - x0, ty = fy - y0, h = g.h, c = g.cols;
+      var a = h[y0 * c + x0], b = h[y0 * c + x1], d = h[y1 * c + x0], e = h[y1 * c + x1];
+      if (!(a > -100 && b > -100 && d > -100 && e > -100)) return FALLBACK;
+      return (a * (1 - tx) + b * tx) * (1 - ty) + (d * (1 - tx) + e * tx) * ty;
+    }
+    return FALLBACK;
+  }
+  var gridsReady = Promise.all(LOCS.map(loadGrid)).then(function () {
+    if (!Object.keys(grids).length) return;
+    var N = 33;
+    viewer.terrainProvider = new C.CustomHeightmapTerrainProvider({
+      width: N, height: N,
+      callback: function (x, y, level) {
+        var r = viewer.terrainProvider.tilingScheme.tileXYToRectangle(x, y, level);
+        var out = new Float32Array(N * N);
+        for (var j = 0; j < N; j++) {
+          var lat = C.Math.toDegrees(r.north - (r.north - r.south) * j / (N - 1));
+          for (var i = 0; i < N; i++) {
+            out[j * N + i] = sample(C.Math.toDegrees(r.west + (r.east - r.west) * i / (N - 1)), lat);
+          }
+        }
+        return out;
+      }
+    });
+    viewer.scene.globe.depthTestAgainstTerrain = true;
+  });
+  window.y3d.grids = grids;
+
   function load(loc) {
     if (loading[loc.slug]) return loading[loc.slug];
     var url = base + '/' + loc.slug + '/tileset.json';
-    loading[loc.slug] = C.Cesium3DTileset.fromUrl(url, { maximumScreenSpaceError: 16 }).then(function (ts) {
-      // PLATEAU heights are above the ellipsoid (ground here is about 56-67 m).
-      // With no terrain the map sits at 0 m, so lower the buildings onto it.
-      var top = C.Cartesian3.fromDegrees(loc.lon, loc.lat, loc.ground);
-      var bottom = C.Cartesian3.fromDegrees(loc.lon, loc.lat, 0);
-      ts.modelMatrix = C.Matrix4.fromTranslation(C.Cartesian3.subtract(bottom, top, new C.Cartesian3()));
+    loading[loc.slug] = gridsReady.then(function () {
+      return C.Cesium3DTileset.fromUrl(url, { maximumScreenSpaceError: 16 });
+    }).then(function (ts) {
+      if (!grids[loc.slug]) {
+        // No ground grid: lower the buildings flat onto the map at 0 m.
+        var top = C.Cartesian3.fromDegrees(loc.lon, loc.lat, loc.ground);
+        var bottom = C.Cartesian3.fromDegrees(loc.lon, loc.lat, 0);
+        ts.modelMatrix = C.Matrix4.fromTranslation(C.Cartesian3.subtract(bottom, top, new C.Cartesian3()));
+      }
       viewer.scene.primitives.add(ts);
       window.y3d.ready[loc.slug] = true;
       return ts;
@@ -61,8 +118,8 @@
     pins[loc.slug] = viewer.entities.add({
       show: false,
       position: C.Cartesian3.fromDegrees(loc.lon, loc.lat, 0),
-      point: { pixelSize: 14, color: C.Color.RED, outlineColor: C.Color.WHITE, outlineWidth: 3, disableDepthTestDistance: Number.POSITIVE_INFINITY },
-      label: { text: String(loc.n), font: '600 14px Inter, sans-serif', fillColor: C.Color.WHITE, outlineColor: C.Color.BLACK, outlineWidth: 3,
+      point: { heightReference: C.HeightReference.CLAMP_TO_GROUND, pixelSize: 14, color: C.Color.RED, outlineColor: C.Color.WHITE, outlineWidth: 3, disableDepthTestDistance: Number.POSITIVE_INFINITY },
+      label: { heightReference: C.HeightReference.CLAMP_TO_GROUND, text: String(loc.n), font: '600 14px Inter, sans-serif', fillColor: C.Color.WHITE, outlineColor: C.Color.BLACK, outlineWidth: 3,
         style: C.LabelStyle.FILL_AND_OUTLINE, pixelOffset: new C.Cartesian2(0, -20), disableDepthTestDistance: Number.POSITIVE_INFINITY }
     });
   }
@@ -74,16 +131,21 @@
     current = loc.slug;
     Object.keys(pins).forEach(function (k) { pins[k].show = (k === loc.slug); });
     status('Loading ' + loc.name + '...');
-    var target = new C.BoundingSphere(C.Cartesian3.fromDegrees(loc.lon, loc.lat, 10), 60);
-    viewer.camera.flyToBoundingSphere(target, {
-      offset: new C.HeadingPitchRange(C.Math.toRadians(loc.heading), C.Math.toRadians(loc.pitch || -25), loc.range || 320),
-      duration: 1.5
-    });
+    gridsReady.then(function () { fly(loc); });
     load(loc).then(function () {
       if (current === loc.slug) status('');
     }).catch(function (e) {
       status('Could not load the 3D buildings for ' + loc.name + '.');
       console.error(e);
+    });
+  }
+
+  function fly(loc) {
+    var gh = grids[loc.slug] ? loc.ground : 0;
+    var target = new C.BoundingSphere(C.Cartesian3.fromDegrees(loc.lon, loc.lat, gh + 10), 60);
+    viewer.camera.flyToBoundingSphere(target, {
+      offset: new C.HeadingPitchRange(C.Math.toRadians(loc.heading), C.Math.toRadians(loc.pitch || -25), loc.range || 320),
+      duration: 1.5
     });
   }
 
