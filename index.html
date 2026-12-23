@@ -185,7 +185,7 @@
         </svg>
         <div class="home-head" data-scroll>
             <h2>Tokyo Maps</h2>
-            <p>Explore five anime locations and frame your own shots in the <a href="https://filmsimulation.tokyoinfilm.com/" style="color:var(--stage-accent);text-decoration:underline;text-underline-offset:0.2em;">3D Film Simulator</a>.</p>
+            <p>Explore five anime locations and frame your own shots in the <a id="film-simulator" href="https://filmsimulation.tokyoinfilm.com/" style="color:var(--stage-accent);text-decoration:underline;text-underline-offset:0.2em;">3D Film Simulator</a>.</p>
         </div>
         <div class="map-tabs" role="tablist" aria-label="Tokyo Maps">
             <button type="button" class="map-tab active" role="tab" id="tab-class-map" data-tab="class-map" aria-controls="panel-class-map" aria-selected="true">Class Map</button>
@@ -230,6 +230,21 @@
     </section>
     <script>
     (function () {
+        // Keep the same deployment reachable while a visitor's DNS still reports NXDOMAIN.
+        var simulator = document.getElementById('film-simulator');
+        if (simulator && window.fetch) {
+            var primary = simulator.href;
+            simulator.href = 'https://tokyo-film-simulator.factum-est-illud.workers.dev/';
+            fetch(primary, {
+                method: 'HEAD', mode: 'no-cors', credentials: 'omit',
+                cache: 'no-store', referrerPolicy: 'no-referrer'
+            }).then(function () {
+                simulator.href = primary;
+            }).catch(function () {
+                // The direct deployment is already linked.
+            });
+        }
+
         var tabs = document.querySelectorAll('.map-tab');
         var panels = document.querySelectorAll('.map-panel');
 
