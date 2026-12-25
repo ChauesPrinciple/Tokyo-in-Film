@@ -3,6 +3,17 @@ const fs = require('node:fs');
 const path = require('node:path');
 const esbuild = require('esbuild');
 const src = file => path.resolve(__dirname,file);
+// The editor travels as a single file, including the display faces and both
+// seigaiha tiles shared with the Tokyo Day Planner.
+const faces = ['cinzel','inter'].map(name => {
+  const dir = path.dirname(require.resolve('@fontsource-variable/'+name+'/package.json'));
+  const bytes = fs.readFileSync(path.join(dir, 'files', name+'-latin-wght-normal.woff2'));
+  const license = fs.readFileSync(path.join(dir,'LICENSE'),'utf8');
+  return '/* '+license.replaceAll('*/','* /')+' */\n@font-face{font-family:'+name+';font-display:swap;font-weight:'+
+    (name==='inter'?'100 900':'400 900')+';src:url(data:font/woff2;base64,'+bytes.toString('base64')+') format("woff2")}';
+}).join('\n');
+const style = fs.readFileSync(src('studio.css'),'utf8').replace(/url\((seigaiha-(?:48|96)\.svg)\)/g,
+  (_,file) => 'url(data:image/svg+xml;base64,'+fs.readFileSync(src(file)).toString('base64')+')');
 const bundle = esbuild.buildSync({
   absWorkingDir:__dirname, entryPoints:['main.tsx'], bundle:true,
   jsx:'automatic', platform:'browser',
@@ -17,7 +28,7 @@ const html = [
   '<title>Manga Storyboard Builder | Tokyo in Film</title>',
   '<meta name="description" content="Compose manga pages, annotate camera movement and time the cuts in a wordless animatic. Edit and save storyboards locally.">',
   '<link rel="icon" href="data:image/svg+xml,'+encodeURIComponent(logo)+'">',
-  '<style>'+fs.readFileSync(src('studio.css'),'utf8').replace(/\r?\n/g,'\n')+'</style>',
+  '<style>'+faces+'\n'+style+'</style>',
   '</head><body><div id="r"></div><noscript>Enable JavaScript to edit this storyboard.</noscript>',
   '<script>'+bundle+'</script></body></html>'
 ].join('\n').replace(/\r?\n/g,'\r\n');

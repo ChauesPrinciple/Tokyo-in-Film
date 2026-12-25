@@ -52,6 +52,22 @@ async function exercise(page) {
 
   await page.goto(pathToFileURL(entry).href);
   await page.getByRole('heading', { name: 'Manga Storyboard Builder' }).waitFor();
+  const gallery = page.getByRole('main', {name:'Shot Sequences'});
+  await gallery.waitFor();
+  assert.equal(await gallery.locator('.sequenceCard').count(),10);
+  assert.equal(await button('Replace image').count(),0);
+  const names = await gallery.locator('.cardText strong').allTextContents();
+  for (const name of names) {
+    const count = await button(name).locator('.storySheet polygon[stroke]').count();
+    await button(name).click();
+    await button('Add image to panel 1').waitFor();
+    assert.equal(await page.getByRole('button',{name:/^Select panel \d+$/}).count(),count,name);
+    assert.equal(await field('Storyboard title').inputValue(),'');
+    await button('New').click();
+    await gallery.waitFor();
+  }
+  console.log('PASS Shot Sequences opens first, all ten previews match editable empty panels');
+  await button('Open Last Train example').click();
   await button('Replace image').waitFor();
   assert.equal(await field('Storyboard title').inputValue(),'Last Train');
   const demo=JSON.parse(await download('Save JSON','last-train.json'));
@@ -83,6 +99,7 @@ async function exercise(page) {
   assert.equal(practice.pages[1].marks[0].v,'dolly-in');
   console.log('PASS example, custom page, template, split, undo, redo and movement');
   await button('New').click();
+  await button('Establishing to Eyeline').click();
   assert.equal(await field('Storyboard title').inputValue(),'');
   const fixture = await page.evaluate(() => {
     const canvas = document.createElement('canvas');
@@ -113,13 +130,28 @@ async function exercise(page) {
   await status('saved in this browser');
   await page.reload();
   await status('Your last storyboard is back.');
+  await gallery.waitFor();
+  await button('Open Last Train example').click();
+  await button('Replace image').waitFor();
+  await page.waitForTimeout(1150);
+  await page.reload();
+  await button('Continue').waitFor();
+  await page.setViewportSize({width:390,height:844});
+  await button('Kuleshov Triad').tap();
+  await button('Add image to panel 1').waitFor();
+  assert.equal(await button('Select panel 3').count(),1);
+  assert.equal(await button('Select panel 4').count(),0);
+  await page.reload();
+  await page.setViewportSize({width:1440,height:960});
+  await button('Continue').waitFor();
+  await button('Continue').click();
   assert.equal(await field('Storyboard title').inputValue(), title);
   assert.equal(await field('Script or beat').inputValue(), beat);
   await button('Replace image').waitFor();
   await checkPressed('Original');
   console.log('PASS reload restores autosaved art and edits');
   await button('New').click();
-  assert.equal(await field('Storyboard title').inputValue(), '');
+  await gallery.waitFor();
   await choose('Load JSON', 'night-crossing.json', 'application/json', json);
   await status('Storyboard loaded.');
   assert.equal(await field('Storyboard title').inputValue(), title);

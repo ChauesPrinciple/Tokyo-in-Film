@@ -15,6 +15,11 @@ const scripts=[...html.matchAll(/<script>([\s\S]+?)<\/script>/gi)];
 assert.equal(scripts.length,1);
 assert.ok(!/<script[^>]*\bsrc=|<link[^>]*rel="stylesheet"|@import\s/i.test(html));
 assert.ok(html.includes('<div id="r"></div>'));
+assert.equal((html.match(/data:font\/woff2;base64,/g)||[]).length,2);
+for(const size of [48,96]){
+  const tile=fs.readFileSync(path.join(__dirname,'seigaiha-'+size+'.svg'));
+  assert.ok(html.includes('data:image/svg+xml;base64,'+tile.toString('base64')));
+}
 new (require('node:vm').Script)(scripts[0][1]);
-for(const label of ['Page Builder','Wordless Animatic','Save JSON','Tutorial','Full Storyboard'])assert.ok(scripts[0][1].includes(label),label);
+for(const label of ['Shot Sequences','Page Builder','Wordless Animatic','Save JSON','Tutorial','Full Storyboard'])assert.ok(scripts[0][1].includes(label),label);
 console.log('Verified standalone bundle, editor, export and playback entry points.');

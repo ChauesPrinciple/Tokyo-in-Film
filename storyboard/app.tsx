@@ -1,4 +1,5 @@
 import { Brand, Icon } from "./icons";
+import { SequencePreview } from "./sequence-preview";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTheme } from "./kit";
 import type { ChangeEvent, CSSProperties, PointerEvent as PtrEvt, ReactNode } from "react";
@@ -748,7 +749,7 @@ function Animatic({ shots, setDur, onPlay }: { shots: Shot[]; setDur: (id: strin
 
 /* ---------- app ---------- */
 type ToolId = "select" | Exclude<Kind, "stamp">;
-type View = "pages" | "cuts" | "play";
+type View = "sequences" | "pages" | "cuts" | "play";
 type Hold = { k: "pan"; id: string; x: number; y: number; ox: number; oy: number } | { k: "cut"; id: string } | { k: "mark"; id: string; x: number; y: number; pts: number[] } | { k: "end"; id: string } | { k: "scale"; id: string; d: number; z: number } | { k: "pull"; id: string } | { k: "turn"; id: string; under: boolean } | { k: "draw" };
 const TOOLS: { v: Exclude<Kind, "stamp">; l: string; help: string }[] = [{ v: "balloon", l: "Balloon", help: "Click to place. Drag the round handle to aim the tail." }, { v: "box", l: "Caption", help: "Click to place a narration box." }, { v: "sfx", l: "SFX", help: "Click to place a sound effect." }, { v: "ink", l: "Ink pen", help: "Draw freehand." }, { v: "focus", l: "Focus lines", help: "Press on the centre and drag out to clear it." }, { v: "speed", l: "Speed lines", help: "Drag in the direction of travel." }];
 /* ---------- tutorial: a bar above the work, so the real controls stay in reach ---------- */
@@ -764,11 +765,12 @@ const LESSONS: { title: string; spot: Spot; to: string; say: string }[] = [
 const fresh = (): Deck => ({ title: "", pages: [newPage(PATTERNS[0].make(), false, 20, true, "estab")], order: [], templates: [] });
 const START = fresh();
 declare const __CROSSING__:string;
+const exampleArt = __CROSSING__;
 let artwork:Promise<string[]> | undefined;
 async function examplePage():Promise<Deck> {
   if(!artwork) artwork=(async()=>{
     const source=new Image();
-    source.src=__CROSSING__;
+    source.src=exampleArt;
     await source.decode();
     return Promise.all([0,1,2,3].map(async i=>{
       const g=sheet(610,610);
@@ -799,7 +801,9 @@ async function examplePage():Promise<Deck> {
 export default function MangaBuilder() {
   const t = useTheme(), accent = "#df2343", dim = { fontSize: 14, lineHeight: "20px", color: t.text.secondary };
   const [zoomPage,setZoomPage]=useState(false);
-  const [deck, setDeck] = useState<Deck>(START), [view, setView] = useState<View>("pages"), [at, setAt] = useState(0), [sel, setSel] = useState(leaves(START.pages[0].tree)[0].id), [cut, setCut] = useState(""), [mark, setMark] = useState("");
+  const [deck, setDeck] = useState<Deck>(START), [view, setView] = useState<View>("sequences"), [at, setAt] = useState(0), [sel, setSel] = useState(leaves(START.pages[0].tree)[0].id), [cut, setCut] = useState(""), [mark, setMark] = useState("");
+  const choosing = view === "sequences";
+  const [opening, setOpening] = useState(true);
   const [picker, setPicker] = useState<"seq" | "own">("seq"), [showPicker, setShowPicker] = useState(false), [mode, setMode] = useState<"align" | "direct">("align"), [tool, setTool] = useState<ToolId>("select"), [layers, setLayers] = useState<Show>(ALL), [path, setPath] = useState(false), [adding, setAdding] = useState(false), [hot, setHot] = useState("");
   const [shape, setShape] = useState("speech"), [sfx, setSfx] = useState("DON!"), [white, setWhite] = useState(false), [rows, setRows] = useState(3), [cols, setCols] = useState(2), [layName, setLayName] = useState(""), [across4, setAcross4] = useState("3"), [ghost, setGhost] = useState<{ id: string; x: number; y: number } | null>(null);
   const [width, setWidth] = useState(760), [wide, setWide] = useState(true), [msg, setMsg] = useState(""), [kept, setKept] = useState(""), [out, setOut] = useState<{ c: HTMLCanvasElement; name: string } | null>(null), [hist, setHist] = useState([0, 0]);
@@ -811,7 +815,11 @@ export default function MangaBuilder() {
   const cell = L.cells.find((c) => c.leaf.id === sel) || L.cells[0], q = cell.leaf, active = pg.marks.find((m) => m.id === mark) || null;
   const gutter = (cut && findNode(pg.tree, cut) as Cut | null) || parentOf(pg.tree, q.id), shots = useMemo(() => shotsOf(deck), [deck.pages, deck.order]), live = useMemo(() => shots.filter((s) => !s.leaf.skip), [shots]), total = live.reduce((a, s) => a + s.leaf.dur, 0);
 
-  const put = (d: Deck): void => { cur.current = d; setDeck(d); setHist([past.current.length, next.current.length]); };
+  // Looking at a sequence or example should never erase a saved project.
+  // Until the first edit, save any pending changes to the previous board.
+  const boardBeforePreview = useRef<Deck | null>(null);
+  const boardToSave = (): Deck => boardBeforePreview.current ?? cur.current;
+  const put = (d: Deck): void => { boardBeforePreview.current = null; cur.current = d; setDeck(d); setHist([past.current.length, next.current.length]); };
   const update = (key: string, fn: (d: Deck) => Deck): void => {
     setMsg(""); const was = cur.current, d = fn(was), now = performance.now(); if (d === was) return;
     if (!key || key !== last.current.k || now - last.current.t > 900) { past.current.push(was); if (past.current.length > 100) past.current.shift(); }
@@ -828,11 +836,11 @@ export default function MangaBuilder() {
   const saving = useRef(false), again = useRef(false), saved = useRef(START);
   const persist = async (): Promise<void> => {
     if (saving.current) { again.current = true; return; } saving.current = true;
-    const d = cur.current, r = await keep(d).catch((): Kept => "full"), n = d.pages.length === 1 ? "1 page" : d.pages.length + " pages"; saving.current = false;
+    const d = boardToSave(), r = await keep(d).catch((): Kept => "full"), n = d.pages.length === 1 ? "1 page" : d.pages.length + " pages"; saving.current = false;
     setKept(r === "blocked" ? "This browser blocks auto-save here. Use Save JSON to keep your work." : r === "full" ? "Auto-save is out of space. Use Save JSON to keep your work." : r === "bare" ? "Auto-save has no room for the images, only the layouts and notes. Use Save JSON to keep everything." : n + " saved in this browser at " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + (r === "small" ? ", with smaller image copies" : ""));
     if (r === "ok" || r === "small" || r === "bare") {
       // An undo can return to the previous snapshot while keep() is encoding a newer edit.
-      if (cur.current === saved.current && cur.current !== d) again.current = true;
+      if (boardToSave() === saved.current && boardToSave() !== d) again.current = true;
       saved.current = d;
     }
     if (again.current) { again.current = false; void persistRef.current(); }
@@ -842,10 +850,7 @@ export default function MangaBuilder() {
     let was: string | null = null; try { was = localStorage.getItem(KEEP); } catch { setKept("This browser blocks auto-save here. Use Save JSON to keep your work."); }
     if (!was) {
       ready.current = true;
-      void examplePage().then(d=>{
-        if(cur.current!==START || target.current || past.current.length) return;
-        saved.current=d; put(d); open(0);
-      }).catch(()=>setMsg("The example could not load. Your blank page is ready."));
+      setOpening(false);
       return;
     }
     void fromFile(was).then(({ deck: d, lost }) => {
@@ -855,16 +860,17 @@ export default function MangaBuilder() {
       setMsg(lost ? "Recovered your storyboard. " + missingNotice(lost) + " Load your full JSON file to recover the artwork." : "Your last storyboard is back.");
     }).catch(() => setMsg("The copy kept in this browser could not be read. Load your JSON file instead.")).finally(() => {
       ready.current = true;
-      if (cur.current !== saved.current) void persistRef.current();
+      setOpening(false);
+      if (boardToSave() !== saved.current) void persistRef.current();
     });
   }, []);
   useEffect(() => {
-    if (deck === saved.current) return;
-    const id = setTimeout(() => { if (ready.current && cur.current !== saved.current) void persistRef.current(); }, 900);
+    if (boardToSave() === saved.current) return;
+    const id = setTimeout(() => { if (ready.current && boardToSave() !== saved.current) void persistRef.current(); }, 900);
     return () => clearTimeout(id);
   }, [deck]);
   useEffect(() => {
-    const bye = (): void => { if (cur.current !== saved.current || saving.current) store(cur.current, level); };
+    const bye = (): void => { if (boardToSave() !== saved.current || saving.current) store(boardToSave(), level); };
     window.addEventListener("pagehide", bye); return () => window.removeEventListener("pagehide", bye);
   }, []);
   /* Redraw when full pixels arrive, and go sharp again once a drag settles. */
@@ -1031,6 +1037,7 @@ export default function MangaBuilder() {
   const keys = useRef<(e: KeyboardEvent) => void>(() => undefined);
   keys.current = (e) => {
     if (/INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement).tagName || "")) return;
+    if (choosing) return;
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); if (e.shiftKey) step(next.current, past.current); else step(past.current, next.current); }
     else if (view !== "pages") return;
     else if ((e.key === "Delete" || e.key === "Backspace") && mode === "direct" && active) { e.preventDefault(); dropMark(); }
@@ -1060,7 +1067,38 @@ export default function MangaBuilder() {
   const copy = async (): Promise<void> => { try { await navigator.clipboard.writeText(await toFile(cur.current)); setMsg("Project copied. Paste it onto this page to load it again."); did("save"); } catch { setMsg("Copying is blocked in this browser. Use Save JSON."); } };
   const whole = (): void => { const im = ART[q.img]; if (im) setLeaf(q.id, { z: clamp(Math.min(cell.box[2] / im.w, cell.box[3] / im.h) / Math.max(cell.box[2] / im.w, cell.box[3] / im.h), 0.5, 1), ox: 0, oy: 0, rot: 0 }); };
   const shift = (i: number, by: number): void => { did("order"); update("", (d) => { const l = shots.map((s) => s.id); [l[i], l[i + by]] = [l[i + by], l[i]]; return { ...d, order: l }; }); };
-  const go = (v: View): void => { setView(v); setOut(null); setMsg(""); setMark(""); };
+  const go = (v: View): void => {
+    setView(v); setOut(null); setMsg(""); setMark("");
+    if (choosing || v === "sequences") requestAnimationFrame(() => {
+      root.current?.scrollIntoView({block:"start"});
+      root.current?.querySelector<HTMLElement>(v==="sequences" ? "#sequence-title" : ".views [aria-pressed=true]")?.focus({preventScroll:true});
+    });
+  };
+  const startBoard = (pattern?: Pattern): void => {
+    const tree = pattern ? pattern.make() : grid(1,1);
+    const first = newPage(tree, pattern?.notes ?? false, 20, true, pattern?.id ?? "own");
+    const previous = cur.current !== START, previousDraft = boardToSave();
+    const nextDeck = {title:"",pages:[first],order:[],templates:cur.current.templates};
+    if(previous) update("",()=>nextDeck); else put(nextDeck);
+    boardBeforePreview.current = previousDraft;
+    open(0); resetTools();
+    if(pattern) did("layout");
+    else { setPicker("own"); setShowPicker(true); }
+    if(previous) setMsg("New storyboard. Undo brings the last one back.");
+  };
+  const example = (): void => {
+    const before=cur.current;
+    setOpening(true);
+    void examplePage().then(d=>{
+      if(cur.current!==before)return;
+      const previousDraft = boardToSave();
+      if(before===START) put(d);
+      else update("",()=>({...d,templates:before.templates}));
+      boardBeforePreview.current = previousDraft;
+      open(0); resetTools();
+      if(before!==START) setMsg("Example opened. Undo restores your previous storyboard.");
+    }).catch(()=>setMsg("The example could not load.")).finally(()=>setOpening(false));
+  };
   const visit = (i: number): void => { setLesson(i); go(i < 4 ? "pages" : i === 4 ? "cuts" : "play"); setShowPicker(i < 1 || i > 3); if (i === 1) setMode("align"); if (i === 2 || i === 3) { setMode("direct"); setTool("select"); } };
   const quit = (): void => { setTour(false); setShowPicker(false); };
   const placed = lesson === 0 ? view === "pages" && showPicker : lesson === 1 ? view === "pages" && mode === "align" : lesson < 4 ? view === "pages" && mode === "direct" : view === (lesson === 4 ? "cuts" : "play");
@@ -1260,36 +1298,75 @@ export default function MangaBuilder() {
       {exported()}
     </>
   );
+  const gallery = choosing && (
+    <main className="gallery" aria-labelledby="sequence-title">
+      {deck!==START && <section className="resume" aria-label="Current storyboard">
+        <Icon name="pages"/><span><b>{deck.title.trim() || "Untitled storyboard"}</b> · {deck.pages.length} {deck.pages.length===1?"page":"pages"}
+          <small>Save a copy before editing a different storyboard.</small>
+        </span>
+        <Btn onClick={()=>void save()}><Icon name="save"/>Save JSON</Btn>
+        <Btn solid onClick={()=>go("pages")}>Continue</Btn>
+      </section>}
+      <div className="intro">
+        <div>
+          <h2 id="sequence-title" tabIndex={-1}>Shot Sequences</h2>
+          <p>Choose a sequence to start a new storyboard. Then add your images to the panels.</p>
+          <button type="button" className="customStart" disabled={opening} onClick={()=>startBoard()}><Icon name="panel"/>Build Your Own</button>
+        </div>
+        <button type="button" className="demoBanner" aria-label="Open Last Train example" onClick={example} disabled={opening}>
+          <span className="stripArt" aria-hidden="true" style={{"--art":"url("+exampleArt+")"} as CSSProperties}><i/><i/><i/></span>
+          <span className="demoLabel"><b>Last Train</b><span>Open example <span aria-hidden="true">→</span></span></span>
+        </button>
+      </div>
+      <div className="galleryGrid">
+        {PATTERNS.map((p,i)=>{
+          const {cells}=layout(MINIS[p.id],true);
+          return <button className="sequenceCard" key={p.id} onClick={()=>startBoard(p)} type="button" disabled={opening}
+            aria-labelledby={"seq-"+p.id} aria-describedby={"desc-"+p.id}>
+            <span className="miniStage">
+              <span className="sequenceNo" aria-hidden="true">{String(i+1).padStart(2,"0")}</span>
+              <SequencePreview id={p.id} cells={cells} notes={p.notes}/>
+              <span className="panelCount">{cells.length} panels</span>
+            </span>
+            <span className="cardText">
+              <strong id={"seq-"+p.id}>{p.name}</strong>
+              <span id={"desc-"+p.id}>{p.why}</span>
+            </span>
+          </button>;
+        })}
+      </div>
+    </main>
+  );
   return (
-    <div className={"studio "+t.kind} style={{ background: t.bg.base, color: t.text.primary, colorScheme: t.kind, fontFamily:t.font.family }}>
+    <div className={"studio "+t.kind+(choosing?" choosing":"")} style={{colorScheme:t.kind}}>
       <div ref={root} className="studioWidth">
         <header className="mast">
           <Brand/>
-          <div className="projectTitle">
+          {!choosing && <div className="projectTitle">
             <label><Icon name="title"/><input aria-label="Storyboard title" placeholder="Name your storyboard" value={deck.title} onChange={(e: ChangeEvent<HTMLInputElement>) => { const v = e.target.value; update("title", (d) => ({ ...d, title: v })); }} /></label>
             <Btn label="Undo" off={!hist[0]} onClick={() => step(past.current, next.current)}><Icon name="undo"/></Btn><Btn label="Redo" off={!hist[1]} onClick={() => step(next.current, past.current)}><Icon name="redo"/></Btn>
-          </div>
+          </div>}
           <div className="files">
-            <Btn on={tour} onClick={() => { if (tour) quit(); else { setTour(true); visit(lesson); } }}><Icon name="tutorial"/>Tutorial</Btn>
-            <Btn onClick={() => {const before=cur.current; void examplePage().then(d=>{if(cur.current!==before)return;update("",()=>d);open(0);resetTools();setMsg("Example opened. Undo restores your previous storyboard.");}).catch(()=>setMsg("The example could not load."));}}>Example</Btn>
-            <Btn onClick={() => { update("", fresh); open(0); resetTools(); setMsg("New storyboard. Undo brings the last one back."); }}><Icon name="new"/>New</Btn>
-            <Btn onClick={() => load.current?.click()}><Icon name="project"/>Load JSON</Btn>
-            <Btn solid onClick={() => void save()}><Icon name="save"/>Save JSON</Btn>
+            <Btn on={tour} off={opening} onClick={() => { if (tour) quit(); else { setTour(true); visit(choosing?0:lesson); } }}><Icon name="tutorial"/>Tutorial</Btn>
+            {!choosing&&<Btn off={opening} onClick={example}>Example</Btn>}
+            {!choosing&&<Btn onClick={() => {setTour(false);setAdding(false);go("sequences");}}><Icon name="new"/>New</Btn>}
+            <Btn off={opening} onClick={() => load.current?.click()}><Icon name="project"/>Load JSON</Btn>
+            {!choosing&&<Btn solid onClick={() => void save()}><Icon name="save"/>Save JSON</Btn>}
           </div>
         </header>
-        <div className="workflow">
+        {!choosing && <div className="workflow">
           <div className="views" role="group" aria-label="Workspace" style={glow("tabs")}>
             {([["pages","Page Builder","1. Page Builder"],["cuts","Cut List","2. Full Storyboard (Cut List)"],["play","Animatic","3. Wordless Animatic"]] as const).map(([id,name,label])=>
               <button type="button" key={id} aria-label={label} title={label} aria-pressed={view===id} onClick={()=>go(id)}><Icon name={id}/>{name}</button>)}
           </div>
           <span className="summary"><Icon name="time"/>{live.length} {live.length===1?"cut":"cuts"} &nbsp;/&nbsp; {total.toFixed(1)} s</span>
           {view === "pages" ? <Btn label="Cut into Storyboard" solid onClick={() => go("cuts")}>Cut into Storyboard</Btn> : null}
-        </div>
+        </div>}
         <div role="status" className="notice">{msg ? msg + " " : ""}{kept&&<span>{kept}</span>}</div>
         {guide}
         <input ref={file} type="file" accept="image/*" multiple aria-label="Choose images" style={{ display: "none" }} onChange={(e: ChangeEvent<HTMLInputElement>) => { const f = [...(e.target.files || [])]; e.target.value = ""; if (f.length) void take(f, target.current || q.id); }} />
         <input ref={load} type="file" accept=".json,application/json" aria-label="Choose a storyboard file" style={{ display: "none" }} onChange={(e: ChangeEvent<HTMLInputElement>) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void f.text().then(accept); }} />
-        {view === "pages" ? builder : view === "cuts" ? board : <Animatic shots={live} onPlay={() => did("play")} setDur={(id, v) => { setLeaf(id, { dur: v }, "dur"); did("secs"); }} />}
+        {choosing ? gallery : view === "pages" ? builder : view === "cuts" ? board : <Animatic shots={live} onPlay={() => did("play")} setDur={(id, v) => { setLeaf(id, { dur: v }, "dur"); did("secs"); }} />}
       </div>
     </div>
   );

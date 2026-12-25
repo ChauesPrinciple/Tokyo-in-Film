@@ -1,6 +1,6 @@
 # Manga Storyboard Builder
 
-Tokyo in Film · 1.0.1
+Tokyo in Film · 1.1.0
 
 The editor is a separate application for `storyboard.tokyoinfilm.com`. The course lesson at `pre-production/storyboard.html` stays on the main site.
 
@@ -8,9 +8,11 @@ Open `dist/index.html` in a modern browser. It runs offline, including the examp
 
 ## Start a storyboard
 
-The first visit opens **Last Train**, a seven-second example with four editable shots, a direction mark, a speech balloon and production notes. It uses original AI-generated artwork in `crossing.webp`. **New** starts an empty project. **Example** reopens a fresh copy. Both replace the active project, so save a JSON copy first. Undo restores the previous project during the same editing session.
+The app opens on **Shot Sequences**. Choose one of ten illustrated layouts to open empty panels, or choose **Build Your Own** to design a page. **Open example** loads **Last Train**, a seven-second storyboard with four editable shots, a direction mark, a speech balloon and production notes. Its artwork comes from the original AI-generated image in `crossing.webp`.
 
-1. Under **Page Builder**, open **Show layouts** for ten shot sequences, or choose **Build Your Own** to split and angle panels. Drag gutters to change the space each panel gets. Use the reading direction control to reverse the order.
+**Continue** reopens the current board when one is available. **New** returns to the sequence choices. Looking at a layout or the example leaves the previous browser draft intact until you edit the new board. Save a JSON copy before working on a different project. **Undo** can restore the previous project during the same editing session.
+
+1. In **Page Builder**, drag the gutters to change the space each panel gets. Use the reading direction control to reverse the order. **Show layouts** lets you change the current page’s sequence. **Build Your Own** lets you split and angle panels.
 2. Drop, paste or upload images. With **Align Image** selected, drag inside a panel to reframe the image. Change zoom, rotation or finish in the panel inspector. On a phone, **Panel tools** jumps to the controls below the page.
 3. Choose **Annotate / Direct** to add camera, actor and eyeline marks, ink, balloons or sound effects. Click a movement symbol to place it on the selected panel, or drag it into place. The color key below the page switches layers on and off.
 4. Open **Cut List** to change durations, reorder or skip shots and add action, audio and camera notes. **Animatic** plays those cuts. Press Space to play or pause. Compare wordless and lettered playback. Audio notes are for planning. The preview is silent.
@@ -39,7 +41,7 @@ Use the separate Cloudflare Worker `tokyo-film-storyboard` with the project root
 
 After a successful dry run, use `npm run deploy` from this directory with Wrangler authenticated to the Cloudflare account for `tokyoinfilm.com`. This command reruns the checks and publishes to the custom domain declared in `wrangler.jsonc`. Only `dist/index.html` is served by the Worker. Keep credentials outside the repository.
 
-For a Git-connected Workers build, use the same project root, `npm ci` as the build command and `npm run deploy` as the deploy command. Merging this source alone does not connect the Worker or change DNS.
+For a Git-connected Workers build, use the same project root, `npm ci` as the build command and `npm run deploy` as the deploy command. Merging this source alone does not connect the Worker or change DNS. Keep the existing no-Worker route exception for `storyboard.tokyoinfilm.com/*` so the planner’s wildcard route leaves this custom domain alone.
 
 ## Browser tests
 
@@ -51,6 +53,8 @@ node qa.cjs
 node layout-test.cjs
 ```
 
-The first script exercises the sample, custom layouts, template saving, annotations, import, restore, PNG and JSON export, cut timing, playback and touch controls. The second writes local review screenshots at five viewport sizes and runs the six-step tutorial. Both use isolated offline browser contexts.
+The first script checks all ten sequences, the example, custom layouts, template saving, annotations, import, draft recovery, PNG and JSON export, cut timing, playback and touch controls. The second checks the fonts and gallery at seven widths, captures the editor at five widths and runs the six-step tutorial. Both use isolated offline browser contexts.
+
+The sequence previews in `sequence-preview.tsx` use the same panel geometry as the editor. The build embeds the Cinzel and Inter fonts with their licenses and both sizes of the Tokyo in Film seigaiha pattern. The pattern and preview sketches stay outside the exported panels.
 
 The React editor and rendering code live in `app.tsx`. The entry point is `main.tsx`. The icons, theme and responsive styles are in `icons.tsx`, `kit.ts` and `studio.css`. The current project format is `manga-board/2`.
