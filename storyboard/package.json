@@ -1,0 +1,32 @@
+{
+  "name": "tokyo-in-film-manga-storyboard-builder",
+  "version": "1.2.0",
+  "description": "An independent manga page editor, cut list and animatic player.",
+  "scripts": {
+    "build": "node build.cjs",
+    "check": "tsc -p tsconfig.kit.json",
+    "test": "npm run check && npm run build && node check.cjs",
+    "dev": "npm run build && wrangler dev --local",
+    "deploy:check": "npm test && wrangler deploy --dry-run",
+    "deploy": "npm test && wrangler deploy"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@fontsource-variable/cinzel": "6.0.0",
+    "@fontsource-variable/inter": "6.0.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.33",
+    "@types/react-dom": "18.3.7",
+    "esbuild": "0.28.2",
+    "sharp": "0.35.5",
+    "typescript": "5.9.3",
+    "wrangler": "4.177.0"
+  },
+  "private": true
+}
