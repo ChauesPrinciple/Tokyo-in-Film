@@ -905,11 +905,19 @@ export default function MangaBuilder() {
     } catch (e) { setMsg((e as Error).message); }
   };
   const ask = (id: string): void => { target.current = id; setSel(id); file.current?.click(); };
+  const insertPage = (added: Leafy): void => {
+    update("", (d) => ({ ...d, pages: [...d.pages.slice(0, idx + 1), added, ...d.pages.slice(idx + 1)] }));
+    setAdding(false);
+    open(idx + 1);
+    setMsg("Page " + (idx + 2) + " added.");
+  };
+  const occupied = (n: Leaf): boolean => !!(n.img || (n as RecoveredLeaf).missingImageId || n.cap || n.aud || n.camn || n.link || pg.marks.some((m) => m.p === n.id));
+  const keepTutorialPage = tour && lesson === 0 && L.cells.some(c => occupied(c.leaf));
   /* A new layout keeps what the page already holds, in reading order. */
   const lay = (make: PNode, notes: boolean, gut: number, pat: string): void => {
     did("layout"); if(!tour && picker==="seq") setShowPicker(false);
-    if (adding) { update("", (d) => ({ ...d, pages: [...d.pages.slice(0, idx + 1), newPage(make, notes, gut, rtl, pat), ...d.pages.slice(idx + 1)] })); setAdding(false); open(idx + 1); setMsg("Page " + (idx + 2) + " added."); return; }
-    const old = leaves(pg.tree).filter((n) => n.img || (n as RecoveredLeaf).missingImageId || n.cap || n.aud || n.camn || n.link || pg.marks.some((m) => m.p === n.id)); let tree = make; const slots = leaves(tree);
+    if (adding || keepTutorialPage) return insertPage(newPage(make, notes, gut, rtl, pat));
+    const old = leaves(pg.tree).filter(occupied); let tree = make; const slots = leaves(tree);
     old.slice(0, slots.length).forEach((n, i) => { const s = slots[i]; tree = mapNode(tree, s.id, () => ({ ...n, role: s.role, beat: s.beat, hint: s.hint, bleed: s.bleed, dur: n.dur === SECS[n.role] ? s.dur : n.dur })); });
     const ids = leaves(tree).map((n) => n.id); page("", (z) => ({ ...z, tree, notes, gut, pat, marks: z.marks.filter((m) => ids.includes(m.p)) })); setSel(ids[0]); setCut(""); setMark("");
     setMsg(old.length > slots.length ? old.length - slots.length + " filled panels did not fit this layout. Undo brings them back." : "");
@@ -1031,7 +1039,7 @@ export default function MangaBuilder() {
 
   /* Native listeners: wheel must be able to stop scrolling, and drops need the raw event. */
   const now = useRef({ take, setLeaf, rush, L, q, mode, view, spotOf, load: (s: string) => { void s; } });
-  const resetTools=():void=>{go("pages");setTour(false);setAdding(false);setPicker("seq");setShowPicker(false);setMode("align");setTool("select");setPath(false);setLayers(ALL);setZoomPage(false);setKept("");};
+  const resetTools=():void=>{go("pages");setTour(false);setLesson(0);setDone({});setAdding(false);setPicker("seq");setShowPicker(false);setMode("align");setTool("select");setPath(false);setLayers(ALL);setZoomPage(false);setKept("");};
   const accept = async (text: string): Promise<void> => { try { setMsg("Opening the storyboard."); const { deck: d, lost } = await fromFile(text, setMsg); update("", () => d); open(0); resetTools(); setMsg("Storyboard loaded. " + (lost ? missingNotice(lost) + " " : "") + "Undo brings the last one back."); } catch (e) { setMsg((e as Error).message); } };
   now.current = { take, setLeaf, rush, L, q, mode, view, spotOf, load: (s) => { void accept(s); } };
   const keys = useRef<(e: KeyboardEvent) => void>(() => undefined);
@@ -1104,7 +1112,16 @@ export default function MangaBuilder() {
   const placed = lesson === 0 ? view === "pages" && showPicker : lesson === 1 ? view === "pages" && mode === "align" : lesson < 4 ? view === "pages" && mode === "direct" : view === (lesson === 4 ? "cuts" : "play");
   const glow = (k: Spot): CSSProperties => (tour && LESSONS[lesson].spot === k ? { outline: "2px solid " + accent, outlineOffset: 3, borderRadius: t.radius.md } : {});
   useEffect(() => { const a = side.current, s = spot.current; if (tour && wide && a && s) a.scrollTop += s.getBoundingClientRect().top - a.getBoundingClientRect().top - 12; }, [tour, lesson, mode, view, wide]);
-  const blank = q.img ? L.cells.find((n) => !n.leaf.img) : cell;
+  const blank = occupied(q) ? L.cells.find(c => !occupied(c.leaf)) : cell;
+  const dropSample = (): void => {
+    if (blank) {
+      setSel(blank.leaf.id);
+      setLeaf(blank.leaf.id, { img: sample((blank.n - 1) % 3), z: 1, ox: 0, oy: 0, rot: 0, flip: false });
+    } else {
+      // Keep all existing art and notes. Adding this practice page is one undo action.
+      insertPage(newPage({ ...open1(), img: sample(1) }, false, 20, rtl, "own"));
+    }
+  };
   const every = deck.pages.flatMap((p) => leaves(p.tree)), signs = deck.pages.flatMap((p) => p.marks);
   const ticks: [string, boolean][] = [
     [["Layout chosen", !!done.layout]],
@@ -1123,7 +1140,11 @@ export default function MangaBuilder() {
         {ticks.map(([s, y]) => <span key={s} data-done={y} style={{ color: y ? t.text.primary : t.text.secondary }}><span aria-hidden="true" style={{ display: "inline-block", width: 18, color: y ? t.text.success : t.text.secondary }}>{y ? "✓" : "○"}</span>{s}<span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clipPath: "inset(50%)" }}>{y ? " done" : " not done yet"}</span></span>)}
         {!placed ? <Btn onClick={() => visit(lesson)}>{LESSONS[lesson].to}</Btn> : null}
         {placed && lesson === 0 ? <Btn onClick={() => { setPicker(picker === "own" ? "seq" : "own"); setMode("align"); }}>{picker === "own" ? "Show the shot sequences" : "Try Build Your Own"}</Btn> : null}
-        {placed && lesson === 1 ? <Btn off={!blank} onClick={() => { if (!blank) return; setSel(blank.leaf.id); setLeaf(blank.leaf.id, { img: sample((blank.n - 1) % 3), z: 1, ox: 0, oy: 0, rot: 0, flip: false }); }}>Drop sample still</Btn> : null}
+        {placed && keepTutorialPage && <span>Choosing a layout adds a new page and keeps this one intact.</span>}
+        {placed && lesson === 1 && <>
+          <Btn onClick={dropSample}>Drop sample still</Btn>
+          {!blank && <span>This page is full. The sample will go on a new page.</span>}
+        </>}
       </div>
     </section>
   ) : null;
@@ -1160,7 +1181,7 @@ export default function MangaBuilder() {
         <Btn solid on={adding} onClick={() => { setAdding(!adding); setShowPicker(true); root.current?.scrollIntoView({ block: "start" }); }}>+ Add Page</Btn><Btn onClick={() => { update("", (d) => ({ ...d, pages: [...d.pages.slice(0, idx + 1), copyPage(pg), ...d.pages.slice(idx + 1)] })); open(idx + 1); }}>Duplicate</Btn>
         <div className="movePages">{[-1, 1].map((s) => <Btn key={s} label={s < 0 ? "Move page earlier" : "Move page later"} off={!deck.pages[idx + s]} onClick={() => { update("", (d) => { const l = d.pages.slice(); [l[idx], l[idx + s]] = [l[idx + s], l[idx]]; return { ...d, pages: l }; }); setAt(idx + s); }}>{s < 0 ? "←" : "→"}</Btn>)}</div>
         <Btn off={deck.pages.length < 2} onClick={() => { update("", (d) => ({ ...d, pages: d.pages.filter((_p, i) => i !== idx) })); open(Math.max(0, idx - 1)); }}>Delete Page</Btn>
-        <Btn onClick={() => { void persist(); setMsg(""); }}>Save Pages</Btn>
+        <Btn onClick={() => { boardBeforePreview.current = null; void persist(); setMsg(""); }}>Save Pages</Btn>
       </div>
     </nav>
   );
@@ -1356,8 +1377,12 @@ export default function MangaBuilder() {
         </header>
         {!choosing && <div className="workflow">
           <div className="views" role="group" aria-label="Workspace" style={glow("tabs")}>
-            {([["pages","Page Builder","1. Page Builder"],["cuts","Cut List","2. Full Storyboard (Cut List)"],["play","Animatic","3. Wordless Animatic"]] as const).map(([id,name,label])=>
-              <button type="button" key={id} aria-label={label} title={label} aria-pressed={view===id} onClick={()=>go(id)}><Icon name={id}/>{name}</button>)}
+            {([["pages","Page Builder","1. Page Builder"],["cuts","Cut List","2. Full Storyboard (Cut List)"],["play","Animatic","3. Wordless Animatic"]] as const).map(([id,name,label],i)=>
+              <button type="button" key={id} aria-label={label} title={label} aria-pressed={view===id} onClick={()=>go(id)}>
+                <span aria-hidden="true" className="stepNumber">{i+1}</span>
+                <span className="stepName">{name}</span>
+                <Icon name={id}/>
+              </button>)}
           </div>
           <span className="summary"><Icon name="time"/>{live.length} {live.length===1?"cut":"cuts"} &nbsp;/&nbsp; {total.toFixed(1)} s</span>
           {view === "pages" ? <Btn label="Cut into Storyboard" solid onClick={() => go("cuts")}>Cut into Storyboard</Btn> : null}

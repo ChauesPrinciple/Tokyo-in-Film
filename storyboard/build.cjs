@@ -14,24 +14,32 @@ const faces = ['cinzel','inter'].map(name => {
 }).join('\n');
 const style = fs.readFileSync(src('studio.css'),'utf8').replace(/url\((seigaiha-(?:48|96)\.svg)\)/g,
   (_,file) => 'url(data:image/svg+xml;base64,'+fs.readFileSync(src(file)).toString('base64')+')');
+const example = 'data:image/webp;base64,'+fs.readFileSync(src('crossing.webp')).toString('base64');
 const bundle = esbuild.buildSync({
   absWorkingDir:__dirname, entryPoints:['main.tsx'], bundle:true,
   jsx:'automatic', platform:'browser',
   define:{'process.env.NODE_ENV':'"production"',
-    __CROSSING__:JSON.stringify('data:image/webp;base64,'+fs.readFileSync(src('crossing.webp')).toString('base64'))},
+    __CROSSING__:JSON.stringify(example)},
   target:'es2022', write:false, minify:true, legalComments:'inline'
 }).outputFiles[0].text.replace(/<\/script/gi,'<\\/script');
 const logo='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="7" fill="#18191c"/><path fill="white" d="M6 6H34L30 16H6ZM6 19H19L13 34H6Z"/><path fill="#f02b48" d="M22 19H34V34H16Z"/></svg>';
-const html = [
+const title='Manga Storyboard Builder | Tokyo in Film';
+const description='Choose a shot sequence, add your images and plan camera moves. Play the cuts as an animatic and save the storyboard on your device.';
+const render = (css,js,share='') => [
   '<!doctype html><html lang="en"><head><meta charset="utf-8">',
   '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">',
-  '<title>Manga Storyboard Builder | Tokyo in Film</title>',
-  '<meta name="description" content="Compose manga pages, annotate camera movement and time the cuts in a wordless animatic. Edit and save storyboards locally.">',
+  '<title>'+title+'</title>',
+  '<meta name="description" content="'+description+'">',
+  share,
   '<link rel="icon" href="data:image/svg+xml,'+encodeURIComponent(logo)+'">',
-  '<style>'+faces+'\n'+style+'</style>',
+  css,
   '</head><body><div id="r"></div><noscript>Enable JavaScript to edit this storyboard.</noscript>',
-  '<script>'+bundle+'</script></body></html>'
+  js+'</body></html>'
 ].join('\n').replace(/\r?\n/g,'\r\n');
+const css=faces+'\n'+style;
+const html=render('<style>'+css+'</style>','<script>'+bundle+'</script>');
 fs.mkdirSync(src('dist'),{recursive:true});
 fs.writeFileSync(src('dist/index.html'),html);
 console.log('Built dist/index.html ('+Buffer.byteLength(html)+' bytes)');
+require('./web-build.cjs')({logo,title,description,css,bundle,example,render})
+  .catch(e=>{console.error(e);process.exitCode=1});

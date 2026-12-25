@@ -7,6 +7,8 @@ const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright');
 
 const entry = path.join(__dirname, 'dist', 'index.html');
+const web = process.argv.includes('--web');
+const origin = 'https://storyboard.tokyoinfilm.com/';
 const title = 'Night Crossing';
 const beat = 'A bicycle passes the station.';
 
@@ -50,12 +52,22 @@ async function exercise(page) {
     console.log('PASS', label, width, height);
   }
 
-  await page.goto(pathToFileURL(entry).href);
+  await page.goto(web ? origin : pathToFileURL(entry).href);
   await page.getByRole('heading', { name: 'Manga Storyboard Builder' }).waitFor();
   const gallery = page.getByRole('main', {name:'Shot Sequences'});
   await gallery.waitFor();
   assert.equal(await gallery.locator('.sequenceCard').count(),10);
   assert.equal(await button('Replace image').count(),0);
+  // A fresh visit should teach image placement without first clicking New.
+  await button('Tutorial').click();
+  await button('Next').click();
+  await button('Drop sample still').click();
+  await button('Replace image').waitFor();
+  assert.equal(await button('Page 2').count(),0);
+  await button('Close tutorial').click();
+  await button('New').click();
+  await gallery.waitFor();
+  console.log('PASS first-visit tutorial adds a sample directly into an empty panel');
   const names = await gallery.locator('.cardText strong').allTextContents();
   for (const name of names) {
     const count = await button(name).locator('.storySheet polygon[stroke]').count();
@@ -74,6 +86,27 @@ async function exercise(page) {
   assert.equal(Object.keys(demo.images).length,4);
   assert.ok(demo.pages[0].marks.some(m=>m.k==='stamp'));
   assert.ok(demo.pages[0].marks.some(m=>m.k==='balloon'));
+  await button('New').click();
+  await button('Continue').click();
+  await button('Tutorial').click();
+  await button('Next').click();
+  await button('Drop sample still').click();
+  await button('Page 2').waitFor();
+  const filled=JSON.parse(await download('Save JSON','last-train.json'));
+  assert.deepEqual(filled.pages[0],demo.pages[0]);
+  assert.ok(filled.pages[1].tree.img);
+  await button('Undo').click();
+  await button('Page 2').waitFor({state:'hidden'});
+  await button('Back').click();
+  await page.getByRole('button',{name:/^Kuleshov Triad/}).click();
+  await button('Next').click();
+  await button('Drop sample still').click();
+  const withLayout=JSON.parse(await download('Save JSON','last-train.json'));
+  assert.deepEqual(withLayout.pages[0],demo.pages[0]);
+  assert.equal(withLayout.pages[1].pat,'kule');
+  assert.ok(withLayout.pages[1].tree.a.img);
+  await button('Close tutorial').click();
+  console.log('PASS tutorial preserves a filled board with and without choosing a layout');
   await button('New').click();
   await button('Build Your Own').click();
   await button('Blank panel').click();
@@ -211,6 +244,33 @@ async function exercise(page) {
   await checkPressed('Select panel 2');
   await field('Script or beat').fill('Train arrives.');
   await fits('Builder');
+  for (const width of [320,360,375,390,414,490,491,595,600,740,741,768,960,961,1021,1280,1440]) {
+    await page.setViewportSize({width,height:844});
+    const cut=await button('Cut into Storyboard').evaluate(el=>{
+      const box=el.getBoundingClientRect(), tabs=el.parentElement.querySelector('.views').getBoundingClientRect();
+      const text=document.createRange();
+      text.selectNodeContents(el);
+      const label=text.getBoundingClientRect();
+      return {
+        text:el.innerText,
+        font:parseFloat(getComputedStyle(el).fontSize),
+        clipped:label.width<100 || label.left<box.left || label.right>box.right ||
+          box.left<0 || box.right>innerWidth || document.documentElement.scrollWidth>innerWidth+1,
+        overlap:box.top<tabs.bottom && box.left<tabs.right,
+        height:box.height
+      };
+    });
+    assert.equal(cut.text,'Cut into Storyboard');
+    const steps=await page.getByRole('group',{name:'Workspace',exact:true}).getByRole('button').evaluateAll(nodes=>nodes.map(node=>{
+      const r=node.getBoundingClientRect();
+      return [node.querySelector('.stepNumber').textContent,node.querySelector('.stepName').textContent,
+        r.width>=77 && r.height>=44 && r.left>=0 && r.right<=innerWidth && node.scrollWidth<=node.clientWidth+1];
+    }));
+    assert.deepEqual(steps,[['1','Page Builder',true],['2','Cut List',true],['3','Animatic',true]],width+'px navigation');
+    assert.ok(cut.font>=13 && !cut.clipped && !cut.overlap && cut.height>=34,width+'px: '+JSON.stringify(cut));
+  }
+  console.log('PASS three numbered steps and full Cut into Storyboard label at 17 widths');
+  await page.setViewportSize({width:390,height:844});
   await button('Cut into Storyboard').tap();
   assert.equal(await field('Action, cut 2').inputValue(), 'Train arrives.');
   await cards.last().getByRole('button', { name: 'Bring back' }).tap();
@@ -233,9 +293,25 @@ async function main() {
     const page = await context.newPage();
     page.setDefaultTimeout(10000);
     const errors = [];
+    if (web) {
+      // Serve only the local release files with the actual response policy.
+      // No live projects or network access are involved.
+      const site=path.join(__dirname,'site');
+      const rules=await fs.readFile(path.join(site,'_headers'),'utf8');
+      const headers=Object.fromEntries(rules.split('\n\n')[0].trim().split('\n').slice(1).map(line=>{
+        const at=line.indexOf(':');
+        return [line.slice(0,at).trim(),line.slice(at+1).trim()];
+      }));
+      await page.route(origin+'**', async route=>{
+        const name=new URL(route.request().url()).pathname.slice(1)||'index.html';
+        if(!/^[a-z0-9.-]+$/.test(name))return route.abort();
+        await route.fulfill({path:path.join(site,name),headers});
+      });
+      page.on('console',msg=>{if(msg.type()==='error')errors.push(msg.text().slice(0,220))});
+    }
     page.on('pageerror', error => errors.push(error.message));
     page.on('request', req => {
-      if (/^https?:/.test(req.url())) errors.push('External request: ' + req.url());
+      if (/^https?:/.test(req.url())&&!(web&&req.url().startsWith(origin))) errors.push('External request: ' + req.url());
     });
     try {
       await exercise(page);
