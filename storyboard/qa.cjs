@@ -1,0 +1,224 @@
+// Build first. Run with Node, Playwright and an installed Chrome browser.
+const assert = require('node:assert/strict');
+const fs = require('node:fs/promises');
+const os = require('node:os');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+const { chromium } = require('playwright');
+
+const entry = path.join(__dirname, 'dist', 'index.html');
+const title = 'Night Crossing';
+const beat = 'A bicycle passes the station.';
+
+async function exercise(page) {
+  const button = name => page.getByRole('button', { name, exact: true });
+  const field = name => page.getByLabel(name, { exact: true });
+  const checkPressed = async name => assert.equal(await button(name).getAttribute('aria-pressed'), 'true', name);
+  const status = text => page.getByRole('status').filter({ hasText: text }).waitFor();
+  async function choose(label, name, mimeType, buffer) {
+    const [picker] = await Promise.all([page.waitForEvent('filechooser'), button(label).click()]);
+    await picker.setFiles({ name, mimeType, buffer });
+  }
+  async function download(label, filename) {
+    const [file] = await Promise.all([page.waitForEvent('download'), button(label).click()]);
+    assert.equal(file.suggestedFilename(), filename);
+    assert.equal(await file.failure(), null);
+    return fs.readFile(await file.path());
+  }
+  async function png(label, suffix, width, height) {
+    const data = await download(label, 'night-crossing-' + suffix + '.png');
+    assert.equal(data.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+    assert.deepEqual([data.readUInt32BE(16), data.readUInt32BE(20)], [width, height]);
+    // The original artwork has a distinctive blue left half. Look for it in
+    // the decoded download, independently of any on-screen export preview.
+    const hasArt = await page.evaluate(async encoded => {
+      const img = new Image();
+      img.src = 'data:image/png;base64,' + encoded;
+      await img.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 128;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, 128, 128);
+      const pixels = ctx.getImageData(0, 0, 128, 128).data;
+      let blue = 0;
+      for (let i = 0; i < pixels.length; i += 4) {
+        if (pixels[i] < 40 && pixels[i + 1] > 70 && pixels[i + 1] < 110 && pixels[i + 2] > 200) blue++;
+      }
+      return blue > 100;
+    }, data.toString('base64'));
+    assert.ok(hasArt, label + ' is missing the artwork');
+    console.log('PASS', label, width, height);
+  }
+
+  await page.goto(pathToFileURL(entry).href);
+  await page.getByRole('heading', { name: 'Manga Storyboard Builder' }).waitFor();
+  await button('Replace image').waitFor();
+  assert.equal(await field('Storyboard title').inputValue(),'Last Train');
+  const demo=JSON.parse(await download('Save JSON','last-train.json'));
+  assert.equal(Object.keys(demo.images).length,4);
+  assert.ok(demo.pages[0].marks.some(m=>m.k==='stamp'));
+  assert.ok(demo.pages[0].marks.some(m=>m.k==='balloon'));
+  await button('New').click();
+  await button('Build Your Own').click();
+  await button('Blank panel').click();
+  await button('Split Horizontal').click();
+  await button('Split Vertical').click();
+  await button('Select panel 3').waitFor();
+  assert.equal(await button('Select panel 4').count(),0);
+  await field('Layout name').fill('Three panels');
+  await button('Save as Custom Template').click();
+  await button('Duplicate').click();
+  await button('Page 2').waitFor();
+  await button('Undo').click();
+  await button('Page 2').waitFor({state:'hidden'});
+  await button('Redo').click();
+  await button('Page 2').waitFor();
+  await button('Annotate / Direct').click();
+  await button('Dolly In').click();
+  await page.getByRole('group',{name:'Dolly In',exact:true}).waitFor();
+  await field('Storyboard title').fill('Practice');
+  const practice=JSON.parse(await download('Save JSON','practice.json'));
+  assert.equal(practice.templates.length,1);
+  assert.equal(practice.pages.length,2);
+  assert.equal(practice.pages[1].marks[0].v,'dolly-in');
+  console.log('PASS example, custom page, template, split, undo, redo and movement');
+  await button('New').click();
+  assert.equal(await field('Storyboard title').inputValue(),'');
+  const fixture = await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 120;
+    canvas.height = 60;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#105ada';
+    ctx.fillRect(0, 0, 60, 60);
+    ctx.fillStyle = '#fca311';
+    ctx.fillRect(60, 0, 60, 60);
+    return canvas.toDataURL('image/png');
+  });
+  await choose('Add image to panel 1', 'fixture.png', 'image/png', Buffer.from(fixture.split(',')[1], 'base64'));
+  await button('Original').click();
+  await field('Storyboard title').fill(title);
+  await field('Script or beat').fill(beat);
+  await button('Letter it as a caption').click();
+  assert.equal(await field('Mark text').inputValue(), beat);
+  const json = await download('Save JSON', 'night-crossing.json');
+  const project = JSON.parse(json);
+  assert.equal(project.title, title);
+  const { tree, marks } = project.pages[0];
+  assert.equal(project.images[tree.a.img], fixture);
+  assert.equal(tree.a.cap, beat);
+  assert.ok(marks.some(m => m.p === tree.a.id && m.k === 'box' && m.s === beat));
+  console.log('PASS image import, caption and full-resolution JSON');
+
+  await status('saved in this browser');
+  await page.reload();
+  await status('Your last storyboard is back.');
+  assert.equal(await field('Storyboard title').inputValue(), title);
+  assert.equal(await field('Script or beat').inputValue(), beat);
+  await button('Replace image').waitFor();
+  await checkPressed('Original');
+  console.log('PASS reload restores autosaved art and edits');
+  await button('New').click();
+  assert.equal(await field('Storyboard title').inputValue(), '');
+  await choose('Load JSON', 'night-crossing.json', 'application/json', json);
+  await status('Storyboard loaded.');
+  assert.equal(await field('Storyboard title').inputValue(), title);
+  assert.equal(await field('Script or beat').inputValue(), beat);
+  await button('Replace image').waitFor();
+  console.log('PASS reimport saved JSON');
+  await png('Download Page PNG (Clean Manga)', 'page-1-clean', 2480, 3507);
+  await png("Download Page PNG (Director's Board)", 'page-1-directors-board', 3869, 3507);
+
+  await button('2. Full Storyboard (Cut List)').click();
+  const cards = page.getByRole('article');
+  assert.equal(await cards.count(), 4);
+  assert.equal(await field('Action, cut 1').inputValue(), beat);
+  await field('Seconds, cut 1').fill('0.6');
+  await field('Audio, cut 1').fill('Bell');
+  await button('Move cut 1 later').click();
+  assert.equal(await field('Audio, cut 2').inputValue(), 'Bell');
+  await button('Back to page order').click();
+  assert.equal(await field('Seconds, cut 1').inputValue(), '0.6');
+  await cards.last().getByRole('button', { name: 'Skip' }).click();
+  await cards.last().getByRole('button', { name: 'Bring back' }).waitFor();
+  await png('Download Storyboard PNG', 'storyboard', 2520, 819);
+  console.log('PASS timing, order, notes and skip');
+
+  await button('Play Wordless Animatic').click();
+  await checkPressed('Wordless');
+  assert.equal(await page.getByRole('button', { name: /^Go to cut / }).count(), 3);
+  const first = page.getByRole('img', { name: /^Cut 1:/ });
+  const frame = () => first.evaluate(canvas => canvas.toDataURL());
+  const silent = await frame();
+  await button('With Dialogue').click();
+  assert.ok((await frame()) !== silent, 'Caption must appear in dialogue mode');
+  await button('Wordless').click();
+  assert.ok((await frame()) === silent, 'Wordless mode must hide captions');
+  await button('Play').click();
+  await page.getByRole('img', { name: /^Cut 2:/ }).waitFor();
+  await button('Pause').click();
+  assert.ok(Number(await field('Timeline').inputValue()) >= 0.6);
+  await button('Go to cut 1').click();
+  assert.equal(await field('Timeline').inputValue(), '0');
+  console.log('PASS wordless frames, dialogue, playback, pause and seek');
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  async function fits(label) {
+    const { width, viewport } = await page.evaluate(() => ({
+      width: document.documentElement.scrollWidth,
+      viewport: document.documentElement.clientWidth
+    }));
+    assert.equal(viewport, 390);
+    assert.ok(width <= viewport + 1, label + ' overflow at phone width: ' + width);
+  }
+  await button('Next cut').tap();
+  await page.getByRole('img', { name: /^Cut 2:/ }).waitFor();
+  await fits('Animatic');
+  await button('1. Page Builder').tap();
+  await button('Select panel 2').tap();
+  await checkPressed('Select panel 2');
+  await field('Script or beat').fill('Train arrives.');
+  await fits('Builder');
+  await button('Cut into Storyboard').tap();
+  assert.equal(await field('Action, cut 2').inputValue(), 'Train arrives.');
+  await cards.last().getByRole('button', { name: 'Bring back' }).tap();
+  await fits('Cut list');
+  console.log('PASS 390px touch navigation, panel editing and cut restoration');
+}
+
+async function main() {
+  await fs.access(entry);
+  const browser = await chromium.launch({
+    channel: 'chrome',
+    headless: true,
+    args: ['--disable-background-networking', '--host-resolver-rules=MAP * ~NOTFOUND']
+  });
+  try {
+    const context = await browser.newContext({
+      offline: true, serviceWorkers: 'block', acceptDownloads: true,
+      viewport: { width: 1440, height: 960 }, hasTouch: true
+    });
+    const page = await context.newPage();
+    page.setDefaultTimeout(10000);
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    page.on('request', req => {
+      if (/^https?:/.test(req.url())) errors.push('External request: ' + req.url());
+    });
+    try {
+      await exercise(page);
+      assert.deepEqual(errors, []);
+    } catch (error) {
+      const screenshot = path.join(os.tmpdir(), 'manga-qa-' + process.pid + '.png');
+      await page.screenshot({ path: screenshot, timeout: 4000 }).then(() => console.error(screenshot), () => {});
+      if (errors.length) console.error(errors);
+      throw error;
+    } finally {
+      await context.close();
+    }
+  } finally {
+    await browser.close();
+  }
+}
+
+main().catch(error => { console.error(error); process.exitCode = 1; });
