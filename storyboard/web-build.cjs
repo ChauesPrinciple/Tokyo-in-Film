@@ -31,7 +31,7 @@ async function images(logo,sheet){
   return {ico,preview};
 }
 
-module.exports = async function webBuild({logo,title,description,css,bundle,example,render}){
+module.exports = async function webBuild({logo,title,description,css,bundle,example,sequenceArt,render}){
   const base='https://storyboard.tokyoinfilm.com/';
   const site=path.join(__dirname,'site');
   const files=new Map();
@@ -45,7 +45,13 @@ module.exports = async function webBuild({logo,title,description,css,bundle,exam
   const {ico,preview}=await images(logo,art);
   const picture=base+asset('last-train','jpg',preview).slice(1);
   if(!bundle.includes(example))throw Error('Missing example artwork in editor');
-  const script=asset('editor','js',bundle.replaceAll(example,asset('crossing','webp',art)));
+  bundle=bundle.replaceAll(example,asset('crossing','webp',art));
+  for(const [id,data] of Object.entries(sequenceArt)){
+    if(!bundle.includes(data))throw Error('Missing sequence artwork in editor: '+id);
+    const bytes=Buffer.from(data.split(',')[1],'base64');
+    bundle=bundle.replaceAll(data,asset('panel-'+id,'webp',bytes));
+  }
+  const script=asset('editor','js',bundle);
   const style=asset('studio','css',css);
   const meta={
     'og:type':'website','og:site_name':'Tokyo in Film','og:url':base,'og:title':title,
@@ -65,7 +71,7 @@ module.exports = async function webBuild({logo,title,description,css,bundle,exam
   fs.mkdirSync(site,{recursive:true});
   for(const file of fs.readdirSync(site)){
     if(!files.has(file)){
-      if(!/^(?:editor|studio|crossing|last-train)-[a-f0-9]{16}\.(?:js|css|webp|jpg)$/.test(file))
+      if(!/^(?:editor|studio|crossing|last-train|panel-[a-z]+)-[a-f0-9]{16}\.(?:js|css|webp|jpg)$/.test(file))
         throw Error('Unexpected file in site/: '+file);
       fs.unlinkSync(path.join(site,file));
     }

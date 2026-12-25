@@ -1,5 +1,5 @@
 import { Brand, Icon } from "./icons";
-import { SequencePreview } from "./sequence-preview";
+import { SequencePreview, sequenceArt } from "./sequence-preview";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTheme } from "./kit";
 import type { ChangeEvent, CSSProperties, PointerEvent as PtrEvt, ReactNode } from "react";
@@ -803,6 +803,7 @@ export default function MangaBuilder() {
   const [zoomPage,setZoomPage]=useState(false);
   const [deck, setDeck] = useState<Deck>(START), [view, setView] = useState<View>("sequences"), [at, setAt] = useState(0), [sel, setSel] = useState(leaves(START.pages[0].tree)[0].id), [cut, setCut] = useState(""), [mark, setMark] = useState("");
   const choosing = view === "sequences";
+  const [illustration, setIllustration] = useState<Pattern|null>(null);
   const [opening, setOpening] = useState(true);
   const [picker, setPicker] = useState<"seq" | "own">("seq"), [showPicker, setShowPicker] = useState(false), [mode, setMode] = useState<"align" | "direct">("align"), [tool, setTool] = useState<ToolId>("select"), [layers, setLayers] = useState<Show>(ALL), [path, setPath] = useState(false), [adding, setAdding] = useState(false), [hot, setHot] = useState("");
   const [shape, setShape] = useState("speech"), [sfx, setSfx] = useState("DON!"), [white, setWhite] = useState(false), [rows, setRows] = useState(3), [cols, setCols] = useState(2), [layName, setLayName] = useState(""), [across4, setAcross4] = useState("3"), [ghost, setGhost] = useState<{ id: string; x: number; y: number } | null>(null);
@@ -1331,7 +1332,7 @@ export default function MangaBuilder() {
       <div className="intro">
         <div>
           <h2 id="sequence-title" tabIndex={-1}>Shot Sequences</h2>
-          <p>Choose a sequence to start a new storyboard. Then add your images to the panels.</p>
+          <p>Use the magnifier to preview a sequence. Choose a layout to add your own images.</p>
           <button type="button" className="customStart" disabled={opening} onClick={()=>startBoard()}><Icon name="panel"/>Build Your Own</button>
         </div>
         <button type="button" className="demoBanner" aria-label="Open Last Train example" onClick={example} disabled={opening}>
@@ -1342,20 +1343,30 @@ export default function MangaBuilder() {
       <div className="galleryGrid">
         {PATTERNS.map((p,i)=>{
           const {cells}=layout(MINIS[p.id],true);
-          return <button className="sequenceCard" key={p.id} onClick={()=>startBoard(p)} type="button" disabled={opening}
+          return <div className="sequenceTile" key={p.id}>
+          <button className="sequenceCard" onClick={()=>startBoard(p)} type="button" disabled={opening}
             aria-labelledby={"seq-"+p.id} aria-describedby={"desc-"+p.id}>
             <span className="miniStage">
               <span className="sequenceNo" aria-hidden="true">{String(i+1).padStart(2,"0")}</span>
-              <SequencePreview id={p.id} cells={cells} notes={p.notes}/>
+              <img className="storySheet" src={sequenceArt[p.id]} alt="" width="640" height="905" decoding="async"/>
               <span className="panelCount">{cells.length} panels</span>
             </span>
             <span className="cardText">
               <strong id={"seq-"+p.id}>{p.name}</strong>
               <span id={"desc-"+p.id}>{p.why}</span>
             </span>
-          </button>;
+          </button>
+          <button type="button" aria-label={"Preview "+p.name} title={"Preview "+p.name} aria-haspopup="dialog"
+            className="artZoom" onClick={()=>setIllustration(p)}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M10 7v6M7 10h6"/>
+            </svg>
+          </button>
+          </div>;
         })}
       </div>
+      {illustration && <SequencePreview example={{...illustration,cells:layout(MINIS[illustration.id],true).cells}}
+        close={()=>setIllustration(null)} useLayout={()=>{setIllustration(null);startBoard(illustration)}}/>}
     </main>
   );
   return (

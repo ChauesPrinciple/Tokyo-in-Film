@@ -12,6 +12,44 @@ const origin = 'https://storyboard.tokyoinfilm.com/';
 const title = 'Night Crossing';
 const beat = 'A bicycle passes the station.';
 
+// Independent expectations. A new page should match the advertised sequence
+// even if the renderer, the artwork or the panel counter changes.
+const sequences = [
+  ['Establishing to Eyeline', 4],
+  ['Shot / Reverse Shot', 6],
+  ['Kuleshov Triad', 3],
+  ['Kishotenketsu (4-Koma)', 4],
+  ['Action, Impact, Reaction', 4],
+  ['Ozu Pillow-Shot Pause', 4],
+  ['Match Cut / Graphic Bridge', 4],
+  ['Reveal / Push-In Escalation', 4],
+  ['Walk-and-Talk Tracking', 5],
+  ['Dialogue Montage (6-Panel)', 6]
+];
+
+async function checkArt(locator, label) {
+  await locator.scrollIntoViewIfNeeded();
+  // Compare the actual rendered pictures, not only ten distinct URLs.
+  return locator.evaluate(async (image, name) => {
+    await image.decode();
+    if (!image.complete || !image.naturalWidth || !image.naturalHeight || !image.getBoundingClientRect().width)
+      throw Error(name + ' did not load');
+    const tile = document.createElement('canvas');
+    tile.width = 32;
+    tile.height = 45;
+    const ctx = tile.getContext('2d');
+    ctx.drawImage(image, 0, 0, tile.width, tile.height);
+    const pixels = ctx.getImageData(0, 0, tile.width, tile.height).data;
+    let dark = 0, light = 0;
+    for (let i = 0; i < pixels.length; i += 4) {
+      if (pixels[i + 3] && pixels[i] < 100) dark++;
+      if (pixels[i + 3] && pixels[i] > 155) light++;
+    }
+    if (!dark || !light) throw Error(name + ' appears blank');
+    return tile.toDataURL();
+  }, label);
+}
+
 async function exercise(page) {
   const button = name => page.getByRole('button', { name, exact: true });
   const field = name => page.getByLabel(name, { exact: true });
@@ -56,7 +94,8 @@ async function exercise(page) {
   await page.getByRole('heading', { name: 'Manga Storyboard Builder' }).waitFor();
   const gallery = page.getByRole('main', {name:'Shot Sequences'});
   await gallery.waitFor();
-  assert.equal(await gallery.locator('.sequenceCard').count(),10);
+  assert.equal(await gallery.locator('.sequenceCard').count(),sequences.length);
+  assert.equal(await gallery.locator('img.storySheet').count(),sequences.length);
   assert.equal(await button('Replace image').count(),0);
   // A fresh visit should teach image placement without first clicking New.
   await button('Tutorial').click();
@@ -68,17 +107,32 @@ async function exercise(page) {
   await button('New').click();
   await gallery.waitFor();
   console.log('PASS first-visit tutorial adds a sample directly into an empty panel');
-  const names = await gallery.locator('.cardText strong').allTextContents();
-  for (const name of names) {
-    const count = await button(name).locator('.storySheet polygon[stroke]').count();
+  const thumbnails = new Set(), previews = new Set();
+  const dialog = page.getByRole('dialog');
+  for (const [name, count] of sequences) {
+    const card = button(name), preview = button('Preview ' + name);
+    assert.equal(await card.locator('.panelCount').innerText(),count+' panels',name);
+    thumbnails.add(await checkArt(card.locator('img.storySheet'), name));
+    await preview.press('Enter');
+    await dialog.getByRole('heading', {name,exact:true}).waitFor();
+    assert.ok((await dialog.locator('img').getAttribute('alt')).length > 40,name+' art description');
+    assert.equal(await dialog.locator('.shotOrder li:visible').count(),count,name+' shot breakdown');
+    previews.add(await checkArt(dialog.locator('img'), 'Preview ' + name));
+    await button('Use this sequence').waitFor();
+    await page.keyboard.press('Escape');
+    await dialog.waitFor({state:'hidden'});
+    await gallery.waitFor();
     await button(name).click();
     await button('Add image to panel 1').waitFor();
     assert.equal(await page.getByRole('button',{name:/^Select panel \d+$/}).count(),count,name);
+    assert.equal(await page.getByRole('button',{name:/^Add image to panel \d+$/}).count(),count,name);
     assert.equal(await field('Storyboard title').inputValue(),'');
     await button('New').click();
     await gallery.waitFor();
   }
-  console.log('PASS Shot Sequences opens first, all ten previews match editable empty panels');
+  assert.equal(thumbnails.size, sequences.length, 'duplicate tile artwork');
+  assert.equal(previews.size, sequences.length, 'duplicate preview artwork');
+  console.log('PASS ten distinct thumbnails and previews, keyboard dismissal and correct empty panel counts');
   await button('Open Last Train example').click();
   await button('Replace image').waitFor();
   assert.equal(await field('Storyboard title').inputValue(),'Last Train');
@@ -170,8 +224,16 @@ async function exercise(page) {
   await page.reload();
   await button('Continue').waitFor();
   await page.setViewportSize({width:390,height:844});
-  await button('Kuleshov Triad').tap();
+  await button('Preview Kuleshov Triad').tap();
+  await dialog.locator('summary').tap();
+  assert.equal(await dialog.locator('.shotOrder li:visible').count(),3,'Show panel order on phone');
+  await button('Close preview').tap();
+  await dialog.waitFor({state:'hidden'});
+  await button('Preview Kuleshov Triad').tap();
+  await button('Use this sequence').tap();
+  await dialog.waitFor({state:'hidden'});
   await button('Add image to panel 1').waitFor();
+  assert.equal(await page.getByRole('button',{name:/^Add image to panel \d+$/}).count(),3);
   assert.equal(await button('Select panel 3').count(),1);
   assert.equal(await button('Select panel 4').count(),0);
   await page.reload();

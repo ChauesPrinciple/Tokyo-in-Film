@@ -31,15 +31,27 @@ const headers=fs.readFileSync(path.join(site,'_headers'),'utf8');
 for(const name of ['Strict-Transport-Security','Content-Security-Policy','X-Frame-Options','X-Content-Type-Options','Permissions-Policy','Referrer-Policy'])assert.ok(headers.includes(name+': '),name);
 for(const key of ['og:image','og:title','twitter:image','twitter:card'])assert.ok(web.includes('"'+key+'"'));
 const paths=fs.readdirSync(site);
-for(const [name,ext] of Object.entries({editor:'js',studio:'css',crossing:'webp','last-train':'jpg'})){
+const editor=fs.readFileSync(path.join(site,paths.find(f=>f.endsWith('.js'))),'utf8');
+const assets={editor:'js',studio:'css',crossing:'webp','last-train':'jpg'};
+const panels=fs.readdirSync(path.join(__dirname,'examples')).filter(f=>/^[a-z]+\.webp$/.test(f));
+assert.equal(panels.length,10,'Expected one illustration per shot sequence');
+for(const panel of panels)assets['panel-'+path.basename(panel,'.webp')]='webp';
+for(const [name,ext] of Object.entries(assets)){
   const file=paths.find(f=>f.startsWith(name+'-')&&f.endsWith('.'+ext));
+  assert.ok(file,'Missing asset: '+name);
   const bytes=fs.readFileSync(path.join(site,file));
   const hash=require('node:crypto').createHash('sha256').update(bytes).digest('hex').slice(0,16);
   assert.equal(file,name+'-'+hash+'.'+ext);
-  assert.ok(headers.includes('/'+name+'-*.'+ext+'\n  Cache-Control: public, max-age=31536000, immutable'));
-  if(name==='editor')new (require('node:vm').Script)(bytes.toString());
-  if(name==='crossing')assert.ok(fs.readFileSync(path.join(site,paths.find(f=>f.endsWith('.js'))),'utf8').includes('/'+file));
-  else assert.ok(web.includes('/'+file));
+  const rule=name.startsWith('panel-')?'panel':name;
+  assert.ok(headers.includes('/'+rule+'-*.'+ext+'\n  Cache-Control: public, max-age=31536000, immutable'));
+  if(name==='editor')new (require('node:vm').Script)(editor);
+  if(ext==='webp'){
+    const source=name==='crossing'?'crossing.webp':'examples/'+name.slice(6)+'.webp';
+    assert.ok(bytes.equals(fs.readFileSync(path.join(__dirname,source))),source);
+    const uri='data:image/webp;base64,'+bytes.toString('base64');
+    assert.ok(scripts[0][1].includes(uri),'Missing standalone artwork: '+source);
+    assert.ok(editor.includes('/'+file)&&!editor.includes(uri),'Expected versioned artwork: '+file);
+  }else assert.ok(web.includes('/'+file));
   expected.push(file);
 }
 assert.deepEqual(paths.sort(),expected.sort());

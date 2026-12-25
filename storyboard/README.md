@@ -1,6 +1,6 @@
 # Manga Storyboard Builder
 
-Tokyo in Film · 1.1.1
+Tokyo in Film · 1.2.0
 
 The editor is a separate application for `storyboard.tokyoinfilm.com`. The course lesson at `pre-production/storyboard.html` stays on the main site.
 
@@ -8,7 +8,7 @@ Open `dist/index.html` in a modern browser. It runs offline, including the examp
 
 ## Start a storyboard
 
-The app opens on **Shot Sequences**. Choose one of ten illustrated layouts to open empty panels, or choose **Build Your Own** to design a page. **Open example** loads **Last Train**, a seven-second storyboard with four editable shots, a direction mark, a speech balloon and production notes. Its artwork comes from the original AI-generated image in `crossing.webp`.
+The app opens on **Shot Sequences**. Use the magnifier on any of the ten sequences to inspect the framing. Choose the tile or **Use this sequence** to start with empty panels, or choose **Build Your Own** to design a page. **Open example** loads **Last Train**, a seven-second storyboard with four editable shots, a direction mark, a speech balloon and production notes. Its artwork comes from the original AI-generated image in `crossing.webp`.
 
 **Continue** reopens the current board when one is available. **New** returns to the sequence choices. Looking at a layout or the example leaves the previous browser draft intact until you edit the new board or choose **Save Pages**. Save a JSON copy before working on a different project. **Undo** can restore the previous project during the same editing session.
 
@@ -60,6 +60,6 @@ node layout-test.cjs
 
 The first script checks all ten sequences, the example, the tutorial on new and filled pages, custom layouts, template saving, annotations, import, draft recovery, PNG and JSON export, cut timing, playback and touch controls. The `--web` option serves local release files with their security policy in the browser test. The layout script checks the fonts and gallery at seven widths, captures the editor at five widths and runs the six-step tutorial. All use isolated offline browser contexts.
 
-The sequence previews in `sequence-preview.tsx` use the same panel geometry as the editor. The build embeds the Cinzel and Inter fonts with their licenses and both sizes of the Tokyo in Film seigaiha pattern. The pattern and preview sketches stay outside the exported panels.
+The ten monochrome examples in `examples/` were generated with Higgsfield from original text prompts, then cropped and arranged in the editor’s panel geometry. `sequence-preview.tsx` shows each page with its shot order. The web build serves each illustration as a separately cacheable WebP. The offline build embeds them all. The build embeds the Cinzel and Inter fonts with their licenses and both sizes of the Tokyo in Film seigaiha pattern. The pattern and preview illustrations stay outside the exported panels.
 
 The React editor and rendering code live in `app.tsx`. The entry point is `main.tsx`. The icons, theme and responsive styles are in `icons.tsx`, `kit.ts` and `studio.css`. The current project format is `manga-board/2`.
