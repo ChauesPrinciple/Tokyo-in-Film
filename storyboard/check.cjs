@@ -36,14 +36,19 @@ const style=fs.readFileSync(path.join(site,paths.find(f=>f.endsWith('.css'))),'u
 const assets={editor:'js',studio:'css',crossing:'webp',banner:'webp','last-train':'jpg'};
 // Unknown paths must never match an immutable cache rule.
 const rules=headers.trim().split('\n\n').map(block=>block.split('\n'));
-const [fallback,...overrides]=rules;
-assert.equal(fallback[0],'/*');
-assert.deepEqual(fallback.filter(s=>s.includes('Cache-Control')),['  Cache-Control: no-store']);
+// Cloudflare can process / before /*. The shell must not match a no-store rule.
+const [security,files,nested,...overrides]=rules;
+assert.equal(security[0],'/*');
+assert.ok(!security.some(s=>/cache-control/i.test(s)));
+assert.deepEqual(files,['/:file','  Cache-Control: no-store']);
+assert.deepEqual(nested,['/:dir/*','  Cache-Control: no-store']);
 const exact=new Map(overrides.map(([url,...lines])=>[url,lines]));
 assert.equal(exact.size,overrides.length);
 assert.ok([...exact.keys()].every(url=>!url.includes('*')&&!url.includes(':')));
 const cache=policy=>['  ! Cache-Control','  Cache-Control: '+policy];
-for(const url of ['/','/index.html'])assert.deepEqual(exact.get(url),cache('public, max-age=0, must-revalidate, no-transform'));
+const revalidate='public, max-age=0, must-revalidate, no-transform';
+assert.deepEqual(exact.get('/'),['  Cache-Control: '+revalidate]);
+assert.deepEqual(exact.get('/index.html'),cache(revalidate));
 assert.deepEqual(exact.get('/favicon.ico'),cache('public, max-age=86400'));
 const panels=fs.readdirSync(path.join(__dirname,'examples')).filter(f=>/^[a-z]+\.webp$/.test(f));
 assert.equal(panels.length,10,'Expected one illustration per shot sequence');
