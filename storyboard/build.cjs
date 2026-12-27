@@ -12,7 +12,7 @@ const faces = ['cinzel','inter'].map(name => {
   return '/* '+license.replaceAll('*/','* /')+' */\n@font-face{font-family:'+name+';font-display:swap;font-weight:'+
     (name==='inter'?'100 900':'400 900')+';src:url(data:font/woff2;base64,'+bytes.toString('base64')+') format("woff2")}';
 }).join('\n');
-const style = fs.readFileSync(src('studio.css'),'utf8').replace(/url\((seigaiha-(?:48|96)\.svg)\)/g,
+const style = ['studio.css','simulator.css','sketch.css','production.css'].map(file=>fs.readFileSync(src(file),'utf8')).join('\n').replace(/url\((seigaiha-(?:48|96)\.svg)\)/g,
   (_,file) => 'url(data:image/svg+xml;base64,'+fs.readFileSync(src(file)).toString('base64')+')');
 const webp = file => 'data:image/webp;base64,'+fs.readFileSync(src(file)).toString('base64');
 const example = webp('crossing.webp');

@@ -1,0 +1,54 @@
+.productionBar,.transport,.framePicker,.exportTools,.videoStatus{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0}
+.productionBar{justify-content:space-between;gap:10px;padding:10px 0;border-block:1px solid var(--hair);margin-bottom:12px}
+.framePicker{font-weight:650;font-size:.9rem}
+.framePicker select{color:var(--ink);background:var(--paper);border:1px solid var(--muted);font-size:.9rem;font-weight:550;min-height:37px;padding:5px 8px;max-width:100%}
+.screening{max-width:1120px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.screening .productionBar{margin:0}
+.projection{display:grid;place-items:center;background:#0a0a0d;border-radius:6px;overflow:hidden}
+.projection canvas{display:block;height:auto;cursor:pointer}
+.transport{gap:10px;font-size:.88rem;font-variant-numeric:tabular-nums;justify-content:space-between}
+.screening small,.timing small,.videoStatus{font-size:.82rem;color:var(--muted)}
+.timing input{display:block;width:100%;accent-color:var(--accent);margin:0 0 5px}
+.timeRail{overflow-x:auto;padding:4px 0 6px;scrollbar-width:thin}
+.timeTrack{display:flex;position:relative;min-height:50px}
+.timeTrack i{position:absolute;top:-4px;bottom:-3px;background:var(--accent);width:2px;pointer-events:none;transform:translateX(-1px)}
+.timeTrack i::before{content:"";position:absolute;left:-4px;border:5px solid transparent;border-top-color:var(--accent)}
+.timeCut{display:flex;min-width:0;color:var(--ink);background:var(--soft);border-right:2px solid var(--paper);border-radius:5px}
+.timeCut[data-active=true]{background:var(--ink);color:var(--paper)}
+.timeCut button{flex:1;display:flex;overflow:hidden;align-items:center;justify-content:center;gap:6px;font-variant-numeric:tabular-nums;flex-wrap:wrap;padding:4px 0;background:transparent;border:0;border-radius:5px}
+.timeCut button span{font-size:.8rem}
+.timeEdge{display:grid;place-items:center;cursor:ew-resize;flex:0 0 22px;touch-action:none}
+.timeEdge:after{content:"";height:24px;width:3px;border-inline:2px solid;opacity:.68}
+.timeEdge:hover,.timeEdge:focus-visible{background:#bd1034;color:white}
+.timeEdge:focus-visible,.timeCut button:focus-visible{outline-offset:-3px}
+@media(pointer:coarse),(max-width:680px){
+  .productionBar .btn,.productionBar select,.productionBar .segments button,.transport .btn,.transport input,.cutGrid .btn{min-height:44px}
+  .timeEdge{flex-basis:28px}
+  .transport,.productionBar{justify-content:flex-start}
+  .timing input{height:30px}
+  .productionBar .btn{white-space:normal!important}
+}
+@media(max-width:580px){
+  .productionBar .framePicker,.exportTools{width:100%}
+  .framePicker select,.exportTools button{flex:auto}
+  .cutGrid article{border-bottom:1px solid var(--hair);padding-bottom:16px}
+  .transport{gap:8px}
+}
+.printProject{display:none}
+@media print{
+  @page{size:A4 portrait;margin:10mm}
+  body:has(>.printProject)>:not(.printProject){display:none!important}
+  .printProject{display:block;color:#101013;background:white;font:10pt/1.3 Inter,sans-serif;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .printProject section{break-after:page;break-inside:avoid;display:grid;grid-template-rows:14mm 254mm;gap:3mm}
+  .printProject section:last-child{break-after:auto}
+  .printProject header{display:flex;align-items:center;justify-content:space-between;gap:2mm;font-variant-numeric:tabular-nums}
+  .printProject section>header{border-bottom:1.5pt solid}
+  .printProject header span{white-space:nowrap}
+  .printProject h1{font-size:16pt;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .printBoard canvas{width:100%;height:100%;object-fit:contain;display:block}
+  .printGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:4mm 5mm}
+  .printGrid article{break-inside:avoid;border-top:.4pt solid #aaa;overflow:hidden;font-size:8.5pt;line-height:1.22;padding-top:1.4mm}
+  .printGrid canvas{display:block;width:100%;height:46mm;object-fit:contain;margin:1.5mm 0}
+  .printGrid p{margin:.7mm 0 0;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+  .printGrid p:first-of-type{-webkit-line-clamp:2}
+}

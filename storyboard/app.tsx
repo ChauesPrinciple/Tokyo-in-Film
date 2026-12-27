@@ -1,7 +1,13 @@
 import { Brand, Icon } from "./icons";
+import { printCard, printProject, shotList, type ShotRow } from "./handoff";
+import { Timeline, useCutClick } from "./timeline";
+import { renderVideo, videoAvailable } from "./video";
+import { SIM, TakeDialog, monitorBlob, readCameraLink, readShots, shotFile, type CameraShot, type TakeChoice } from "./simulator";
+import { atEdge, eraseStroke } from "./sketch";
 import { SequencePreview, sequenceArt } from "./sequence-preview";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTheme } from "./kit";
+import { readDraft, writeDraft } from "./recovery";
 import type { ChangeEvent, CSSProperties, PointerEvent as PtrEvt, ReactNode } from "react";
 
 /* ---------- model: a page is a tree of cuts, so any panel can be split ---------- */
@@ -11,17 +17,31 @@ interface Leaf { t: "leaf"; id: string; role: Role; beat: string; hint: string; 
 interface Cut { t: "cut"; id: string; dir: "h" | "v"; at: number; slant: number; a: PNode; b: PNode }
 type PNode = Leaf | Cut;
 type Kind = "stamp" | "balloon" | "box" | "sfx" | "ink" | "focus" | "speed";
-type LayerKey = "actor" | "camera" | "optic" | "focus" | "text";
+type LayerKey = "actor" | "camera" | "optic" | "focus" | "text" | "sketch";
 /* Points are fractions of the owning panel's box, so marks travel with their panel. A stamp has one point (its centre), v is its movement, l its stretch, f its mirror. */
 interface Mark { id: string; p: string; k: Kind; pts: number[]; s: string; z: number; a: number; v: string; w: boolean; l: number; f: boolean }
 interface Leafy { id: string; tree: PNode; marks: Mark[]; gut: number; notes: boolean; rtl: boolean; pat: string }
 interface Template { id: string; name: string; tree: PNode; gut: number; notes: boolean }
 /* order is empty until someone moves a cut, then it holds panel ids. */
-interface Deck { title: string; pages: Leafy[]; order: string[]; templates: Template[] }
+interface Deck { title: string; pages: Leafy[]; order: string[]; templates: Template[]; frame?: FrameMode }
+const formats = { manga: 16 / 9, "16:9": 16 / 9, "2.39:1": 2.39, "4:3": 4 / 3 };
+type FrameMode = keyof typeof formats;
+const readFrame = (v: unknown): FrameMode => typeof v === "string" && Object.hasOwn(formats, v) ? v as FrameMode : "manga";
+const screenSize = (mode: FrameMode) => mode === "2.39:1" ? [1280,536] : mode === "4:3" ? [960,720] : [1280,720];
+interface Framing { frame: FrameMode; setFrame: (mode: FrameMode) => void }
+function FramePicker({frame,setFrame}: Framing) {
+  return <label className="framePicker">Frame
+    <select aria-label="Frame format" value={frame} onChange={e => setFrame(readFrame(e.target.value))}>
+      <option value="manga">Manga panel shape</option>
+      <option value="16:9">Cinema frame · 16:9</option>
+      <option value="2.39:1">Cinema frame · 2.39:1</option>
+      <option value="4:3">Cinema frame · 4:3</option>
+    </select>
+  </label>;
+}
 type P2 = [number, number];
 type Rect = [number, number, number, number];
 
-const SIM = "https://filmsimulation.tokyoinfilm.com/";
 const PW = 1000, PH = 1414;
 const RED = "#DC2626", GREEN = "#16A34A", AMBER = "#D97706", BLUE = "#2563EB", BLACK = "#111111", PENCIL = "#6aa6d6";
 const SECS: Record<Role, number> = { Establishing: 3, Medium: 2, "Close-Up": 1.5, "Extreme Close-Up": 1.5, Eyeline: 1.5, "OTS / Reverse": 2, Reaction: 1.5, Insert: 1, Impact: 0.5, "Pillow Shot": 4, "Match Frame": 2, Tracking: 2.5 };
@@ -35,6 +55,7 @@ const KEYS: { v: LayerKey; l: string; c: string; dark: string; name: string }[] 
   { v: "optic", l: "Camera turns or zooms", c: AMBER, dark: "#8a4703", name: "Camera turns or zooms" },
   { v: "focus", l: "Eyeline, focus, axis", c: BLUE, dark: "#153a94", name: "Eyeline, focus and axis" },
   { v: "text", l: "Manga text and lines", c: BLACK, dark: BLACK, name: "Manga text and lines" },
+  { v: "sketch", l: "Sketch", c: "#798696", dark: "#394659", name: "Freehand sketch" },
 ];
 const INK = Object.fromEntries(KEYS.map((k) => [k.v, k])) as Record<LayerKey, (typeof KEYS)[number]>;
 interface Stamp { id: string; name: string; key: LayerKey; r: number; ax: "x" | "y"; st: boolean; means: string; pair: string }
@@ -65,7 +86,8 @@ const STAMPS: Stamp[] = [
 const STAMP = Object.fromEntries(STAMPS.map((s) => [s.id, s])) as Record<string, Stamp>;
 const LETTERED: Record<string, string> = { mark: "A", rack: "A > B", axis: "180°" };
 const WORDS: Kind[] = ["balloon", "box", "sfx"];
-const layerOf = (m: Mark): LayerKey => (m.k === "stamp" ? STAMP[m.v].key : "text");
+const layerOf = (m: Mark): LayerKey => (m.k === "stamp" ? STAMP[m.v].key : m.k === "ink" ? "sketch" : "text");
+const hasSketch = (marks: Mark[], id: string): boolean => marks.some(m => m.p === id && m.k === "ink");
 /* A turned arrow is named for the way it now points. */
 function moveName(m: Mark): string {
   const s = STAMP[m.v], [base, dir] = m.v.split("-"), r = m.a * Math.PI / 180;
@@ -75,8 +97,8 @@ function moveName(m: Mark): string {
 }
 const movesOf = (pg: Leafy, id: string): string[] => pg.marks.filter((m) => m.p === id && m.k === "stamp").map(moveName);
 type Show = Record<LayerKey, boolean>;
-const ALL: Show = { actor: true, camera: true, optic: true, focus: true, text: true };
-const LETTERS: Show = { actor: false, camera: false, optic: false, focus: false, text: true };
+const ALL: Show = { actor: true, camera: true, optic: true, focus: true, text: true, sketch: true };
+const LETTERS: Show = { actor: false, camera: false, optic: false, focus: false, text: true, sketch: true };
 const clamp = (v: number, a: number, b: number): number => Math.max(a, Math.min(b, v));
 let seq = 0;
 const uid = (): string => "i" + (++seq).toString(36) + Math.random().toString(36).slice(2, 7);
@@ -227,7 +249,6 @@ async function takeImage(b: Blob, id = uid()): Promise<string> {
   const heavy = side <= 2400 && b.type === "image/png" && b.size > 1.2e6;
   if (side > 2400 || b.size > 12e6 || !/^image\/(png|jpeg|webp)$/.test(b.type)) blob = await pack(im instanceof HTMLCanvasElement ? im : shrink(im, 2400));
   const was = ART[id]; ART[id] = { w: im.width, h: im.height, low: shrink(im, LOW), blob, full: im, pin: false, used: performance.now(), wait: null, ver: was ? was.ver + 1 : 0 }; if (was?.full) release(was.full);
-  for (const lev of [0, 1, 2]) SMALL.delete(id + "/" + lev);
   /* A heavy PNG is repacked in the background, so the picture shows at once. */
   if (heavy) { const a = ART[id]; void pack(shrink(im, 2400)).then((p) => { if (p && p.size < b.size && a.blob === b) a.blob = p; }); }
   prune(); return id;
@@ -403,7 +424,17 @@ function drawMark(g: G, m: Mark, c: PCell): Rect {
   const p = toPage(m.pts, c.box), x = p[0], y = p[1], ink = m.w ? "#fff" : "#0b0b0c", back = m.w ? "#0b0b0c" : "#fff";
   g.save(); let r: Rect = [x - 20, y - 20, 40, 40];
   if (m.k === "stamp") { const [w, h] = stampSize(m); g.translate(x, y); g.rotate(m.a * Math.PI / 180); stampArt(g, m.v, w, h, m.s, m.f); }
-  else if (m.k === "ink") { g.lineCap = "round"; g.lineJoin = "round"; g.strokeStyle = ink; g.lineWidth = m.z; g.beginPath(); g.moveTo(x, y); for (let i = 2; i < p.length - 2; i += 2) g.quadraticCurveTo(p[i], p[i + 1], (p[i] + p[i + 2]) / 2, (p[i + 1] + p[i + 3]) / 2); g.lineTo(p[p.length - 2], p[p.length - 1]); g.stroke(); }
+  else if (m.k === "ink") {
+    trace(g, c.poly); g.clip(); g.beginPath();
+    if (p.length === 2) {
+      g.fillStyle = ink; g.arc(x, y, m.z / 2, 0, Math.PI * 2); g.fill();
+    } else {
+      g.lineCap = "round"; g.lineJoin = "round"; g.strokeStyle = ink; g.lineWidth = m.z;
+      g.moveTo(x, y);
+      for (let i = 2; i < p.length - 2; i += 2) g.quadraticCurveTo(p[i], p[i + 1], (p[i] + p[i + 2]) / 2, (p[i + 1] + p[i + 3]) / 2);
+      g.lineTo(p[p.length - 2], p[p.length - 1]); g.stroke();
+    }
+  }
   else if (m.k === "balloon" || m.k === "box") {
     const text = (m.s || " ").toUpperCase(), z = m.z, tall = /[\u3040-\u30ff\u4e00-\u9fff]/.test(text) && !/[A-Z]/.test(text), lh = z * 1.22;
     g.font = "700 " + z + "px " + LETTER; g.textBaseline = "middle";
@@ -446,7 +477,7 @@ type Cache = Map<string, { key: string; c: HTMLCanvasElement; sharp: boolean }>;
 /* While something is being dragged the finish is worked out at this fixed small scale, then redone sharp. */
 const DRAFT = 0.38;
 /* One panel's art and border, at scale S with the page origin at tx, ty in device pixels. */
-function drawCell(g: G, S: number, tx: number, ty: number, c: PCell, guide: boolean, cache: Cache | null, how: "" | "low" | "draft" = ""): void {
+function drawCell(g: G, S: number, tx: number, ty: number, c: PCell, guide: boolean, cache: Cache | null, how: "" | "low" | "draft" = "", border = true): void {
   const q = c.leaf, b = c.box; g.setTransform(S, 0, 0, S, tx, ty);
   if (q.img && ART[q.img]) {
     if (q.fx === "none") { const s = pick(q.img, drawnAt(q, b, S), how === "low"); g.save(); trace(g, c.poly); g.clip(); placeArt(g, q, b, s.im); g.restore(); }
@@ -463,7 +494,7 @@ function drawCell(g: G, S: number, tx: number, ty: number, c: PCell, guide: bool
       g.restore();
     }
   } else { trace(g, c.poly); g.fillStyle = "#fff"; g.fill(); if (guide) rough(g, c); }
-  trace(g, c.poly); g.lineJoin = "miter"; g.strokeStyle = "#0b0b0c"; g.lineWidth = 5; g.stroke();
+  if (border) { trace(g, c.poly); g.lineJoin = "miter"; g.strokeStyle = "#0b0b0c"; g.lineWidth = 5; g.stroke(); }
 }
 /* Inks first, then lettering, then direction on top. */
 const rank = (m: Mark): number => (m.k === "focus" || m.k === "speed" || m.k === "ink" ? 0 : m.k === "stamp" ? 2 : 1);
@@ -472,8 +503,8 @@ const PLAIN: Opt = { how: "", layers: ALL, rough: false, numbers: false, path: f
 function drawPage(g: G, S: number, pg: Leafy, o: Opt): Layout {
   const L = laid(pg), rtl = pg.rtl;
   g.setTransform(S, 0, 0, S, 0, 0); g.globalAlpha = 1; g.save(); g.beginPath(); g.rect(0, 0, PW, PH); g.clip(); g.fillStyle = "#fff"; g.fillRect(0, 0, PW, PH);
-  for (const c of L.cells) drawCell(g, S, 0, 0, c, o.rough, o.cache, o.how);
   const all = o.extra ? [...pg.marks, o.extra] : pg.marks;
+  for (const c of L.cells) drawCell(g, S, 0, 0, c, o.rough && !hasSketch(all, c.leaf.id), o.cache, o.how);
   for (const z of [0, 1, 2]) for (const m of all) { const c = L.cells.find((q) => q.leaf.id === m.p); if (c && rank(m) === z && o.layers[layerOf(m)]) { const r = drawMark(g, m, c); o.hits?.set(m.id, r); } }
   if (o.numbers) for (const c of L.cells) {
     const p = c.poly.reduce((a, v) => ((rtl ? v[0] : -v[0]) - v[1] * 1.2 > (rtl ? a[0] : -a[0]) - a[1] * 1.2 ? v : a)), x = clamp(p[0], 10, PW - 10) + (rtl ? -28 : 28), y = Math.max(8, p[1]) + 28;
@@ -504,12 +535,24 @@ function drawPage(g: G, S: number, pg: Leafy, o: Opt): Layout {
   g.restore(); return L;
 }
 /* One panel cut out of its page and centred in a W by H frame at X, Y. Wordless drops lettering but keeps drawn lines. */
-interface CutOpt { low?: boolean; layers: Show; words: boolean; fill: boolean; bg: string; cache: Cache | null }
+interface CutOpt { frame: FrameMode; low?: boolean; layers: Show; words: boolean; fill: boolean; bg: string; cache: Cache | null }
+// Change the aperture around the source image in page units. Keeping its scale
+// makes annotations follow the same source pixels, even after a flip or rotation.
+function cinemaCell(cell: PCell, ratio: number): { image: PCell; marks: PCell } {
+  const q = cell.leaf, a = ART[q.img], [, , bw, bh] = cell.box;
+  const h = a ? Math.max(bw / a.w, bh / a.h) / Math.max(ratio / a.w, 1 / a.h) : Math.max(bw / ratio, bh);
+  const w = ratio * h, image: PCell = { ...cell, box: [0, 0, w, h], poly: [[0,0],[w,0],[w,h],[0,h]] };
+  const marks: PCell = { ...image, box: [(w - bw) * (0.5 + (a ? q.ox : 0)), (h - bh) * (0.5 + (a ? q.oy : 0)), bw, bh] };
+  return { image, marks };
+}
 function drawCut(g: G, X: number, Y: number, W: number, H: number, s: Shot, o: CutOpt): void {
-  const b = s.cell.box, k = o.fill ? Math.max(W / b[2], H / b[3]) : Math.min(W / (b[2] + 12), H / (b[3] + 12)), tx = Math.round(X + W / 2 - (b[0] + b[2] / 2) * k), ty = Math.round(Y + H / 2 - (b[1] + b[3] / 2) * k);
-  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.beginPath(); g.rect(X, Y, W, H); g.clip(); g.fillStyle = o.bg; g.fillRect(X, Y, W, H);
-  drawCell(g, k, tx, ty, s.cell, true, o.cache, o.low ? "low" : ""); g.setTransform(k, 0, 0, k, tx, ty);
-  for (const z of [0, 1, 2]) for (const m of s.pg.marks) if (m.p === s.id && rank(m) === z && o.layers[layerOf(m)] && (o.words || !WORDS.includes(m.k))) drawMark(g, m, s.cell);
+  const cinema = o.frame !== "manga", { image, marks } = cinema ? cinemaCell(s.cell, W / H) : { image: s.cell, marks: s.cell };
+  const b = image.box, k = cinema ? W / b[2] : o.fill ? Math.max(W / b[2], H / b[3]) : Math.min(W / (b[2] + 12), H / (b[3] + 12));
+  const tx = cinema ? X : Math.round(X + W / 2 - (b[0] + b[2] / 2) * k), ty = cinema ? Y : Math.round(Y + H / 2 - (b[1] + b[3] / 2) * k);
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.beginPath(); g.rect(X, Y, W, H); g.clip(); g.fillStyle = cinema ? "#fff" : o.bg; g.fillRect(X, Y, W, H);
+  drawCell(g, k, tx, ty, image, !hasSketch(s.pg.marks, s.id), o.cache, o.low ? "low" : "", !cinema);
+  g.setTransform(k, 0, 0, k, tx, ty);
+  for (const z of [0, 1, 2]) for (const m of s.pg.marks) if (m.p === s.id && rank(m) === z && o.layers[layerOf(m)] && (o.words || !WORDS.includes(m.k))) drawMark(g, m, marks);
   g.restore();
 }
 /* The director's board adds a notes column beside the page. */
@@ -529,13 +572,13 @@ function drawBoard(g: G, S: number, d: Deck, i: number): void {
 }
 /* Storyboard sheet: twelve cuts, three across, like a printed board. */
 const SHEET = 12;
-function drawSheet(shots: Shot[], n: number, title: string, layers: Show): HTMLCanvasElement {
-  const list = shots.slice(n * SHEET, n * SHEET + SHEET), rows = Math.ceil(list.length / 3), W = 780, IH = 439, RH = IH + 210, g = sheet(2520, 170 + rows * RH), tot = shots.reduce((a, s) => a + s.leaf.dur, 0);
+function drawSheet(shots: Shot[], n: number, title: string, layers: Show, frame: FrameMode): HTMLCanvasElement {
+  const list = shots.slice(n * SHEET, n * SHEET + SHEET), rows = Math.ceil(list.length / 3), W = 780, IH = Math.round(W / formats[frame]), RH = IH + 210, g = sheet(2520, 170 + rows * RH), tot = shots.reduce((a, s) => a + s.leaf.dur, 0);
   g.fillStyle = "#fff"; g.fillRect(0, 0, g.canvas.width, g.canvas.height); g.textAlign = "left"; g.textBaseline = "alphabetic"; g.fillStyle = "#0b0b0c"; g.font = "700 44px sans-serif"; g.fillText((title || "Untitled storyboard").slice(0, 60), 60, 82);
   g.font = "28px sans-serif"; g.fillStyle = "#444"; g.fillText(shots.length + " cuts, " + tot.toFixed(1) + " s. Sheet " + (n + 1) + " of " + Math.ceil(shots.length / SHEET), 60, 124);
   let kx = 1130; for (const q of KEYS.slice(0, 4)) { g.fillStyle = q.c; g.fillRect(kx, 100, 24, 24); g.fillStyle = "#222"; g.font = "24px sans-serif"; g.fillText(q.l, kx + 34, 121); kx += g.measureText(q.l).width + 78; }
   list.forEach((s, i) => {
-    const x = 60 + (i % 3) * (W + 30), y = 160 + Math.floor(i / 3) * RH, q = s.leaf; drawCut(g, x, y, W, IH, s, { layers, words: layers.text, fill: false, bg: "#ececef", cache: null });
+    const x = 60 + (i % 3) * (W + 30), y = 160 + Math.floor(i / 3) * RH, q = s.leaf; drawCut(g, x, y, W, IH, s, { frame, layers, words: layers.text, fill: false, bg: "#ececef", cache: null });
     g.textAlign = "left"; g.textBaseline = "alphabetic"; let ty = y + IH + 34; g.fillStyle = "#0b0b0c"; g.font = "700 25px sans-serif"; g.fillText(n * SHEET + i + 1 + ". " + (q.beat || q.role) + ", " + q.dur.toFixed(1) + " s", x, ty); g.font = "22px sans-serif"; g.fillStyle = "#555"; ty += 30; g.fillText("Page " + (s.pi + 1) + ", panel " + s.cell.n + (movesOf(s.pg, s.id).length ? ". " + movesOf(s.pg, s.id).join(", ") : ""), x, ty, W); g.fillStyle = "#222";
     for (const r of wrap(g, [q.cap, q.aud && "Audio: " + q.aud, q.camn && "Camera: " + q.camn].filter(Boolean).join("\n"), W).slice(0, 4)) { ty += 28; g.fillText(r, x, ty); }
   });
@@ -544,21 +587,11 @@ function drawSheet(shots: Shot[], n: number, title: string, layers: Show): HTMLC
 
 /* ---------- project file, and the copy this browser keeps ---------- */
 const FORMAT = "manga-board/2", FAMILY = "manga-board/", KEEP = "manga-board/autosave";
-const SMALL = new Map<string, string>(), SIDES: P2[] = [[1400, 0.82], [800, 0.7], [560, 0.6]];
 const breathe = (): Promise<void> => new Promise((ok) => setTimeout(ok, 0));
-/* The browser copy has a few MB to live in, so its images step down in size until the project fits. */
-async function prep(d: Deck, lev: number): Promise<boolean> {
-  let sum = 0; for (const id of new Set(d.pages.flatMap(picturesOf))) {
-    const key = id + "/" + lev, a = ART[id], had = SMALL.get(key); if (had) { sum += had.length; continue; } if (sum > 5e6) return false;
-    const src = lev || (!a.blob && !a.full) ? a.low : a.full || (await decode(a.blob as Blob)), c = shrink(src, SIDES[lev][0]); if (src !== a.low && src !== a.full) release(src);
-    let b = await toBlob(c, "image/webp", SIDES[lev][1]); if (b?.type !== "image/webp") b = await toBlob(c, "image/jpeg", SIDES[lev][1]); if (b) { const u = await toUrl(b); SMALL.set(key, u); sum += u.length; } await breathe();
-  }
-  return sum < 5.2e6;
-}
 // Isolate image cache keys between imports, but keep stable references in saved project files.
 const sourceIds = new WeakMap<Art, string>();
 type RecoveredLeaf = Leaf & { missingImageId?: string };
-function serialize(d: Deck, images: Record<string, string>): string {
+function serialize<T>(d: Deck, images: Record<string, T>) {
   const used = new Set<string>(), names = new Map<string, string>();
   for (const p of d.pages) for (const q of leaves(p.tree) as RecoveredLeaf[]) {
     if (!q.img && q.missingImageId) used.add(q.missingImageId);
@@ -579,23 +612,23 @@ function serialize(d: Deck, images: Record<string, string>): string {
   };
   const pages = d.pages.map((p) => ({ ...p, tree: external(p.tree) }));
   const files = Object.fromEntries(Object.entries(images).map(([id, data]) => [names.get(id) || id, data]));
-  return JSON.stringify({ format: FORMAT, ...d, pages, images: files });
+  return { format: FORMAT, ...d, pages, images: files };
 }
-/* Images still being shrunk are taken from their stand-in, which never has to wait. */
-const packed = (d: Deck, lev: number): string => serialize(d, lev > 2 ? {} : Object.fromEntries([...new Set(d.pages.flatMap(picturesOf))].map((id) => [id, SMALL.get(id + "/" + lev) || ART[id].low.toDataURL("image/webp", 0.7)])));
-const store = (d: Deck, lev: number): boolean => { try { localStorage.setItem(KEEP, packed(d, lev)); return true; } catch { return false; } };
-let level = 0;
-type Kept = "ok" | "small" | "bare" | "full" | "blocked";
-async function keep(d: Deck): Promise<Kept> {
-  try { localStorage.setItem(KEEP + "-test", "1"); localStorage.removeItem(KEEP + "-test"); } catch (e) { if ((e as DOMException).name !== "QuotaExceededError") return "blocked"; }
-  if (!level && new Set(d.pages.flatMap(picturesOf)).size > 30) level = 1;
-  for (; level < 3; level++) if ((await prep(d, level)) && store(d, level)) return level ? "small" : "ok";
-  level = 0; return store(d, 3) ? "bare" : "full";
+// Use the same working images for browser recovery and portable JSON.
+async function boardImages(d: Deck): Promise<Record<string, Blob>> {
+  const images: Record<string, Blob> = {};
+  for (const id of new Set(d.pages.flatMap(picturesOf))) {
+    const a = ART[id];
+    if (!a.blob && a.full instanceof HTMLCanvasElement) a.blob = await toBlob(a.full, "image/png");
+    if (!a.blob) throw new Error("An image could not be saved.");
+    images[id] = a.blob;
+  }
+  return images;
 }
 async function toFile(d: Deck): Promise<string> {
   const images: Record<string, string> = {};
-  for (const id of new Set(d.pages.flatMap(picturesOf))) { const a = ART[id]; if (!a.blob && a.full instanceof HTMLCanvasElement) a.blob = await toBlob(a.full, "image/png"); images[id] = a.blob ? await toUrl(a.blob) : a.low.toDataURL("image/png"); }
-  return serialize(d, images);
+  for (const [id, blob] of Object.entries(await boardImages(d))) images[id] = await toUrl(blob);
+  return JSON.stringify(serialize(d, images));
 }
 const DAMAGED = "That storyboard file is damaged and could not be opened. Your current work is unchanged.";
 /* Count missing artwork once per image, even when several panels share it. */
@@ -640,13 +673,18 @@ async function unpack(d: Record<string, unknown>, tell: (s: string) => void): Pr
   let done = 0;
   const one = async (id: string): Promise<void> => {
     try {
-      const url = Object.hasOwn(images, id) ? str(images[id]) : "";
-      const m = /^data:(image\/[a-z+]+);base64,/.exec(url);
-      if (!m) throw new Error(NOT_IMAGE);
-      const s = atob(url.slice(m[0].length)), u = new Uint8Array(s.length);
-      for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
+      const source = Object.hasOwn(images, id) ? images[id] : undefined;
+      let blob: Blob;
+      if (source instanceof Blob) blob = source;
+      else {
+        const url = str(source), m = /^data:(image\/[a-z+]+);base64,/.exec(url);
+        if (!m) throw new Error(NOT_IMAGE);
+        const s = atob(url.slice(m[0].length)), u = new Uint8Array(s.length);
+        for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
+        blob = new Blob([u], { type: m[1] });
+      }
       // File IDs belong to their source board. Other boards and undo history keep their own pixels.
-      const key = await takeImage(new Blob([u], { type: m[1] }));
+      const key = await takeImage(blob);
       sourceIds.set(ART[key], id);
       loaded.set(id, key);
     } catch { /* An unresolved reference is retained below without using another board's image. */ }
@@ -660,7 +698,7 @@ async function unpack(d: Record<string, unknown>, tell: (s: string) => void): Pr
     else Object.assign(q, { missingImageId: q.img, img: "" });
   }
   const lost = files.length - loaded.size;
-  return { deck: { title: str(d.title), pages, order: (Array.isArray(d.order) ? d.order : []).filter((v): v is string => typeof v === "string"), templates }, lost };
+  return { deck: { title: str(d.title), pages, order: (Array.isArray(d.order) ? d.order : []).filter((v): v is string => typeof v === "string"), templates, frame: readFrame(d.frame) }, lost };
 }
 function download(b: Blob, name: string): void { const a = document.createElement("a"), u = URL.createObjectURL(b); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000); }
 
@@ -704,54 +742,155 @@ function Secs(p: { value: number; label: string; onSet: (v: number) => void }) {
   useEffect(() => { setS((q) => (Number(q) === p.value ? q : p.value.toFixed(1))); }, [p.value]);
   return <label style={{ display: "inline-flex", gap: 5, alignItems: "center", fontSize: 14 }}><input type="number" aria-label={p.label} min={0.1} max={60} step={0.1} value={s} onChange={(e: ChangeEvent<HTMLInputElement>) => { setS(e.target.value); const n = Number(e.target.value); if (n >= 0.1 && n <= 60) p.onSet(n); }} onBlur={() => setS(p.value.toFixed(1))} style={{ ...field(t), width: 68, textAlign: "right" }} />s</label>;
 }
-function CutThumb({ shot, layers }: { shot: Shot; layers: Show }) {
+function CutThumb({ shot, layers, frame }: { shot: Shot; layers: Show; frame: FrameMode }) {
   const ref = useRef<HTMLCanvasElement>(null), cache = useRef<Cache>(new Map());
-  useEffect(() => { const id = setTimeout(() => { const g = ref.current?.getContext("2d"); if (g) drawCut(g, 0, 0, 640, 360, shot, { layers, low: true, words: layers.text, fill: false, bg: "#ececef", cache: cache.current }); }, 60); return () => clearTimeout(id); }, [shot.cell, shot.pg.marks, layers]);
-  return <canvas ref={ref} width={640} height={360} role="img" aria-label={"Page " + (shot.pi + 1) + ", panel " + shot.cell.n} style={{ display: "block", width: "100%", aspectRatio: "16 / 9", background: "#ececef" }} />;
+  const height = Math.round(640/formats[frame]);
+  useEffect(() => {
+    const id = setTimeout(() => {
+      const g = ref.current?.getContext("2d");
+      if (g) drawCut(g, 0, 0, 640, height, shot, { frame, layers, low: true, words: layers.text, fill: false, bg: "#ececef", cache: cache.current });
+    }, 45);
+    return () => clearTimeout(id);
+  }, [shot.cell, shot.pg.marks, layers, frame]);
+  return <canvas ref={ref} width={640} height={height} role="img" aria-label={"Page " + (shot.pi + 1) + ", panel " + shot.cell.n} style={{ display: "block", width: "100%", height:"auto", background: "#ececef" }} />;
 }
-const clock = (s: number): string => Math.floor(s / 60) + ":" + (s % 60 < 9.95 ? "0" : "") + (s % 60).toFixed(1);
+const clock = (s:number) => {
+  const ticks = Math.round(s*10);
+  return Math.floor(ticks/600)+":"+((ticks%600)/10).toFixed(1).padStart(4,"0");
+};
+function rowOf(s: Shot): ShotRow {
+  const q=s.leaf;
+  return {page:s.pi+1,panel:s.cell.n,role:q.role,seconds:q.dur,action:q.cap || q.beat,
+    audio:q.aud,camera:q.camn,arrows:movesOf(s.pg,s.id)};
+}
 
-/* ---------- wordless animatic ---------- */
-function Animatic({ shots, setDur, onPlay }: { shots: Shot[]; setDur: (id: string, v: number) => void; onPlay: () => void }) {
-  const t = useTheme(), [now, setNow] = useState(0), [on, setOn] = useState(false), [words, setWords] = useState(false), [over, setOver] = useState(false), [fill, setFill] = useState(false);
+interface Screening extends Framing {
+  shots: Shot[]; setDur: (id: string, v: number) => void; onPlay: () => void;
+  slug: string; report: (message:string)=>void;
+}
+function Animatic({ shots, setDur, onPlay, frame, setFrame, slug, report }: Screening) {
+  const [now, setNow] = useState(0), [on, setOn] = useState(false), [words, setWords] = useState(false);
+  const [over, setOver] = useState(false), [fill, setFill] = useState(false);
   const ref = useRef<HTMLCanvasElement>(null), at = useRef(0), cache = useRef<Cache>(new Map());
-  const starts = useMemo(() => { let a = 0; return shots.map((s) => { const b = a; a += s.leaf.dur; return b; }); }, [shots]), total = shots.reduce((a, s) => a + s.leaf.dur, 0);
-  let i = 0; while (i < shots.length - 1 && now >= starts[i + 1] - 1e-6) i++;
-  const shot = shots[i], opt: CutOpt = { layers: over ? ALL : LETTERS, words, fill, bg: "#000", cache: cache.current };
+  const controller = useRef<AbortController|null>(null), [progress,setProgress] = useState<number|null>(null);
+  const [w,h]=screenSize(frame);
+  const t=useTheme(), sound=useCutClick();
+  const starts = useMemo(() => { let a = 0; return shots.map(s => { const b = a; a += s.leaf.dur; return b; }); }, [shots]);
+  const total = shots.reduce((a,s) => a+s.leaf.dur,0);
+  let i = 0;
+  while (i < shots.length - 1 && now >= starts[i+1]-1e-6) i++;
+  const shot = shots[i], opt: CutOpt = { frame, layers: over ? ALL : LETTERS, words, fill: frame==="manga" && fill, bg: "#000", cache: cache.current };
   const seek = (v: number): void => { at.current = clamp(v, 0, total); setNow(at.current); };
-  const tick = useArtTick(), toggle = (): void => { if (!total) return; if (!on) onPlay(); if (!on && at.current >= total - 0.01) seek(0); setOn(!on); };
+  const tick = useArtTick(), toggle = (): void => {
+    if (!total || controller.current) return;
+    if (!on) { onPlay(); if (at.current >= total - .01) seek(0); }
+    setOn(!on);
+  };
   const press = useRef(toggle); press.current = toggle;
-  useEffect(() => { if (!on) return; let id = 0, was = performance.now(); const tick = (n: number): void => { at.current = Math.min(total, at.current + Math.max(0, n - was) / 1000); was = n; setNow(at.current); if (at.current >= total) { setOn(false); return; } id = requestAnimationFrame(tick); }; id = requestAnimationFrame(tick); return () => cancelAnimationFrame(id); }, [on, total]);
-  useEffect(() => { const key = (e: KeyboardEvent): void => { const el = e.target as HTMLElement; if (e.code !== "Space" || e.repeat || /TEXTAREA|SELECT/.test(el.tagName || "") || (el.tagName === "INPUT" && (el as HTMLInputElement).type !== "range")) return; e.preventDefault(); el.blur?.(); press.current(); }; window.addEventListener("keydown", key); return () => window.removeEventListener("keydown", key); }, []);
-  useEffect(() => { const g = ref.current?.getContext("2d"); if (g && shot) drawCut(g, 0, 0, 1280, 720, shot, opt); const nxt = shots[i + 1]; if (!nxt) return; const id = setTimeout(() => drawCut(sheet(1280, 720), 0, 0, 1280, 720, nxt, opt), 40); return () => clearTimeout(id); }, [shot?.cell, shot?.pg.marks, words, over, fill, tick]);
+  const click = useRef(sound.click); click.current = sound.click;
+  useEffect(()=>()=>{controller.current?.abort();},[]);
+  useEffect(()=>{
+    if(at.current>total) seek(total);
+    if(!total) setOn(false);
+  },[total]);
+  useEffect(() => {
+    if (!on) return;
+    let id=0, was=performance.now();
+    const advance = (n:number) => {
+      const prev=at.current;
+      at.current=Math.min(total,prev+Math.max(0,n-was)/1000);
+      if (starts.some(start=>start>prev+1e-6 && start<=at.current+1e-6)) click.current();
+      was=n; setNow(at.current);
+      if (at.current>=total) setOn(false);
+      else id=requestAnimationFrame(advance);
+    };
+    id=requestAnimationFrame(advance);
+    return ()=>cancelAnimationFrame(id);
+  }, [on, total, starts]);
+  useEffect(() => {
+    const key=(e:KeyboardEvent)=>{
+      const el=e.target as HTMLElement;
+      if(e.code!=="Space"||e.repeat||el.closest("textarea,select,button,input:not([type=range]),[role=slider]")) return;
+      e.preventDefault(); press.current();
+    };
+    window.addEventListener("keydown",key);
+    return ()=>window.removeEventListener("keydown",key);
+  }, []);
+  useEffect(() => {
+    const g=ref.current?.getContext("2d");
+    if (g && shot) drawCut(g,0,0,w,h,shot,opt);
+    const nxt=shots[i+1];
+    if (!nxt) return;
+    const id=setTimeout(()=>drawCut(sheet(w,h),0,0,w,h,nxt,opt),50);
+    return ()=>clearTimeout(id);
+  },[shot?.cell,shot?.pg.marks,words,over,fill,tick,frame]);
+  async function movie() {
+    if (!shots.length || controller.current) return;
+    setOn(false);
+    const job=controller.current=new AbortController();
+    setProgress(0); report("");
+    try {
+      const blob=await renderVideo(w,h,shots.map(s=>s.leaf.dur),async(n,g)=>{
+        const s=shots[n];
+        if(s.leaf.img) await wake(s.leaf.img);
+        job.signal.throwIfAborted();
+        drawCut(g,0,0,w,h,s,{...opt,cache:null});
+      },v=>setProgress(Math.round(v*100)),job.signal);
+      job.signal.throwIfAborted();
+      download(blob,slug+"-animatic.webm");
+      report("Exported "+shots.length+" cuts as a silent WebM.");
+    } catch(err) {
+      if (!job.signal.aborted) report(err instanceof Error ? "WebM export failed. "+err.message : "This browser could not export WebM.");
+    } finally { controller.current=null; setProgress(null); }
+  }
   if (!shot) return <p style={{ margin: "24px 0", maxWidth: 560 }}>Every cut is skipped. Bring one back in the storyboard to play it.</p>;
-  const bare = shots.filter((s) => !s.leaf.img).length;
+  const bare = shots.filter(s=>!s.leaf.img&&!hasSketch(s.pg.marks,s.id)).length;
   return (
-    <div className="screening" style={{ maxWidth: 1040, margin: "0 auto", display: "grid", gap: 12 }}>
-      <div style={{ ...line, justifyContent: "space-between", gap: 10 }}>
-        <Seg label="Dialogue" value={words ? "w" : "s"} onChange={(v) => setWords(v === "w")} options={[{ v: "s", l: "Wordless" }, { v: "w", l: "With Dialogue" }]} />
-        <div style={line}><Btn on={over} onClick={() => setOver(!over)}>Show movement arrows</Btn><Btn on={fill} onClick={() => setFill(!fill)}>Fill the frame</Btn></div>
+    <div className="screening">
+      <div className="productionBar">
+        <FramePicker frame={frame} setFrame={setFrame}/>
+        <Seg label="Dialogue" value={words ? "w" : "s"} onChange={v=>setWords(v==="w")} options={[{v:"s",l:"Wordless"},{v:"w",l:"With Dialogue"}]}/>
+        <div style={line}>
+          <Btn on={over} onClick={()=>setOver(!over)}>Show movement arrows</Btn>
+          {frame==="manga"&&<Btn on={fill} onClick={()=>setFill(!fill)}>Fill the frame</Btn>}
+        </div>
+        {progress===null?<Btn off={!videoAvailable()} onClick={()=>void movie()}>Export WebM</Btn>:
+          <Btn onClick={()=>controller.current?.abort()}>Cancel export · {progress}%</Btn>}
       </div>
-      <canvas ref={ref} width={1280} height={720} role="img" aria-label={"Cut " + (i + 1) + ": " + (shot.leaf.beat || shot.leaf.role)} onClick={toggle} style={{ display: "block", width: "100%", aspectRatio: "16 / 9", background: "#000", cursor: "pointer" }} />
-      <div style={{ ...line, gap: 10 }}>
-        <Btn solid onClick={toggle}>{on ? "Pause" : "Play"}</Btn><Btn label="Previous cut" off={i === 0 && now === 0} onClick={() => seek(starts[now - starts[i] > 0.4 ? i : Math.max(0, i - 1)])}>Previous</Btn><Btn label="Next cut" off={i === shots.length - 1} onClick={() => seek(starts[i + 1])}>Next</Btn>
-        <span style={{ fontVariantNumeric: "tabular-nums", fontWeight: 600 }}>{clock(now)} / {clock(total)}</span><span style={{ fontVariantNumeric: "tabular-nums" }}>Cut {i + 1} of {shots.length}</span><span style={{ flex: 1 }} />
-        <span style={{ fontSize: 14, color: t.text.secondary }}>Page {shot.pi + 1}, panel {shot.cell.n}. {shot.leaf.beat || shot.leaf.role}</span><Secs value={shot.leaf.dur} label="Seconds for this cut" onSet={(v) => setDur(shot.id, v)} />
+      {progress!==null && <div role="status" className="videoStatus"><progress value={progress} max="100"/> Exporting the current cut list. Keep this view open.</div>}
+      {!videoAvailable() && <small>WebM export needs a browser with video encoding support. Try Chrome or Edge.</small>}
+      <div className="projection">
+        <canvas ref={ref} width={w} height={h} role="img" aria-label={"Cut " + (i+1) + ": " + (shot.leaf.beat || shot.leaf.role)}
+          onClick={toggle} style={{width:"min(100%, "+(formats[frame]*51)+"vh)"}}/>
       </div>
-      <div>
-        <input type="range" aria-label="Timeline" min={0} max={total} step={0.01} value={now} onChange={(e: ChangeEvent<HTMLInputElement>) => seek(Number(e.target.value))} style={{ width: "100%", margin: 0, display: "block", accentColor: t.text.primary }} />
-        <div style={{ display: "flex", gap: 2, marginTop: 6 }}>{shots.map((s, n) => <button key={s.id} type="button" aria-label={"Go to cut " + (n + 1)} aria-current={n === i} onClick={() => seek(starts[n])} style={{ flex: s.leaf.dur + " 1 0", minWidth: 0, height: 30, padding: 0, border: 0, overflow: "hidden", borderRadius: t.radius.sm, cursor: "pointer", font: "inherit", fontSize: 13, background: n === i ? t.fill.primary : t.fill.secondary, color: n === i ? t.text.onPrimary : t.text.primary }}>{n + 1}</button>)}</div>
+      <div className="transport">
+        <div style={line}>
+          <Btn solid off={progress!==null} onClick={toggle}>{on ? "Pause" : "Play"}</Btn>
+          <Btn label="Previous cut" off={i===0&&now===0} onClick={()=>seek(starts[now-starts[i]>.4?i:Math.max(0,i-1)])}>Previous</Btn>
+          <Btn label="Next cut" off={i===shots.length-1} onClick={()=>seek(starts[i+1])}>Next</Btn>
+          <Btn on={sound.enabled} off={sound.failed} onClick={sound.toggle}>Cut click</Btn>
+        </div>
+        <strong>{clock(now)} / {clock(total)}</strong>
+        <span>Cut {i+1} of {shots.length}</span>
+        <span style={{color:t.text.secondary}}>Page {shot.pi+1}, panel {shot.cell.n} · {shot.leaf.beat || shot.leaf.role}</span>
+        <Secs value={shot.leaf.dur} label="Seconds for this cut" onSet={v=>setDur(shot.id,v)}/>
       </div>
-      <p style={{ margin: 0, fontSize: 14, lineHeight: "20px", color: t.text.secondary }}>Space plays and pauses. {words ? "Balloons, captions and sound effects are showing." : "Balloons, captions and sound effects are hidden, so the pictures have to carry it."}{bare ? " " + bare + (bare === 1 ? " cut has no image yet and plays as a rough guide." : " cuts have no image yet and play as rough guides.") : ""}</p>
+      {sound.failed && <small role="status">This browser blocked the cut click.</small>}
+      <Timeline shots={shots} starts={starts} total={total} now={now} index={i} seek={seek} pause={()=>setOn(false)} setDur={setDur}/>
+      <small>Space plays and pauses. WebM uses these framing and overlay settings, without audio.{bare ? " " + bare + (bare===1?" cut uses a staging guide.":" cuts use staging guides."):""}</small>
     </div>
   );
 }
 
 /* ---------- app ---------- */
-type ToolId = "select" | Exclude<Kind, "stamp">;
+type ToolId = "select" | "eraser" | Exclude<Kind, "stamp">;
 type View = "sequences" | "pages" | "cuts" | "play";
-type Hold = { k: "pan"; id: string; x: number; y: number; ox: number; oy: number } | { k: "cut"; id: string } | { k: "mark"; id: string; x: number; y: number; pts: number[] } | { k: "end"; id: string } | { k: "scale"; id: string; d: number; z: number } | { k: "pull"; id: string } | { k: "turn"; id: string; under: boolean } | { k: "draw" };
-const TOOLS: { v: Exclude<Kind, "stamp">; l: string; help: string }[] = [{ v: "balloon", l: "Balloon", help: "Click to place. Drag the round handle to aim the tail." }, { v: "box", l: "Caption", help: "Click to place a narration box." }, { v: "sfx", l: "SFX", help: "Click to place a sound effect." }, { v: "ink", l: "Ink pen", help: "Draw freehand." }, { v: "focus", l: "Focus lines", help: "Press on the centre and drag out to clear it." }, { v: "speed", l: "Speed lines", help: "Drag in the direction of travel." }];
+type SketchDrag = {
+  k: "sketch"; pointer: number; panel: PCell; original: Leafy; marks: Mark[];
+  erase: boolean; last: P2 | null; stroke?: Mark;
+};
+type Hold = SketchDrag | { k: "pan"; id: string; x: number; y: number; ox: number; oy: number } | { k: "cut"; id: string } | { k: "mark"; id: string; x: number; y: number; pts: number[] } | { k: "end"; id: string } | { k: "scale"; id: string; d: number; z: number } | { k: "pull"; id: string } | { k: "turn"; id: string; under: boolean } | { k: "draw" };
+const TOOLS: { v: Exclude<Kind, "stamp">; l: string; help: string }[] = [{ v: "balloon", l: "Balloon", help: "Click to place. Drag the round handle to aim the tail." }, { v: "box", l: "Caption", help: "Click to place a narration box." }, { v: "sfx", l: "SFX", help: "Click to place a sound effect." }, { v: "focus", l: "Focus lines", help: "Press on the centre and drag out to clear it." }, { v: "speed", l: "Speed lines", help: "Drag in the direction of travel." }];
 /* ---------- tutorial: a bar above the work, so the real controls stay in reach ---------- */
 type Spot = "layouts" | "image" | "arrows" | "text" | "tabs";
 const LESSONS: { title: string; spot: Spot; to: string; say: string }[] = [
@@ -801,11 +940,19 @@ async function examplePage():Promise<Deck> {
 export default function MangaBuilder() {
   const t = useTheme(), accent = "#df2343", dim = { fontSize: 14, lineHeight: "20px", color: t.text.secondary };
   const [zoomPage,setZoomPage]=useState(false);
+  const [nib, setNib] = useState(6), [rubber, setRubber] = useState(54), [lightInk, setLightInk] = useState(false);
+  const brushCursor = useRef<HTMLSpanElement>(null);
   const [deck, setDeck] = useState<Deck>(START), [view, setView] = useState<View>("sequences"), [at, setAt] = useState(0), [sel, setSel] = useState(leaves(START.pages[0].tree)[0].id), [cut, setCut] = useState(""), [mark, setMark] = useState("");
   const choosing = view === "sequences";
   const [illustration, setIllustration] = useState<Pattern|null>(null);
+  const [takeChoice, setTakeChoice] = useState<TakeChoice | null>(null);
   const [opening, setOpening] = useState(true);
   const [picker, setPicker] = useState<"seq" | "own">("seq"), [showPicker, setShowPicker] = useState(false), [mode, setMode] = useState<"align" | "direct">("align"), [tool, setTool] = useState<ToolId>("select"), [layers, setLayers] = useState<Show>(ALL), [path, setPath] = useState(false), [adding, setAdding] = useState(false), [hot, setHot] = useState("");
+  const sketching = mode === "direct" && (tool === "ink" || tool === "eraser");
+  const chooseNib = (next: "ink" | "eraser" | "select"): void => {
+    setTool(next); setMark("");
+    if (next !== "select") setLayers(l => ({ ...l, sketch: true }));
+  };
   const [shape, setShape] = useState("speech"), [sfx, setSfx] = useState("DON!"), [white, setWhite] = useState(false), [rows, setRows] = useState(3), [cols, setCols] = useState(2), [layName, setLayName] = useState(""), [across4, setAcross4] = useState("3"), [ghost, setGhost] = useState<{ id: string; x: number; y: number } | null>(null);
   const [width, setWidth] = useState(760), [wide, setWide] = useState(true), [msg, setMsg] = useState(""), [kept, setKept] = useState(""), [out, setOut] = useState<{ c: HTMLCanvasElement; name: string } | null>(null), [hist, setHist] = useState([0, 0]);
   const [tour, setTour] = useState(false), [lesson, setLesson] = useState(0), [done, setDone] = useState<Record<string, boolean>>({}), side = useRef<HTMLElement>(null), spot = useRef<HTMLDivElement>(null);
@@ -833,33 +980,59 @@ export default function MangaBuilder() {
   const dropMark = (): void => { page("", (p) => ({ ...p, marks: p.marks.filter((m) => m.id !== mark) })); setMark(""); };
   const open = (i: number, id = ""): void => { setAt(i); setCut(""); setMark(""); setSel(id || leaves(cur.current.pages[i].tree)[0].id); };
 
-  /* This browser keeps the project between visits. A saved JSON file is still the full-size copy. */
-  const saving = useRef(false), again = useRef(false), saved = useRef(START);
-  const persist = async (): Promise<void> => {
-    if (saving.current) { again.current = true; return; } saving.current = true;
-    const d = boardToSave(), r = await keep(d).catch((): Kept => "full"), n = d.pages.length === 1 ? "1 page" : d.pages.length + " pages"; saving.current = false;
-    setKept(r === "blocked" ? "This browser blocks auto-save here. Use Save JSON to keep your work." : r === "full" ? "Auto-save is out of space. Use Save JSON to keep your work." : r === "bare" ? "Auto-save has no room for the images, only the layouts and notes. Use Save JSON to keep everything." : n + " saved in this browser at " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + (r === "small" ? ", with smaller image copies" : ""));
-    if (r === "ok" || r === "small" || r === "bare") {
-      // An undo can return to the previous snapshot while keep() is encoding a newer edit.
-      if (boardToSave() === saved.current && boardToSave() !== d) again.current = true;
+  /* One browser draft. A portable JSON download remains the independent backup. */
+  const saving = useRef(false), revision = useRef(0), saved = useRef(START), legacy = useRef<string | null>(null);
+  const [storageIssue, setStorageIssue] = useState("");
+  const persist = async (leaving = false): Promise<void> => {
+    if ((saving.current && !leaving) || !ready.current) return;
+    saving.current = true;
+    const d = boardToSave(), turn = ++revision.current;
+    try {
+      const images = await boardImages(d);
+      if (turn !== revision.current) return;
+      await writeDraft(serialize(d, images), leaving);
+      if (turn !== revision.current) return;
       saved.current = d;
+      setStorageIssue("");
+      if (legacy.current) {
+        // Never retire an old draft before a complete IndexedDB commit.
+        try { if (localStorage.getItem(KEEP) === legacy.current) localStorage.removeItem(KEEP); } catch { /* Already saved. */ }
+        legacy.current = null;
+      }
+      const n = d.pages.length === 1 ? "1 page" : d.pages.length + " pages";
+      if (d === boardToSave()) setKept(n + " saved in this browser at " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }));
+    } catch (error) {
+      if (turn !== revision.current) return;
+      setKept("");
+      setStorageIssue((error as DOMException)?.name === "QuotaExceededError"
+        ? "Browser storage is full. Recent changes could not be saved."
+        : "Auto-save failed. This browser could not save the complete storyboard.");
+    } finally {
+      if (turn === revision.current) {
+        saving.current = false;
+        // Another edit (including Undo) can arrive during an encode or disk write.
+        if (d !== boardToSave() && boardToSave() !== saved.current) void persistRef.current();
+      }
     }
-    if (again.current) { again.current = false; void persistRef.current(); }
   };
   const persistRef = useRef(persist); persistRef.current = persist;
   useEffect(() => {
-    let was: string | null = null; try { was = localStorage.getItem(KEEP); } catch { setKept("This browser blocks auto-save here. Use Save JSON to keep your work."); }
-    if (!was) {
-      ready.current = true;
-      setOpening(false);
-      return;
-    }
-    void fromFile(was).then(({ deck: d, lost }) => {
+    const restore = async (): Promise<void> => {
+      const draft = await readDraft().catch(() => {
+        setStorageIssue("This browser could not open auto-save.");
+        return undefined;
+      });
+      let was: string | null = null;
+      if (!draft) try { was = localStorage.getItem(KEEP); } catch { /* Legacy storage is optional. */ }
+      if (!draft && !was) return;
+      const { deck: d, lost } = draft ? await unpack(draft, setMsg) : await fromFile(was!, setMsg);
       if (cur.current !== START) return;
-      saved.current = d;
+      if (was && !lost) legacy.current = was;
+      else saved.current = d;
       put(d); setSel(leaves(d.pages[0].tree)[0].id);
       setMsg(lost ? "Recovered your storyboard. " + missingNotice(lost) + " Load your full JSON file to recover the artwork." : "Your last storyboard is back.");
-    }).catch(() => setMsg("The copy kept in this browser could not be read. Load your JSON file instead.")).finally(() => {
+    };
+    void restore().catch(() => setMsg("The copy kept in this browser could not be read. Load your JSON file instead.")).finally(() => {
       ready.current = true;
       setOpening(false);
       if (boardToSave() !== saved.current) void persistRef.current();
@@ -867,19 +1040,81 @@ export default function MangaBuilder() {
   }, []);
   useEffect(() => {
     if (boardToSave() === saved.current) return;
-    const id = setTimeout(() => { if (ready.current && boardToSave() !== saved.current) void persistRef.current(); }, 900);
+    setKept("");
+    const id = setTimeout(() => { if (boardToSave() !== saved.current) void persistRef.current(); }, 300);
     return () => clearTimeout(id);
   }, [deck]);
   useEffect(() => {
-    const bye = (): void => { if (boardToSave() !== saved.current || saving.current) store(boardToSave(), level); };
-    window.addEventListener("pagehide", bye); return () => window.removeEventListener("pagehide", bye);
+    const flush = (): void => { if (boardToSave() !== saved.current || saving.current) void persistRef.current(true); };
+    const hidden = (): void => { if (document.hidden) flush(); };
+    document.addEventListener("visibilitychange", hidden);
+    window.addEventListener("pagehide", flush);
+    return () => {
+      document.removeEventListener("visibilitychange", hidden);
+      window.removeEventListener("pagehide", flush);
+    };
   }, []);
   /* Redraw when full pixels arrive, and go sharp again once a drag settles. */
   useArtTick(); const busy = useRef(0), [, settle] = useState(0);
   const rush = (): void => { clearTimeout(busy.current); busy.current = window.setTimeout(() => { busy.current = 0; settle((n) => n + 1); }, 160); };
 
+  // A shot and its optional still must be one undoable edit. Decode before
+  // changing anything, then check that the original panel is still current.
+  const importShot = async (id: string, shot: CameraShot, image?: Blob): Promise<void> => {
+    const original = leaves(pg.tree).find(n => n.id === id);
+    if (!original) return;
+    let img = "";
+    if (image) {
+      try { img = await takeImage(image); }
+      catch { setMsg("The shot image could not be read. The panel is unchanged."); return; }
+    }
+    const destination = cur.current.pages.find(p => p.id === pg.id);
+    if (!destination || findNode(destination.tree, id) !== original) {
+      if (img) { const a = ART[img]; if (a.full) release(a.full); delete ART[img]; }
+      setMsg("The target panel changed. Select it and import the shot again."); return;
+    }
+    const matchSize = (size: string): string => size.toLowerCase().replace(/[^a-z]/g, "");
+    const size = ROLES.find(r => matchSize(shot.size) === matchSize(r));
+    // Film Simulator v35 has no shot size field. Focal length alone cannot supply it.
+    const data: Partial<RecoveredLeaf> = { camn: shot.camera, link: shot.link };
+    if (size && size !== original.role) {
+      data.role = size;
+      data.hint = CUES[size];
+      if (ROLES.some(r => r.toLowerCase() === original.beat.toLowerCase())) data.beat = "";
+    }
+    if (img) Object.assign(data, { img, missingImageId: undefined, z: 1, ox: 0, oy: 0, rot: 0, flip: false, fx: "none", lev: 0 });
+    setLeaf(id, data);
+    if (now.current.view === "pages" && now.current.L.cells.some(c => c.leaf.id === id)) {
+      setSel(id); setMode("align"); setMark(""); setCut("");
+    }
+    setMsg([shot.label + (img ? " imported with image." : " camera imported."), size ? "" : "Shot size unchanged.", "Undo restores the previous panel."].filter(Boolean).join(" "));
+  };
+  const applyLink = (text: string): void => {
+    try { void importShot(q.id, readCameraLink(text.trim())); }
+    catch (e) { setMsg((e as Error).message); }
+  };
   /* Images: one file fills its panel, several fill the page in reading order. */
   const take = async (files: Blob[], id: string): Promise<void> => {
+    const json = files.filter(shotFile);
+    if (json.length) {
+      const image = files.find(f => f !== json[0]);
+      if (json.length !== 1 || files.length > 2 || (image && !image.type.startsWith("image/"))) {
+        setMsg("Choose one Film Simulator JSON and, optionally, one matching still."); return;
+      }
+      try {
+        const shots = await readShots(json[0]);
+        const panel = L.cells.find(c => c.leaf.id === id);
+        if (!panel) return;
+        if (shots.length === 1 && !shots[0].preview) await importShot(id, shots[0], image);
+        else setTakeChoice({ shots, panel: panel.n, hasArt: !!panel.leaf.img, paired: !!image,
+          choose: (shot, preview) => {
+            setTakeChoice(null);
+            try { void importShot(id, shot, preview ? monitorBlob(shot.preview) : image); }
+            catch { setMsg("The monitor preview is damaged. Try importing just the camera."); }
+          } });
+      } catch (e) { setMsg((e as Error).message); }
+      return;
+    }
     const list = files.filter((f) => f.type.startsWith("image/")); if (!list.length) { setMsg("Drop an image file: PNG, JPEG or WebP."); return; }
     try {
       const got: string[] = []; let bad = 0; for (const f of list) try { got.push(await takeImage(f)); } catch { bad++; }
@@ -959,7 +1194,12 @@ export default function MangaBuilder() {
     return ()=>{o.disconnect();window.removeEventListener("resize",fit);};
   },[view,zoomPage]);
   const S = Math.min(1.8, width * Math.min(2, typeof window === "undefined" ? 1 : window.devicePixelRatio || 1) / PW), opt: Opt = { how: busy.current ? "draft" : "", layers, rough: true, numbers: true, path, sel: q.id, hot, cut: mode === "align" ? gutter?.id || "" : "", mark: mode === "direct" ? mark : "", accent, cache: cache.current, hits: hits.current, extra: null };
-  const paint = useRef(() => undefined as void); paint.current = () => { const g = canvas.current?.getContext("2d"); if (g) drawPage(g, S, pg, { ...opt, extra: draft.current }); };
+  const paint = useRef(() => undefined as void);
+  paint.current = () => {
+    const g = canvas.current?.getContext("2d"), h = hold.current;
+    const page = h?.k === "sketch" && h.original === pg ? { ...pg, marks: h.marks } : pg;
+    if (g) drawPage(g, S, page, { ...opt, extra: draft.current, rough: !sketching });
+  };
   useEffect(() => { paint.current(); });
   useEffect(() => { const el = shown.current; if (el && out) { el.replaceChildren(out.c); out.c.style.cssText = "display:block;width:100%;height:auto;border:1px solid #0003"; el.scrollIntoView({ block: "nearest" }); } }, [out]);
 
@@ -971,19 +1211,68 @@ export default function MangaBuilder() {
       const c = L.cells.find((n) => n.leaf.id === m.p); if (!c || !layers[layerOf(m)]) continue;
       if (m.k === "stamp") { const g = grips(m, c), r = -m.a * Math.PI / 180, dx = x - g.x, dy = y - g.y; if (Math.abs(dx * Math.cos(r) - dy * Math.sin(r)) < Math.max(20, g.w / 2 + 6) && Math.abs(dx * Math.sin(r) + dy * Math.cos(r)) < Math.max(20, g.h / 2 + 6)) return m; continue; }
       const p = toPage(m.pts, c.box), r = hits.current.get(m.id);
+      if (m.k === "ink") {
+        if (inside(c.poly, x, y) && p.length === 2 && near(x, y, [p[0], p[1]], m.z / 2 + 8)) return m;
+        if (!inside(c.poly, x, y)) continue;
+      }
       if (WORDS.includes(m.k) && r && x > r[0] - 6 && x < r[0] + r[2] + 6 && y > r[1] - 6 && y < r[1] + r[3] + 6) return m;
       if (m.k !== "balloon" && m.k !== "focus") for (let i = 0; i + 3 < p.length; i += 2) if (segDist(x, y, [p[i], p[i + 1]], [p[i + 2], p[i + 3]]) < 14) return m;
       if (m.k === "focus" && near(x, y, [p[0], p[1]], 24)) return m;
     }
     return null;
   };
+  const followNib = ([x, y]: P2): void => {
+    const el = brushCursor.current;
+    if (!el) return;
+    el.hidden = x < 0 || x > PW || y < 0 || y > PH;
+    el.style.left = x / PW * 100 + "%"; el.style.top = y / PH * 100 + "%";
+  };
+  // Preview all fragments in memory until pointerup. A long drag, including
+  // several strokes crossed by an eraser, becomes a single undo operation.
+  const sampleNib = (h: SketchDrag, point: P2, final = false): void => {
+    const { poly, box, leaf } = h.panel;
+    const onPanel = inside(poly, point[0], point[1]);
+    if (!onPanel && !h.last) return;
+    const to = !onPanel && h.last ? atEdge(poly, h.last, point) : point;
+    if (h.erase) {
+      const marks: Mark[] = [];
+      let changed = false;
+      for (const m of h.marks) {
+        const parts = m.p === leaf.id && m.k === "ink"
+          ? eraseStroke(toPage(m.pts, box), h.last || to, to, (rubber + m.z) / 2)
+          : null;
+        if (!parts) marks.push(m);
+        else {
+          changed = true;
+          for (const part of parts) marks.push({ ...m, id: uid(), pts: toLocal(part, box) });
+        }
+      }
+      if (changed) h.marks = marks;
+    } else if (!h.stroke) {
+      h.stroke = { id: uid(), p: leaf.id, k: "ink", pts: toLocal(to, box), s: "", z: nib, a: 0, v: "", w: lightInk, l: 1, f: false };
+      h.marks = [...h.marks, h.stroke];
+    } else {
+      const [x, y] = toPage(h.stroke.pts.slice(-2), box);
+      if (Math.hypot(x - to[0], y - to[1]) > (final || !onPanel ? 0.01 : 2)) h.stroke.pts.push(...toLocal(to, box));
+    }
+    if (!onPanel) h.stroke = undefined;
+    h.last = onPanel ? point : null;
+  };
   const begin = (e: PtrEvt<HTMLCanvasElement>): void => {
-    if (e.button) return; e.currentTarget.setPointerCapture((e.nativeEvent as unknown as { pointerId: number }).pointerId);
+    if (e.button || !e.isPrimary || hold.current) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
     const [x, y] = spotOf(e), c = cellAt(L, x, y);
     if (mode === "align") {
       const g = L.cuts.filter((k) => segDist(x, y, k.p, k.q) < Math.max(10, pg.gut * 0.6)).pop();
       if (g && !inside(c.poly, x, y)) { setCut(g.id); hold.current = { k: "cut", id: g.id }; return; }
       setSel(c.leaf.id); setCut(""); if (c.leaf.img) hold.current = { k: "pan", id: c.leaf.id, x, y, ox: c.leaf.ox, oy: c.leaf.oy };
+      return;
+    }
+    if (tool === "ink" || tool === "eraser") {
+      if (!inside(c.poly, x, y)) return;
+      const h: SketchDrag = { k: "sketch", pointer: e.pointerId, original: pg, panel: c, last: null, erase: tool === "eraser", marks: pg.marks };
+      setSel(c.leaf.id); setMark(""); setLayers(l => l.sketch ? l : { ...l, sketch: true });
+      hold.current = h; followNib([x, y]); sampleNib(h, [x, y]); paint.current();
       return;
     }
     const ac = active && L.cells.find((n) => n.leaf.id === active.p);
@@ -995,19 +1284,28 @@ export default function MangaBuilder() {
         if (g.pull && near(x, y, g.pull, 18)) { hold.current = { k: "pull", id: active.id }; return; }
       } else if (active.pts.length === 4) { const p = toPage(active.pts, ac.box); if (near(x, y, [p[2], p[3]], 20)) { hold.current = { k: "end", id: active.id }; return; } }
     }
-    const h = tool === "ink" || tool === "focus" || tool === "speed" ? null : ((m) => (tool !== "select" && m?.k === "stamp" ? null : m))(hitMark(x, y));
+    const h = tool === "focus" || tool === "speed" ? null : ((m) => (tool !== "select" && m?.k === "stamp" ? null : m))(hitMark(x, y));
     if (h) { const hc = L.cells.find((n) => n.leaf.id === h.p) as PCell; setMark(h.id); setSel(h.p); hold.current = { k: "mark", id: h.id, x, y, pts: toPage(h.pts, hc.box) }; return; }
     setSel(c.leaf.id); setMark(""); if (tool === "select") return;
     setLayers((l) => ({ ...l, text: true }));
     const make = (pts: number[], s: string, z: number, d: Partial<Mark> = {}): Mark => ({ id: uid(), p: c.leaf.id, k: tool, pts: toLocal(pts, c.box), s, z, a: 0, v: "", w: false, l: 1, f: false, ...d });
     if (tool === "balloon" || tool === "box" || tool === "sfx") { focusText.current = true; const side = x > PW / 2 ? -1 : 1; addMark(tool === "balloon" ? make([x, y, x + side * 60, y + 120], "Say it here", 23, { v: shape }) : tool === "box" ? make([x, y], q.cap && c.leaf.id === q.id ? q.cap : "Later that night", 21) : make([x, y], sfx || "DON!", 92, { a: -8, w: white })); setTool("select"); return; }
-    draft.current = make(tool === "ink" ? [x, y] : [x, y, x + 0.5, y], "", 5, { w: white }); hold.current = { k: "draw" };
+    draft.current = make([x, y, x + 0.5, y], "", 5, { w: white }); hold.current = { k: "draw" };
   };
   const drag = (e: PtrEvt<HTMLCanvasElement>): void => {
-    const h = hold.current; if (!h) return; const [x, y] = spotOf(e);
+    const h = hold.current;
+    if (!e.isPrimary || (!h && !sketching)) return;
+    const [x, y] = spotOf(e);
+    if (sketching) followNib([x, y]);
+    if (!h) return;
+    if (h.k === "sketch") {
+      if (h.pointer !== e.pointerId) return;
+      for (const point of e.nativeEvent.getCoalescedEvents?.() || []) sampleNib(h, spotOf(point));
+      sampleNib(h, [x, y]); paint.current(); return;
+    }
     if (h.k === "pan") { const c = L.cells.find((n) => n.leaf.id === h.id); rush(); if (c) setLeaf(h.id, { ox: clamp(h.ox + (x - h.x) / c.box[2], -2, 2), oy: clamp(h.oy + (y - h.y) / c.box[3], -2, 2) }, "pan"); return; }
     if (h.k === "cut") { const g = L.cuts.find((n) => n.id === h.id); if (g) { const v = g.dir === "h" ? (y - g.box[1]) / g.box[3] : ((rtl ? PW - x : x) - g.box[0]) / g.box[2]; rush(); page("cut" + h.id, (p) => ({ ...p, tree: mapNode(p.tree, h.id, (n) => ({ ...n, at: clamp(v, 0.1, 0.9) }) as Cut) })); } return; }
-    if (h.k === "draw") { const d = draft.current; if (!d) return; const c = L.cells.find((n) => n.leaf.id === d.p) as PCell, p = toLocal([x, y], c.box), w = toPage(d.pts, c.box), n = w.length; if (d.k !== "ink") d.pts = [d.pts[0], d.pts[1], p[0], p[1]]; else if (Math.hypot(x - w[n - 2], y - w[n - 1]) > 5) d.pts = [...d.pts, ...p]; paint.current(); return; }
+    if (h.k === "draw") { const d = draft.current; if (!d) return; const c = L.cells.find((n) => n.leaf.id === d.p) as PCell; d.pts = [d.pts[0], d.pts[1], ...toLocal([x, y], c.box)]; paint.current(); return; }
     const m = pg.marks.find((n) => n.id === h.id), c = m && L.cells.find((n) => n.leaf.id === m.p); if (!m || !c) return;
     if (m.k === "stamp") did("handle");
     if (h.k === "mark") { setM(h.id, { pts: toLocal(h.pts.map((v, i) => v + (i % 2 ? y - h.y : x - h.x)), c.box) }, "drag"); return; }
@@ -1017,7 +1315,20 @@ export default function MangaBuilder() {
     else if (h.k === "pull") { const far = s.ax === "x" ? Math.abs(dx * Math.cos(r) + dy * Math.sin(r)) : Math.abs(-dx * Math.sin(r) + dy * Math.cos(r)); setM(h.id, { l: clamp(2 * (far - 12) / (s.ax === "x" ? m.z : m.z * s.r), 0.5, 5) }, "pull"); }
     else { let a = Math.atan2(dy, dx) * 180 / Math.PI + (h.under ? -90 : 90); const snap = Math.round(a / 45) * 45; if (Math.abs(a - snap) < 4) a = snap; setM(h.id, { a: Math.round(((a + 540) % 360) - 180) }, "turn"); }
   };
-  const finish = (): void => {
+  const finish = (e: PtrEvt<HTMLCanvasElement>): void => {
+    if (!e.isPrimary) return;
+    if (hold.current?.k === "sketch") {
+      const h = hold.current;
+      if (h.pointer !== e.pointerId) return;
+      hold.current = null;
+      if (e.type === "pointerup" && cur.current.pages[idx] === h.original) {
+        sampleNib(h, spotOf(e), true);
+        if (h.marks !== h.original.marks) page("", p => ({ ...p, marks: h.marks }));
+      }
+      if (brushCursor.current && e.pointerType === "touch") brushCursor.current.hidden = true;
+      paint.current();
+      return;
+    }
     const h = hold.current, d = draft.current; hold.current = null; draft.current = null;
     /* A mark moved onto another panel belongs to that panel's cut. */
     if (h?.k === "mark") { const m = pg.marks.find((n) => n.id === h.id), c = m && L.cells.find((n) => n.leaf.id === m.p); if (m && c && m.k !== "ink") { const w = toPage(m.pts, c.box), to = cellAt(L, w[0], w[1]); if (to !== c) { setM(m.id, { p: to.leaf.id, pts: toLocal(w, to.box) }, "drag"); setSel(to.leaf.id); } } }
@@ -1045,12 +1356,13 @@ export default function MangaBuilder() {
   now.current = { take, setLeaf, rush, L, q, mode, view, spotOf, load: (s) => { void accept(s); } };
   const keys = useRef<(e: KeyboardEvent) => void>(() => undefined);
   keys.current = (e) => {
+    if (takeChoice) return;
     if (/INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement).tagName || "")) return;
     if (choosing) return;
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); if (e.shiftKey) step(next.current, past.current); else step(past.current, next.current); }
     else if (view !== "pages") return;
     else if ((e.key === "Delete" || e.key === "Backspace") && mode === "direct" && active) { e.preventDefault(); dropMark(); }
-    else if (e.key === "Escape") { setMark(""); setTool("select"); }
+    else if (e.key === "Escape") { if (hold.current?.k === "sketch") hold.current = null; setMark(""); setTool("select"); }
   };
   useEffect(() => {
     const stop = (e: DragEvent): void => e.preventDefault(), key = (e: KeyboardEvent): void => keys.current(e);
@@ -1071,7 +1383,30 @@ export default function MangaBuilder() {
   const slug = deck.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "manga-storyboard";
   const send = async (c: HTMLCanvasElement, name: string): Promise<void> => { const b = await new Promise<Blob | null>((ok) => c.toBlob(ok, "image/png")); if (!b) { setMsg("The PNG could not be made. This device may be out of memory. Save JSON, then reload."); return; } download(b, name); setOut({ c, name }); setMsg(""); did("save"); };
   const png = async (i: number, board: boolean): Promise<void> => { setMsg("Making the PNG."); await wakeAll(picturesOf(cur.current.pages[i])); await breathe(); const g = sheet((board ? 1560 : PW) * 2.48, PH * 2.48); if (board) drawBoard(g, 2.48, cur.current, i); else drawPage(g, 2.48, cur.current.pages[i], { ...PLAIN, layers: LETTERS }); await send(g.canvas, slug + "-page-" + (i + 1) + (board ? "-directors-board" : "-clean") + ".png"); };
-  const sheets = async (): Promise<void> => { const n = Math.ceil(live.length / SHEET); for (let i = 0; i < n; i++) { setMsg("Making sheet " + (i + 1) + " of " + n + "."); await wakeAll(live.slice(i * SHEET, i * SHEET + SHEET).flatMap((s) => (s.leaf.img && ART[s.leaf.img] ? [s.leaf.img] : []))); await breathe(); await send(drawSheet(live, i, deck.title, layers), slug + "-storyboard" + (n > 1 ? "-" + (i + 1) : "") + ".png"); if (i < n - 1) await new Promise((ok) => setTimeout(ok, 400)); } };
+  const frame=readFrame(deck.frame);
+  const setFrame=(v:FrameMode)=>update("frame",d=>({...d,frame:v}));
+  const [printing,setPrinting]=useState(false);
+  async function print(cuts:boolean) {
+    if(printing) return;
+    setPrinting(true);
+    try {
+      await printProject(deck.title,cuts?live.length:deck.pages.length,cuts,async i=>{
+        await breathe();
+        if(cuts) {
+          const s=live[i], w=960, h=Math.round(w/formats[frame]), g=sheet(w,h);
+          if(s.leaf.img) await wake(s.leaf.img);
+          drawCut(g,0,0,w,h,s,{frame,layers,words:layers.text,fill:false,bg:"#ececef",cache:null});
+          return printCard(rowOf(s),i+1,g.canvas);
+        }
+        const pg=deck.pages[i], g=sheet(PW*1.6,PH*1.6);
+        await wakeAll(picturesOf(pg));
+        drawPage(g,1.6,pg,{...PLAIN,layers:LETTERS});
+        return g.canvas;
+      },setMsg);
+    } catch { setMsg("Could not prepare the print sheets. Try downloading PNGs."); }
+    finally {setPrinting(false);}
+  }
+  const sheets = async (): Promise<void> => { const n = Math.ceil(live.length / SHEET); for (let i = 0; i < n; i++) { setMsg("Making sheet " + (i + 1) + " of " + n + "."); await wakeAll(live.slice(i * SHEET, i * SHEET + SHEET).flatMap((s) => (s.leaf.img && ART[s.leaf.img] ? [s.leaf.img] : []))); await breathe(); await send(drawSheet(live, i, deck.title, layers, frame), slug + "-storyboard" + (n > 1 ? "-" + (i + 1) : "") + ".png"); if (i < n - 1) await new Promise((ok) => setTimeout(ok, 400)); } };
   const save = async (): Promise<void> => { setMsg("Packing the file."); try { const s = await toFile(cur.current); download(new Blob([s], { type: "application/json" }), slug + ".json"); setMsg("Saved " + slug + ".json, " + (s.length / 1048576).toFixed(1) + " MB with images."); did("save"); } catch { setMsg("The file could not be made. This device may be out of memory. Close other tabs and try again."); } };
   const copy = async (): Promise<void> => { try { await navigator.clipboard.writeText(await toFile(cur.current)); setMsg("Project copied. Paste it onto this page to load it again."); did("save"); } catch { setMsg("Copying is blocked in this browser. Use Save JSON."); } };
   const whole = (): void => { const im = ART[q.img]; if (im) setLeaf(q.id, { z: clamp(Math.min(cell.box[2] / im.w, cell.box[3] / im.h) / Math.max(cell.box[2] / im.w, cell.box[3] / im.h), 0.5, 1), ox: 0, oy: 0, rot: 0 }); };
@@ -1149,7 +1484,7 @@ export default function MangaBuilder() {
       </div>
     </section>
   ) : null;
-  const simOk = q.link.startsWith(SIM) && q.link.includes("#s="), pat = PATTERNS.find((p) => p.id === pg.pat), help = TOOLS.find((n) => n.v === tool)?.help || "Drag an arrow onto a panel, or click it to place it in panel " + cell.n + ".";
+  const simOk = q.link.startsWith(SIM) && q.link.includes("#s="), pat = PATTERNS.find((p) => p.id === pg.pat), help = tool === "ink" ? "Sketch directly on a panel. Each stroke stays inside its frame." : tool === "eraser" ? "Drag to erase part of a sketch. Images, lettering and arrows stay intact." : TOOLS.find((n) => n.v === tool)?.help || "Drag an arrow onto a panel, or click it to place it in panel " + cell.n + ".";
   const chips = (list: string[], v: string, fn: (s: string) => void): ReactNode => <div style={line}>{list.map((s) => <Btn key={s} on={v === s} onClick={() => fn(s)}>{s}</Btn>)}</div>;
   const legend = (
     <div role="group" aria-label="Color key" style={{ ...line, gap: 6 }}><b style={{ fontSize: 14, fontWeight: 600, marginRight: 4 }}>Color key</b>
@@ -1211,11 +1546,25 @@ export default function MangaBuilder() {
             {!wide&&<button className="editPanel" onClick={()=>side.current?.scrollIntoView({block:"start"})} type="button">{mode==="align"?"Panel tools":"Mark tools"}</button>}
             <button className="zoomPage" type="button" title={zoomPage?"Fit page":"Fit width"} aria-label={zoomPage?"Fit page":"Fit width"} onClick={()=>setZoomPage(!zoomPage)}><Icon name="fit"/><span>{zoomPage?"Fit page":"Fit width"}</span></button>
           </div>
+          {mode === "direct" && <div role="group" aria-label="Sketch tools" className="sketch-tools">
+            <div className="sketch-mode">
+              <Btn on={tool === "select"} onClick={() => chooseNib("select")}>Select</Btn>
+              <Btn on={tool === "ink"} onClick={() => chooseNib("ink")}><Icon name="annotate"/> Ink pen</Btn>
+              <Btn on={tool === "eraser"} onClick={() => chooseNib("eraser")}>Eraser</Btn>
+            </div>
+            {sketching && <>
+              {tool === "ink" && <Seg label="Pen color" value={lightInk ? "w" : "k"} onChange={v => setLightInk(v === "w")} options={[{v:"k",l:"Black"},{v:"w",l:"White"}]}/>}
+              {tool === "ink" ? <Slide label="Pen size" value={nib} min={2} max={24} step={1} show={String(nib)} onChange={setNib}/>
+                : <Slide label="Eraser size" value={rubber} min={14} max={130} step={2} show={String(rubber)} onChange={setRubber}/>}
+              <Btn label="Clear sketch" off={!hasSketch(pg.marks, q.id)} onClick={() => page("", p => ({ ...p, marks: p.marks.filter(m => m.p !== q.id || m.k !== "ink") }))}><span>Clear<span className="sketch-detail"> sketch</span></span></Btn>
+            </>}
+          </div>}
           <div className="mat">
           <div ref={desk} style={{ position: "relative" }}>
             <div style={{ position: "relative", width, margin: "0 auto", boxShadow: "0 0 0 1px " + t.border.strong + ", 0 10px 30px #0003" }}>
-              <canvas ref={canvas} width={Math.round(PW * S)} height={Math.round(PH * S)} role="img" aria-label={"Manga page " + (idx + 1) + " with " + L.cells.length + " panels"} onPointerDown={begin} onPointerMove={drag} onPointerUp={finish} onPointerCancel={finish} style={{ display: "block", width: "100%", background: "#fff", cursor: mode === "direct" ? (tool === "select" ? "default" : "crosshair") : q.img ? "grab" : "default", touchAction: mode === "direct" || q.img ? "none" : "pan-y" }} />
-              {L.cells.filter((c) => !c.leaf.img).map((c) => { const mx = c.poly.reduce((a, v) => a + clamp(v[0], 0, PW), 0) / c.poly.length, top = clamp(Math.min(...c.poly.map((v) => v[1])), 0, PH), my = mode === "align" ? c.poly.reduce((a, v) => a + clamp(v[1], 0, PH), 0) / c.poly.length : top + 14, plate: CSSProperties = { background: "#fff", padding: "1px 5px", boxDecorationBreak: "clone", WebkitBoxDecorationBreak: "clone" }; return <div key={c.leaf.id} style={{ position: "absolute", left: mx / 10 + "%", top: my / PH * 100 + "%", transform: mode === "align" ? "translate(-50%, -50%)" : "translateX(-50%)", width: Math.min(250, c.box[2] * width / PW - 40), textAlign: "center", pointerEvents: "none", color: "#111", fontSize: 13, lineHeight: "17px" }}><b style={plate}>{c.leaf.beat || c.leaf.role}</b>{mode === "align" ? <>{c.box[3] * width / PW > 100 && c.leaf.hint ? <div><span style={plate}>{c.leaf.hint}</span></div> : null}<div><button type="button" aria-label={"Add image to panel " + c.n} onClick={() => ask(c.leaf.id)} style={{ pointerEvents: "auto", font: "inherit", fontSize: 13, fontWeight: 600, marginTop: 6, padding: "5px 11px", border: "2px solid #111", background: "#fff", color: "#111", cursor: "pointer" }}>Add image</button></div></> : null}</div>; })}
+              <canvas ref={canvas} width={Math.round(PW * S)} height={Math.round(PH * S)} role="img" aria-label={"Manga page " + (idx + 1) + " with " + L.cells.length + " panels"} onPointerDown={begin} onPointerMove={drag} onPointerUp={finish} onPointerCancel={finish} onLostPointerCapture={finish} onPointerLeave={() => { if (brushCursor.current) brushCursor.current.hidden = true; }} style={{ display: "block", width: "100%", background: "#fff", cursor: sketching ? "none" : mode === "direct" ? (tool === "select" ? "default" : "crosshair") : q.img ? "grab" : "default", touchAction: mode === "direct" || q.img ? "none" : "pan-y" }} />
+              {sketching && <span hidden ref={brushCursor} aria-hidden="true" className="sketch-nib" style={{width: Math.max(4, width / PW * (tool === "eraser" ? rubber : nib)), background: tool === "eraser" ? "transparent" : lightInk ? "#fff" : "#0b0b0c"}}/>}
+              {L.cells.filter((c) => !c.leaf.img && !sketching && !hasSketch(pg.marks, c.leaf.id)).map((c) => { const mx = c.poly.reduce((a, v) => a + clamp(v[0], 0, PW), 0) / c.poly.length, top = clamp(Math.min(...c.poly.map((v) => v[1])), 0, PH), my = mode === "align" ? c.poly.reduce((a, v) => a + clamp(v[1], 0, PH), 0) / c.poly.length : top + 14, plate: CSSProperties = { background: "#fff", padding: "1px 5px", boxDecorationBreak: "clone", WebkitBoxDecorationBreak: "clone" }; return <div key={c.leaf.id} style={{ position: "absolute", left: mx / 10 + "%", top: my / PH * 100 + "%", transform: mode === "align" ? "translate(-50%, -50%)" : "translateX(-50%)", width: Math.min(250, c.box[2] * width / PW - 40), textAlign: "center", pointerEvents: "none", color: "#111", fontSize: 13, lineHeight: "17px" }}><b style={plate}>{c.leaf.beat || c.leaf.role}</b>{mode === "align" ? <>{c.box[3] * width / PW > 100 && c.leaf.hint ? <div><span style={plate}>{c.leaf.hint}</span></div> : null}<div><button type="button" aria-label={"Add image to panel " + c.n} onClick={() => ask(c.leaf.id)} style={{ pointerEvents: "auto", font: "inherit", fontSize: 13, fontWeight: 600, marginTop: 6, padding: "5px 11px", border: "2px solid #111", background: "#fff", color: "#111", cursor: "pointer" }}>Add image</button></div></> : null}</div>; })}
               {bar && active ? <div role="group" aria-label={moveName(active)} style={{ position: "absolute", left: bar.x / 10 + "%", top: bar.y / PH * 100 + "%", transform: "translateX(-50%)", display: "flex", gap: 1, borderRadius: 6, overflow: "hidden", whiteSpace: "nowrap" }}><span style={{ ...small, cursor: "default", background: INK[layerOf(active)].c }}>{moveName(active)}</span>{active.v === "mark" || active.v === "axis" ? null : <button type="button" onClick={() => flipMark(active)} style={small}>Flip</button>}<button type="button" onClick={dropMark} style={small}>Delete</button></div> : null}
             </div>
           </div>
@@ -1237,10 +1586,10 @@ export default function MangaBuilder() {
                   <Slide label="Rotation" min={-180} max={180} step={1} value={active.a} show={active.a + "°"} onChange={(v) => setM(active.id, { a: v }, "a")} />
                 </div> : null}
                 <div ref={lesson === 2 ? spot : undefined} style={{ display: "grid", gap: 14, ...glow("arrows") }}>{KEYS.slice(0, 4).map((g) => <div key={g.v} role="group" aria-label={g.name} style={{ borderLeft: "5px solid " + g.c, paddingLeft: 10, display: "grid", gap: 6 }}><b style={{ fontSize: 14, fontWeight: 600 }}>{g.name}</b><div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 6 }}>{STAMPS.filter((s) => s.key === g.v).map((s) => <button key={s.id} type="button" aria-label={s.name} title={s.means} onPointerDown={(e: PtrEvt<HTMLButtonElement>) => trayDown(s.id, e)} onPointerMove={trayMove} onPointerUp={trayUp} onPointerCancel={trayStop} onClick={() => { if (pulled.current) { pulled.current = false; return; } placeStamp(s.id, null); }} style={{ font: "inherit", fontSize: 12, lineHeight: "15px", color: "#111", background: "#fff", border: "1px solid " + t.border.default, borderRadius: t.radius.md, padding: "4px 3px 6px", display: "grid", justifyItems: "center", alignContent: "start", gap: 2, cursor: "grab", touchAction: wide ? "none" : "pan-y", userSelect: "none", WebkitUserSelect: "none" }}><StampIcon id={s.id} size={52} />{s.name}</button>)}</div></div>)}</div>
-                <div ref={lesson === 3 ? spot : undefined} style={{ ...glow("text"), order: tour && lesson === 3 ? -1 : 0, borderLeft: "5px solid " + t.text.primary, paddingLeft: 10, display: "grid", gap: 6 }}><b style={{ fontSize: 14, fontWeight: 600 }}>Manga text and lines</b><div style={line}><Btn on={tool === "select"} onClick={() => setTool("select")}>Select</Btn>{TOOLS.map((n) => <Btn key={n.v} on={tool === n.v} onClick={() => { setTool(n.v); setMark(""); }}>{n.l}</Btn>)}</div>
+                <div ref={lesson === 3 ? spot : undefined} style={{ ...glow("text"), order: tour && lesson === 3 ? -1 : 0, borderLeft: "5px solid " + t.text.primary, paddingLeft: 10, display: "grid", gap: 6 }}><b style={{ fontSize: 14, fontWeight: 600 }}>Manga text and lines</b><div style={line}>{TOOLS.map((n) => <Btn key={n.v} on={tool === n.v} onClick={() => { setTool(n.v); setMark(""); }}>{n.l}</Btn>)}</div>
                   {tool === "balloon" ? chips(["speech", "shout", "thought", "whisper"], shape, setShape) : null}
                   {tool === "sfx" ? <>{chips(["DON!", "WHOOSH", "CLICK", "ドン"], sfx, setSfx)}<input aria-label="SFX to place" value={sfx} maxLength={20} onChange={(e: ChangeEvent<HTMLInputElement>) => setSfx(e.target.value)} style={field(t)} /></> : null}
-                  {["sfx", "ink", "focus", "speed"].includes(tool) ? <Seg label="Ink color" value={white ? "w" : "k"} onChange={(v) => setWhite(v === "w")} options={[{ v: "k", l: "Black" }, { v: "w", l: "White" }]} /> : null}
+                  {["sfx", "focus", "speed"].includes(tool) ? <Seg label="Ink color" value={white ? "w" : "k"} onChange={(v) => setWhite(v === "w")} options={[{ v: "k", l: "Black" }, { v: "w", l: "White" }]} /> : null}
                   {active && active.k !== "stamp" ? <div style={{ display: "grid", gap: 8, paddingTop: 6 }}>
                     {WORDS.includes(active.k) ? <textarea ref={words} aria-label="Mark text" rows={active.k === "sfx" ? 1 : 3} value={active.s} onChange={(e: ChangeEvent<HTMLTextAreaElement>) => setM(active.id, { s: e.target.value }, "text")} style={{ ...field(t), resize: "vertical" }} /> : null}
                     {active.k === "balloon" ? chips(["speech", "shout", "thought", "whisper"], active.v || "speech", (v) => setM(active.id, { v }, "v")) : null}
@@ -1250,7 +1599,7 @@ export default function MangaBuilder() {
                     <div style={line}><Btn onClick={dropMark}>Delete mark</Btn></div>
                   </div> : null}
                 </div>
-                <div style={line}><Btn off={!pg.marks.some((m) => m.p === q.id)} onClick={() => { page("", (p) => ({ ...p, marks: p.marks.filter((m) => m.p !== q.id) })); setMark(""); }}>Clear Panel Overlays</Btn></div>
+                <div style={line}><Btn off={!pg.marks.some((m) => m.p === q.id && m.k !== "ink")} onClick={() => { page("", (p) => ({ ...p, marks: p.marks.filter((m) => m.p !== q.id || m.k === "ink") })); setMark(""); }}>Clear Panel Overlays</Btn></div>
               </div>
             </>
           ) : (
@@ -1265,6 +1614,10 @@ export default function MangaBuilder() {
               {picker === "own" ? shapeTools : null}
               <div ref={lesson === 1 ? spot : undefined} style={glow("image")}><Group title="Image">
                 <div style={line}><Btn solid={!q.img} onClick={() => ask(q.id)}>{q.img ? "Replace image" : "Upload image"}</Btn>{q.img ? <Btn onClick={() => setLeaf(q.id, { img: "" })}>Remove</Btn> : null}</div>
+                <div className="shotImport">
+                  <Btn onClick={() => ask(q.id)}>Import Film Simulator shot</Btn>
+                  <small>Choose or drop a shot or Set JSON. Include a matching PNG to add the still.</small>
+                </div>
                 {q.img ? <>
                   <Slide label="Zoom" min={50} max={300} step={1} value={q.z * 100} show={Math.round(q.z * 100) + "%"} onChange={(v) => { rush(); setLeaf(q.id, { z: v / 100, ox: q.ox * v / 100 / q.z, oy: q.oy * v / 100 / q.z }, "zoom"); }} />
                   <Slide label="Rotate" min={-15} max={15} step={0.5} value={q.rot} show={q.rot + "°"} onChange={(v) => { rush(); setLeaf(q.id, { rot: v }, "rot"); }} />
@@ -1277,9 +1630,11 @@ export default function MangaBuilder() {
                   {L.cells.some((c) => c.leaf.img) ? <div style={{ ...line, fontSize: 14 }}>Same shot as panel {L.cells.filter((c) => c.leaf.img).map((c) => <Btn key={c.leaf.id} label={"Copy the image from panel " + c.n} onClick={() => { const { img, z, ox, oy, rot, flip, fx, lev } = c.leaf; setLeaf(q.id, { img, z, ox, oy, rot, flip, fx, lev }); }}>{c.n}</Btn>)}</div> : null}
                   <div style={{ ...line, fontSize: 14 }}>Quick Sample Still {["Hall", "Figure", "Head"].map((n, i) => <Btn key={n} onClick={() => setLeaf(q.id, { img: sample(i), z: 1, ox: 0, oy: 0, rot: 0, flip: false })}>{n}</Btn>)}</div>
                 </>}
-                <details className="refs" open={q.link?true:undefined}><summary>Camera reference</summary>
+                <details className="refs" open={q.link || q.camn ? true : undefined}><summary>Camera reference</summary>
+                <label className="propLabel">Camera<textarea aria-label="Panel camera notes" value={q.camn} rows={3} onChange={e => setLeaf(q.id, { camn: e.target.value }, "camn")} style={{ ...field(t), resize: "vertical" }} /></label>
                 <a href={SIM} target="_blank" rel="noopener noreferrer">Open Film Simulator to capture stills</a>
-                <input aria-label="Simulator link" placeholder="Simulator link with #s= (optional)" value={q.link} onChange={(e: ChangeEvent<HTMLInputElement>) => setLeaf(q.id, { link: e.target.value.trim() }, "link")} style={field(t)} />
+                <input aria-label="Simulator link" placeholder="Paste a simulator link with #s=" value={q.link} onChange={(e: ChangeEvent<HTMLInputElement>) => { const v = e.target.value.trim(); setLeaf(q.id, { link: v.startsWith("#s=") ? SIM + v : v }, "link"); }} style={field(t)} />
+                {simOk && <Btn onClick={() => applyLink(q.link)}>Use linked camera settings</Btn>}
                 {q.link ? <div style={{ fontSize: 14 }}>{simOk ? <a href={q.link} target="_blank" rel="noopener noreferrer" style={{ color: t.text.primary }}>Reopen this camera in the simulator</a> : <span style={{ color: t.text.danger }}>This should start with filmsimulation.tokyoinfilm.com and contain #s=.</span>}</div> : null}</details>
               </Group></div>
               {picker === "own" ? null : shapeTools}
@@ -1287,6 +1642,7 @@ export default function MangaBuilder() {
           )}
           <Group title="Export this page">
             <Btn solid onClick={() => void png(idx, false)}>Download Page PNG (Clean Manga)</Btn>
+            <Btn off={printing} onClick={()=>void print(false)}>Print pages / Save as PDF</Btn>
             <Btn onClick={() => void png(idx, true)}>Download Page PNG (Director's Board)</Btn>
             {deck.pages.length > 1 ? <Btn onClick={() => void (async () => { for (let i = 0; i < cur.current.pages.length; i++) { await png(i, false); await new Promise((ok) => setTimeout(ok, 400)); } })()}>Download all {deck.pages.length} clean pages</Btn> : null}
             <Btn onClick={() => void copy()}>Copy project instead of saving</Btn>
@@ -1303,14 +1659,22 @@ export default function MangaBuilder() {
     <>
       <div style={{ ...line, gap: 10, marginBottom: 12 }}>
         <span style={{ fontWeight: 600 }}>{live.length} {live.length === 1 ? "cut" : "cuts"}, {total.toFixed(1)} s, from {deck.pages.length} {deck.pages.length === 1 ? "page" : "pages"}</span><span style={{ flex: 1 }} />
-        {deck.order.length ? <Btn onClick={() => update("", (d) => ({ ...d, order: [] }))}>Back to page order</Btn> : null}{wide ? <Seg label="Cards across" value={across4} onChange={setAcross4} options={[{ v: "2", l: "2 across" }, { v: "3", l: "3" }, { v: "4", l: "4" }]} /> : null}<Btn off={!live.length} onClick={() => void sheets()}>Download Storyboard PNG</Btn><Btn solid onClick={() => go("play")}>Play Wordless Animatic</Btn>
+        {deck.order.length ? <Btn onClick={() => update("", (d) => ({ ...d, order: [] }))}>Back to page order</Btn> : null}{wide ? <Seg label="Cards across" value={across4} onChange={setAcross4} options={[{ v: "2", l: "2 across" }, { v: "3", l: "3" }, { v: "4", l: "4" }]} /> : null}<Btn solid onClick={() => go("play")}>Play Wordless Animatic</Btn>
+      </div>
+      <div className="productionBar">
+        <FramePicker frame={frame} setFrame={setFrame}/>
+        <div className="exportTools">
+          <Btn off={!live.length} onClick={()=>void sheets()}>Download Storyboard PNG</Btn>
+          <Btn off={!live.length||printing} onClick={()=>void print(true)}>Print / Save as PDF</Btn>
+          <Btn off={!live.length} onClick={()=>download(shotList(live.map(rowOf)),slug+"-shot-list.csv")}>Shot list CSV</Btn>
+        </div>
       </div>
       <div style={{ marginBottom: 14 }}>{legend}</div>
-      <div style={{ display: "grid", gridTemplateColumns: wide ? "repeat(" + across4 + ", minmax(0, 1fr))" : "repeat(auto-fill, minmax(min(100%, 280px), 1fr))", gap: "24px 18px" }}>
+      <div className="cutGrid" style={{ display: "grid", gridTemplateColumns: wide ? "repeat(" + across4 + ", minmax(0, 1fr))" : "repeat(auto-fill, minmax(min(100%, 280px), 1fr))", gap: "24px 18px" }}>
         {shots.map((s, i) => { const mv = movesOf(s.pg, s.id); return (
           <article key={s.id} aria-label={"Page " + (s.pi + 1) + " · Panel " + s.cell.n} style={{ minWidth: 0, display: "grid", gap: 7, alignContent: "start" }}>
             <div style={{ ...line, justifyContent: "space-between" }}><b style={{ fontSize: 14, fontWeight: 600 }}>Page {s.pi + 1} · Panel {s.cell.n}</b><span style={{ fontSize: 14, color: t.text.secondary }}>{s.leaf.skip ? "Skipped" : "Cut " + (live.indexOf(s) + 1)}</span></div>
-            <div style={{ opacity: s.leaf.skip ? 0.3 : 1 }}><CutThumb shot={s} layers={layers} /></div>
+            <div style={{ opacity: s.leaf.skip ? 0.3 : 1 }}><CutThumb shot={s} layers={layers} frame={frame} /></div>
             <div style={{ ...line, justifyContent: "space-between", flexWrap: "nowrap" }}><span style={{ fontSize: 14, lineHeight: "19px", minWidth: 0 }}><b style={{ fontWeight: 600 }}>{s.leaf.beat || s.leaf.role}</b>{s.leaf.beat && s.leaf.beat !== s.leaf.role ? <span style={{ color: t.text.secondary }}>, {s.leaf.role}</span> : null}</span><Secs value={s.leaf.dur} label={"Seconds, cut " + (i + 1)} onSet={(v) => { setLeaf(s.id, { dur: v }, "dur"); did("secs"); }} /></div>
             {mv.length ? <div style={{ fontSize: 13, lineHeight: "18px", color: t.text.secondary }}>{mv.join(", ")}</div> : null}
             {note(s, "cap", "Action", i)}{note(s, "aud", "Audio", i)}{note(s, "camn", "Camera", i)}
@@ -1399,10 +1763,14 @@ export default function MangaBuilder() {
           {view === "pages" ? <Btn label="Cut into Storyboard" solid onClick={() => go("cuts")}>Cut into Storyboard</Btn> : null}
         </div>}
         <div role="status" className="notice">{msg ? msg + " " : ""}{kept&&<span>{kept}</span>}</div>
+        {storageIssue && <div role="alert" style={{ padding: "8px 12px", margin: "10px 0", borderLeft: "4px solid " + accent, fontSize: 14 }}>
+          {storageIssue} Use <strong>Save JSON</strong> to keep a copy with images before leaving.
+        </div>}
         {guide}
-        <input ref={file} type="file" accept="image/*" multiple aria-label="Choose images" style={{ display: "none" }} onChange={(e: ChangeEvent<HTMLInputElement>) => { const f = [...(e.target.files || [])]; e.target.value = ""; if (f.length) void take(f, target.current || q.id); }} />
+        {takeChoice && <TakeDialog choice={takeChoice} cancel={() => setTakeChoice(null)} />}
+        <input ref={file} type="file" accept="image/*,.json,application/json" multiple aria-label="Choose images" style={{ display: "none" }} onChange={(e: ChangeEvent<HTMLInputElement>) => { const f = [...(e.target.files || [])]; e.target.value = ""; if (f.length) void take(f, target.current || q.id); }} />
         <input ref={load} type="file" accept=".json,application/json" aria-label="Choose a storyboard file" style={{ display: "none" }} onChange={(e: ChangeEvent<HTMLInputElement>) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void f.text().then(accept); }} />
-        {choosing ? gallery : view === "pages" ? builder : view === "cuts" ? board : <Animatic shots={live} onPlay={() => did("play")} setDur={(id, v) => { setLeaf(id, { dur: v }, "dur"); did("secs"); }} />}
+        {choosing ? gallery : view === "pages" ? builder : view === "cuts" ? board : <Animatic shots={live} frame={frame} setFrame={setFrame} slug={slug} report={setMsg} onPlay={() => did("play")} setDur={(id, v) => { setLeaf(id, { dur: v }, "dur"); did("secs"); }} />}
       </div>
     </div>
   );

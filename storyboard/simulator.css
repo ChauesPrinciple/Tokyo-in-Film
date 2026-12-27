@@ -1,0 +1,17 @@
+.takeDialog{width:min(430px,calc(100vw - 28px));max-height:90dvh;padding:clamp(16px,4vw,25px);border:1px solid var(--hair);border-radius:12px;background:var(--paper);color:var(--ink);font-size:.9rem;box-shadow:0 15px 65px #0003}
+.takeDialog::backdrop{background:#090913a8}
+.takeDialog>div{color:var(--accent);font-size:.8rem;font-weight:650}
+.takeDialog h2{margin:4px 0 16px;font-size:1.25rem;line-height:1.25}
+.takeDialog select,.takeDialog .btn{min-height:44px;padding:8px 13px;background:var(--soft);border:1px solid var(--hair)}
+.takeDialog select{width:100%;text-overflow:ellipsis}
+.takeDialog img{display:block;width:100%;max-width:320px;aspect-ratio:16/9;object-fit:contain;margin:16px auto 0;background:#151519;border-radius:5px}
+.takeDialog p{overflow-wrap:anywhere;white-space:pre-line;color:var(--muted)}
+.takeDialog label{display:flex;min-height:44px;align-items:center;gap:8px}
+.takeDialog label input{flex:none;width:18px;height:18px;margin:0}
+.takeDialog footer{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:14px}
+.inspector .shotImport{display:grid;gap:6px;grid-template-columns:minmax(0,1fr);font-size:.875rem}
+.inspector .shotImport small{color:var(--muted);font-size:.82rem;line-height:1.4}
+.inspector .shotImport .btn,.inspector .refs .btn{min-height:44px}
+.inspector .refs .btn{margin-top:6px}
+.inspector .refs>label{margin-top:10px}
+.inspector .refs input,.inspector .refs textarea{min-width:0;max-width:100%}
