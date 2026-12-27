@@ -121,7 +121,9 @@ a{color:inherit;text-underline-offset:3px}
 }
 @media (max-width:960px){
  .mast{flex-wrap:wrap;gap:10px}
+ .mast .btn,.narrow .pageActions .btn,.narrow .pageStrip button,.narrow .stagebar button,.narrow .stagebar label,.workflow>.btn,.resume .btn,.customStart{min-width:44px;min-height:44px}
  .projectTitle{margin-left:auto;flex:0 1 45%}
+ .projectTitle input{height:42px}
  .files{width:100%;justify-content:flex-end;gap:8px}
  .files svg{display:block}
  .files button:first-child{margin-right:auto!important}
@@ -131,6 +133,7 @@ a{color:inherit;text-underline-offset:3px}
  .mat{padding:15px}
  .layouts{margin-bottom:10px!important;padding:0 0 10px!important}
  .stagebar{justify-content:flex-start}
+ .narrow .stagebar button{justify-content:center}
 }
 @media(max-width:690px){
  .summary{display:none}
@@ -152,11 +155,18 @@ a{color:inherit;text-underline-offset:3px}
  .mast{gap:7px;padding-bottom:7px}
  .views{gap:6px}
  .workflow{flex-wrap:wrap;gap:4px;margin-bottom:9px;min-height:42px}
- .workflow>.btn{flex:none;min-height:40px}
+ .workflow>.btn{flex:none}
  .stagebar .flow{order:3}
  .stagebar label{order:2}.stagebar .segments{flex:1 0 100%}
  .stagebar .zoomPage{order:4;margin-left:auto}
- .narrow .pageActions button{font-size:.8125rem!important;padding:4px 7px!important;min-height:29px}
+ .narrow .stagebar{display:grid;grid-template-columns:1fr auto 1fr 44px}
+ .narrow .stagebar .segments{grid-column:1/-1;margin-right:0}
+ .narrow .stagebar button:not(.segments button){padding-inline:1px}
+ .narrow .stagebar label{justify-content:center}
+ .narrow .pageActions button{font-size:.8125rem!important;padding:4px 7px!important}
+ .narrow .pageActions.solo .btn{flex:1 0 auto}
+ .narrow .pageActions:not(.solo){display:grid;min-width:170px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .narrow .movePages{grid-column:1/-1}
  .narrow .pageStrip button{width:56px!important}
  .narrow .pageActions{min-width:210px}
  .narrow .pageStrip{flex:0 1 auto}
@@ -205,6 +215,11 @@ a{color:inherit;text-underline-offset:3px}
  .narrow .pageActions.solo button{padding:4px 6px!important}
  .narrow .pageStrip button{width:51px!important}
 }
+@media(max-width:390px){
+ .studio:not(.choosing) .mast .files .btn{padding-inline:clamp(0px,calc(10vw - 32px),6px)!important;letter-spacing:-.025em}
+ .studio:not(.choosing) .mast .files .btn.primary{padding-inline:5px!important}
+ .narrow .pageActions button,.narrow .pageActions.solo button{padding-inline:2px!important}
+}
 @media(max-width:370px){.narrow .pageActions.solo{flex-wrap:wrap}}
 
 /* Shot Sequences opens before the editor. No controls or textures are baked into export canvases. */
@@ -226,7 +241,7 @@ a{color:inherit;text-underline-offset:3px}
 .customStart:enabled:hover{background:var(--accent);color:var(--paper)}
 .demoBanner{position:relative;min-width:0;height:100%;border:2px solid #151416;padding:0;background:white;isolation:isolate;overflow:hidden;box-shadow:4px 4px 0 var(--ink);border-radius:4px}
 .stripArt{display:flex;position:absolute;inset:0;z-index:-1}
-.stripArt i{display:block;position:absolute;inset:0 auto 0 0;background-image:var(--art);width:38%;background-size:205% auto;background-position:1% 24%;clip-path:polygon(0 0,100% 0,86% 100%,0 100%)}
+.stripArt i{display:block;position:absolute;inset:0 auto 0 0;background-image:var(--preview-art,var(--art));width:38%;background-size:205% auto;background-position:1% 24%;clip-path:polygon(0 0,100% 0,86% 100%,0 100%)}
 .stripArt i:nth-child(2){left:33.6%;width:36%;background-position:99% 9%;clip-path:polygon(15% 0,100% 0,85% 100%,0 100%)}
 .stripArt i:nth-child(3){left:65.25%;width:35%;background-size:260% auto;background-position:91% 78%;clip-path:polygon(15% 0,100% 0,100% 100%,0 100%)}
 .demoLabel{position:absolute;display:flex;align-items:center;gap:15px;bottom:0;right:0;background:#111114;color:white;padding:8px 16px 7px 25px;clip-path:polygon(12px 0,100% 0,100% 100%,0 100%);font-size:.8rem;font-weight:550}
@@ -252,6 +267,12 @@ body:has(.artPreview[open]){overflow:hidden}
 .artPreview::backdrop{background:#08070de0}
 .artSpread{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(298px,1fr);position:relative}
 .artClose{right:10px;top:10px;width:42px;height:42px}
+@media(max-width:960px){
+ /* Keep the magnifier clear of the artwork inside a full-size touch target. */
+ .artZoom{width:44px;height:44px;top:0;right:0;background:transparent;border:0;border-radius:8px}
+ .artZoom:after{inset:5px;border-radius:50%;background:var(--paper);border:1px solid var(--hair);z-index:-1}
+ .artClose{width:44px;height:44px}
+}
 .artPaper{display:grid;place-items:center;padding:clamp(14px,2vw,28px);background:radial-gradient(#80808b45 .8px,transparent .9px) 0/5px 5px,var(--floor)}
 .artPaper img{display:block;width:min(100%,54vh);height:auto;aspect-ratio:640/905;box-shadow:0 5px 22px #0002,0 0 0 1px #19191f20}
 .artCopy{align-self:center;padding:50px clamp(22px,2.5vw,36px) 34px;min-width:0}
@@ -328,9 +349,8 @@ body:has(.artPreview[open]){overflow:hidden}
  .demoLabel b{font-size:.79rem}
  .demoLabel>span{padding-left:8px}
  .miniStage{padding:12px 0}
- .storySheet{width:min(64%,150px,100% - 60px);margin-right:12px}
+ .storySheet{width:min(64%,150px,100% - 66px);margin-right:22px}
  .sequenceNo{font-size:.77rem;left:6px}
- .artZoom{width:31px;height:31px;right:4px;top:5px}
  .panelCount{bottom:5px;right:5px;font-size:.65rem;writing-mode:vertical-rl;transform:rotate(180deg)}
  .cardText{padding:11px;gap:5px}
  .cardText strong{font-size:.9rem}

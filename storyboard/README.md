@@ -1,6 +1,6 @@
 # Manga Storyboard Builder
 
-Tokyo in Film · 1.2.0
+Tokyo in Film · 1.2.1
 
 The editor is a separate application for `storyboard.tokyoinfilm.com`. The course lesson at `pre-production/storyboard.html` stays on the main site.
 
@@ -43,7 +43,9 @@ Use the separate Cloudflare Worker `tokyo-film-storyboard` with the project root
 
 After a successful dry run, use `npm run deploy` from this directory with Wrangler authenticated to the Cloudflare account for `tokyoinfilm.com`. This command reruns the checks and publishes only `site/` to the custom domain declared in `wrangler.jsonc`. Keep credentials outside the repository.
 
-The web build serves a small HTML document, hashed JS, CSS and artwork, a JPEG link preview and a favicon. The build copies `headers.txt` to `site/_headers`. The standalone offline file in `dist/` still contains everything the editor needs. Do not upload it in place of the web build. The HTTP redirect is a separate Cloudflare rule scoped to the exact hostname `storyboard.tokyoinfilm.com`. Keep the rest of the zone unchanged.
+The web build serves a small HTML document, hashed JS, CSS and artwork, a JPEG link preview and a favicon. The gallery loads an 800-pixel banner preview. Opening Last Train fetches the original four-panel sheet for editing and export. The standalone offline file in `dist/` still contains everything the editor needs. Do not upload it in place of the web build.
+
+The build combines `headers.txt` with the exact filenames it emits to create `site/_headers`. Unknown paths default to `no-store`. Only hashed assets present in this build get one year of immutable caching. Verify a real file and a missing file after upload. The HTTP redirect is a separate Cloudflare rule scoped to the exact hostname `storyboard.tokyoinfilm.com`. Keep the rest of the zone unchanged.
 
 For a Git-connected Workers build, use the same project root, `npm ci` as the build command and `npm run deploy` as the deploy command. Merging this source alone does not connect the Worker or change DNS. Keep the existing no-Worker route exception for `storyboard.tokyoinfilm.com/*` so the planner’s wildcard route leaves this custom domain alone.
 
@@ -55,10 +57,11 @@ Optional browser tests use Playwright and an installed Chrome browser. Install P
 npm install --no-save --package-lock=false playwright
 node qa.cjs
 node qa.cjs --web
+node touch-test.cjs
 node layout-test.cjs
 ```
 
-The first script checks all ten sequences, the example, the tutorial on new and filled pages, custom layouts, template saving, annotations, import, draft recovery, PNG and JSON export, cut timing, playback and touch controls. The `--web` option serves local release files with their security policy in the browser test. The layout script checks the fonts and gallery at seven widths, captures the editor at five widths and runs the six-step tutorial. All use isolated offline browser contexts.
+The first script checks all ten sequences, the example, the tutorial on new and filled pages, custom layouts, template saving, annotations, import, draft recovery, PNG and JSON export, cut timing, playback and touch controls. The `--web` option serves local release files with their security policy and checks that the full-size example loads on demand. The touch test checks the size, hit area and operation of the previews, page controls and history buttons at 320, 360, 390 and 414 pixels. The layout script checks the fonts and gallery at seven widths, captures the editor at five widths and runs the six-step tutorial. All use isolated offline browser contexts.
 
 The ten monochrome examples in `examples/` were generated with Higgsfield from original text prompts, then cropped and arranged in the editor’s panel geometry. `sequence-preview.tsx` shows each page with its shot order. The web build serves each illustration as a separately cacheable WebP. The offline build embeds them all. The build embeds the Cinzel and Inter fonts with their licenses and both sizes of the Tokyo in Film seigaiha pattern. The pattern and preview illustrations stay outside the exported panels.
 

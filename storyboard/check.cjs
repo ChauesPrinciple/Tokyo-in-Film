@@ -32,7 +32,19 @@ for(const name of ['Strict-Transport-Security','Content-Security-Policy','X-Fram
 for(const key of ['og:image','og:title','twitter:image','twitter:card'])assert.ok(web.includes('"'+key+'"'));
 const paths=fs.readdirSync(site);
 const editor=fs.readFileSync(path.join(site,paths.find(f=>f.endsWith('.js'))),'utf8');
-const assets={editor:'js',studio:'css',crossing:'webp','last-train':'jpg'};
+const style=fs.readFileSync(path.join(site,paths.find(f=>f.endsWith('.css'))),'utf8');
+const assets={editor:'js',studio:'css',crossing:'webp',banner:'webp','last-train':'jpg'};
+// Unknown paths must never match an immutable cache rule.
+const rules=headers.trim().split('\n\n').map(block=>block.split('\n'));
+const [fallback,...overrides]=rules;
+assert.equal(fallback[0],'/*');
+assert.deepEqual(fallback.filter(s=>s.includes('Cache-Control')),['  Cache-Control: no-store']);
+const exact=new Map(overrides.map(([url,...lines])=>[url,lines]));
+assert.equal(exact.size,overrides.length);
+assert.ok([...exact.keys()].every(url=>!url.includes('*')&&!url.includes(':')));
+const cache=policy=>['  ! Cache-Control','  Cache-Control: '+policy];
+for(const url of ['/','/index.html'])assert.deepEqual(exact.get(url),cache('public, max-age=0, must-revalidate, no-transform'));
+assert.deepEqual(exact.get('/favicon.ico'),cache('public, max-age=86400'));
 const panels=fs.readdirSync(path.join(__dirname,'examples')).filter(f=>/^[a-z]+\.webp$/.test(f));
 assert.equal(panels.length,10,'Expected one illustration per shot sequence');
 for(const panel of panels)assets['panel-'+path.basename(panel,'.webp')]='webp';
@@ -42,10 +54,12 @@ for(const [name,ext] of Object.entries(assets)){
   const bytes=fs.readFileSync(path.join(site,file));
   const hash=require('node:crypto').createHash('sha256').update(bytes).digest('hex').slice(0,16);
   assert.equal(file,name+'-'+hash+'.'+ext);
-  const rule=name.startsWith('panel-')?'panel':name;
-  assert.ok(headers.includes('/'+rule+'-*.'+ext+'\n  Cache-Control: public, max-age=31536000, immutable'));
+  assert.deepEqual(exact.get('/'+file),cache('public, max-age=31536000, immutable'),file);
   if(name==='editor')new (require('node:vm').Script)(editor);
-  if(ext==='webp'){
+  if(name==='banner'){
+    assert.ok(bytes.length<200000,'Keep the preview under 200 kB');
+    assert.ok(style.includes('/'+file)&&!editor.includes('/'+file),'Only the hosted banner should use the preview');
+  }else if(ext==='webp'){
     const source=name==='crossing'?'crossing.webp':'examples/'+name.slice(6)+'.webp';
     assert.ok(bytes.equals(fs.readFileSync(path.join(__dirname,source))),source);
     const uri='data:image/webp;base64,'+bytes.toString('base64');
@@ -55,5 +69,6 @@ for(const [name,ext] of Object.entries(assets)){
   expected.push(file);
 }
 assert.deepEqual(paths.sort(),expected.sort());
+assert.equal(exact.size,Object.keys(assets).length+3,'Unexpected cache override');
 assert.equal(fs.readFileSync(path.join(site,'favicon.ico')).readUInt16LE(2),1);
 console.log('Verified the production shell, security policy, versioned assets and social preview.');

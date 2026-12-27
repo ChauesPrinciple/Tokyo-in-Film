@@ -90,6 +90,11 @@ async function exercise(page) {
     console.log('PASS', label, width, height);
   }
 
+  const exampleLoads=[];
+  if(web)page.on('request',request=>{
+    const name=new URL(request.url()).pathname;
+    if(/^\/(?:banner|crossing)-.*\.webp$/.test(name))exampleLoads.push(name.split('-')[0]);
+  });
   await page.goto(web ? origin : pathToFileURL(entry).href);
   await page.getByRole('heading', { name: 'Manga Storyboard Builder' }).waitFor();
   const gallery = page.getByRole('main', {name:'Shot Sequences'});
@@ -133,8 +138,10 @@ async function exercise(page) {
   assert.equal(thumbnails.size, sequences.length, 'duplicate tile artwork');
   assert.equal(previews.size, sequences.length, 'duplicate preview artwork');
   console.log('PASS ten distinct thumbnails and previews, keyboard dismissal and correct empty panel counts');
+  if(web)assert.deepEqual(exampleLoads,['/banner'],'The gallery must not fetch the full example');
   await button('Open Last Train example').click();
   await button('Replace image').waitFor();
+  if(web)assert.deepEqual(exampleLoads,['/banner','/crossing'],'The editor must use the full-size artwork');
   assert.equal(await field('Storyboard title').inputValue(),'Last Train');
   const demo=JSON.parse(await download('Save JSON','last-train.json'));
   assert.equal(Object.keys(demo.images).length,4);

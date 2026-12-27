@@ -35,13 +35,21 @@ module.exports = async function webBuild({logo,title,description,css,bundle,exam
   const base='https://storyboard.tokyoinfilm.com/';
   const site=path.join(__dirname,'site');
   const files=new Map();
+  const immutable=[];
   function asset(name,ext,bytes){
     const hash=crypto.createHash('sha256').update(bytes).digest('hex').slice(0,16);
     const file=name+'-'+hash+'.'+ext;
     files.set(file,bytes);
+    immutable.push('/'+file+'\n  ! Cache-Control\n  Cache-Control: public, max-age=31536000, immutable');
     return '/'+file;
   }
   const art=fs.readFileSync(path.join(__dirname,'crossing.webp'));
+  // Only the banner needs a thumbnail. The editor still crops the four
+  // 610px panels from the original sheet when someone opens the example.
+  const thumb=await sharp(art).resize({width:800,withoutEnlargement:true})
+    .sharpen({sigma:0.65,m1:1,m2:1.4,x1:2,y2:16,y3:24})
+    .webp({quality:72,effort:6,smartSubsample:true}).toBuffer();
+  css+='\n.stripArt{--preview-art:url("'+asset('banner','webp',thumb)+'")}\n';
   const {ico,preview}=await images(logo,art);
   const picture=base+asset('last-train','jpg',preview).slice(1);
   if(!bundle.includes(example))throw Error('Missing example artwork in editor');
@@ -67,11 +75,16 @@ module.exports = async function webBuild({logo,title,description,css,bundle,exam
   const page=render('<link rel="stylesheet" href="'+style+'">','<script src="'+script+'"></script>',share);
   files.set('index.html',page);
   files.set('favicon.ico',ico);
-  files.set('_headers',fs.readFileSync(path.join(__dirname,'headers.txt'),'utf8').replaceAll('\r\n','\n'));
+  // Cloudflare also applies wildcard rules to 404s. Override no-store
+  // only for the content hashes this build will actually publish.
+  const defaults=fs.readFileSync(path.join(__dirname,'headers.txt'),'utf8').replaceAll('\r\n','\n').trimEnd();
+  const headers=[defaults,...immutable.sort()].join('\n\n')+'\n';
+  if(headers.split('\n\n').length>100)throw Error('Too many Cloudflare header rules');
+  files.set('_headers',headers);
   fs.mkdirSync(site,{recursive:true});
   for(const file of fs.readdirSync(site)){
     if(!files.has(file)){
-      if(!/^(?:editor|studio|crossing|last-train|panel-[a-z]+)-[a-f0-9]{16}\.(?:js|css|webp|jpg)$/.test(file))
+      if(!/^(?:editor|studio|banner|crossing|last-train|panel-[a-z]+)-[a-f0-9]{16}\.(?:js|css|webp|jpg)$/.test(file))
         throw Error('Unexpected file in site/: '+file);
       fs.unlinkSync(path.join(site,file));
     }
