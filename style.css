@@ -7691,3 +7691,18 @@ main.journal-page {
         flex-wrap: wrap;
     }
 }
+
+/* Teaching text selection
+   Limit selection to quoted passages, sources, file names, field-sheet
+   locations, Japanese phrases and the student's own work. Keep in step with js/teaching.js. */
+@media screen {
+    :is(#main-content, .film-modal) {
+        -webkit-user-select: none;
+        user-select: none;
+    }
+
+    :is(#main-content, .film-modal) :is(input, textarea, select, [contenteditable]:not([contenteditable="false"]), nav, footer, blockquote, figcaption, .source-credit, [data-excerpt], code, .loc, .jp) {
+        -webkit-user-select: text;
+        user-select: text;
+    }
+}
