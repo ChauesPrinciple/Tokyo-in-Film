@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../style.css?v=f72375c1">
+    <link rel="stylesheet" href="../style.css?v=aa93017b">
     <script defer src="../js/teaching.js?v=fd9d5a1f"></script>
     <!-- /build:head -->
     <style>
@@ -51,7 +51,14 @@
             <li><a href="../production/index.html" class="active">Production</a></li>
             <li><a href="../post-production/index.html">Post-Production</a></li>
             <li><a href="../glossary.html">Glossary</a></li>
-            <li><a href="../free-guides.html">Free Guides</a></li>
+            <li class="nav-tools">
+                <button type="button" aria-expanded="false" aria-controls="filmmaking-tools">Filmmaking Tools</button>
+                <div class="dropdown-menu tools-menu" id="filmmaking-tools">
+                    <a href="https://shotlist.tokyoinfilm.com/" class="dropdown-item">Shot List</a>
+                    <a href="https://shotlist.tokyoinfilm.com/?open=storyboard" class="dropdown-item">Storyboard</a>
+                    <a href="https://shotlist.tokyoinfilm.com/?open=simulator" class="dropdown-item">Film Simulator</a>
+                </div>
+            </li>
         </ul>
     </nav>
     <!-- /build:nav -->
@@ -289,7 +296,7 @@
 
     <script src="../js/journal-page.js?v=09ba2942"></script>
     <script src="../js/glossary.js?v=dc43ad58"></script>
-    <script src="../js/mobile-nav.js?v=9a0bbf37"></script>
+    <script src="../js/mobile-nav.js?v=320e5d56"></script>
 </body>
 
 </html>

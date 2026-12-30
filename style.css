@@ -302,6 +302,7 @@ nav .logo:hover .dropdown-menu {
 
 /* Visible focus on header and footer links */
 nav a:focus-visible,
+nav ul li button:focus-visible,
 footer a:focus-visible,
 .dropdown-item:focus-visible {
     outline: 2px solid var(--accent-neon-cyan);
@@ -320,7 +321,8 @@ footer a:focus-visible,
     gap: 2rem;
 }
 
-nav ul li a {
+nav ul li a,
+nav ul li button {
     font-size: 0.9rem;
     text-transform: uppercase;
     letter-spacing: 0.1em;
@@ -328,7 +330,9 @@ nav ul li a {
 }
 
 nav ul li a:hover,
-nav ul li a.active {
+nav ul li a.active,
+nav ul li button:hover,
+nav ul li button.active {
     opacity: 1;
     color: var(--accent-neon-cyan);
     text-shadow: 0 0 8px var(--accent-neon-cyan);
@@ -380,6 +384,8 @@ nav ul li a.active {
 .nav-marker.travel i:nth-child(4) { bottom: -5px; right: -5px; }
 
 nav ul li a.nav-lit,
+nav ul li button.nav-lit,
+nav ul li button.active.nav-lit,
 nav ul li a.active.nav-lit {
     opacity: 1;
     color: var(--nav-colour);
@@ -407,6 +413,102 @@ nav ul li a.active.nav-lit {
 @media (max-width: 1100px) {
     .nav-marker {
         display: none;
+    }
+}
+
+/* Filmmaking Tools: a menu item that opens the site switcher's dropdown.
+   It keeps the type of the menu row; the panel takes the switcher's type. */
+.nav-tools {
+    position: relative;
+}
+
+.nav-tools > button {
+    background: none;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    font-family: inherit;
+    line-height: inherit;
+    color: inherit;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.nav-tools > button::after {
+    content: '\25BC';
+    display: inline-block;
+    margin-left: 0.5rem;
+    font-size: 0.8rem;
+    line-height: 1;
+    letter-spacing: 0;
+    color: var(--accent-neon-cyan);
+    transition: transform 0.3s ease;
+}
+
+.nav-tools.open > button::after {
+    transform: rotate(180deg);
+}
+
+.nav-list .tools-menu {
+    left: auto;
+    right: 0;
+    margin-top: 1.25rem;
+    font-family: 'SDGlitch', sans-serif;
+    font-weight: 700;
+}
+
+.nav-tools.open .tools-menu {
+    visibility: visible;
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+}
+
+.nav-list .tools-menu a {
+    padding: 1rem;
+    font-size: 0.9rem;
+    letter-spacing: 0.3rem; /* the switcher's: 0.2em of the 1.5rem wordmark */
+    opacity: 1;
+    text-shadow: none;
+}
+
+@media (min-width: 1101px) {
+    .nav-list .tools-menu a:hover {
+        padding-left: 1.25rem;
+    }
+}
+
+/* Laptop widths: the switcher's wordmark, and so its spacing, is smaller */
+@media (min-width: 1101px) and (max-width: 1439.98px) {
+    .nav-list .tools-menu a {
+        letter-spacing: 0.156rem;
+    }
+}
+
+/* In the mobile menu the three links expand in place */
+@media (max-width: 1100px) {
+    .nav-list {
+        overflow-y: auto;
+        padding-bottom: 2rem;
+    }
+
+    .nav-tools > button {
+        padding: 0.5rem 1rem;
+    }
+
+    .nav-list .tools-menu {
+        display: none;
+        position: static;
+        width: 260px;
+        margin: 0.5rem auto 0;
+        transform: none;
+        transition: none;
+        box-shadow: none;
+    }
+
+    .nav-tools.open .tools-menu {
+        display: flex;
     }
 }
 
@@ -829,12 +931,13 @@ footer {
 
 /* Keep each nav label and the wordmark on one line */
 nav ul li a,
+nav ul li button,
 .logo-toggle {
     white-space: nowrap;
 }
 
 /* Laptop widths: tighten the bar so seven links fit on one line */
-@media (min-width: 1101px) and (max-width: 1439px) {
+@media (min-width: 1101px) and (max-width: 1439.98px) {
     nav {
         padding: 1rem 1.25rem;
     }
@@ -848,9 +951,33 @@ nav ul li a,
         gap: 1.25rem;
     }
 
-    nav ul li a {
+    nav ul li a,
+    nav ul li button {
         font-size: 0.8rem;
         letter-spacing: 0.05em;
+    }
+}
+
+/* Narrowest laptop widths: the longer Filmmaking Tools label needs the room */
+@media (min-width: 1101px) and (max-width: 1240px) {
+    .nav-list {
+        gap: 0.875rem;
+    }
+
+    nav ul.nav-list > li > a,
+    nav ul.nav-list > li > button {
+        letter-spacing: 0;
+    }
+
+    .nav-tools > button::after {
+        margin-left: 0.3rem;
+    }
+}
+
+/* Full-size type returns at 1440px: narrower gaps until the row fits */
+@media (min-width: 1440px) and (max-width: 1539px) {
+    .nav-list {
+        gap: 1.25rem;
     }
 }
 

@@ -1,7 +1,18 @@
 const mobileMenu = document.getElementById('mobile-menu');
 const navList = document.querySelector('.nav-list');
 
+// Filmmaking Tools: a dropdown on wide screens, expands in place in the mobile menu
+const tools = document.querySelector('.nav-tools');
+const toolsToggle = tools && tools.querySelector('button');
+
+function setTools(open) {
+    if (!toolsToggle) return;
+    tools.classList.toggle('open', open);
+    toolsToggle.setAttribute('aria-expanded', String(open));
+}
+
 function setMenu(open) {
+    if (!open) setTools(false);
     navList.classList.toggle('active', open);
     mobileMenu.classList.toggle('is-active', open);
     mobileMenu.setAttribute('aria-expanded', String(open));
@@ -15,6 +26,22 @@ if (mobileMenu && navList) {
     navList.addEventListener('click', (e) => {
         if (e.target.closest('a') && navList.classList.contains('active')) setMenu(false);
     });
+}
+
+if (toolsToggle) {
+    toolsToggle.addEventListener('click', () => setTools(!tools.classList.contains('open')));
+
+    const closeOutside = (e) => { if (!tools.contains(e.target)) setTools(false); };
+    document.addEventListener('click', closeOutside);
+    // iOS sends no click for a tap on plain page content, so listen for the tap
+    // itself there. Inside the menu, wait for the click so nothing moves under it.
+    document.addEventListener('pointerup', (e) => { if (!navList.contains(e.target)) closeOutside(e); });
+    // Tabbing out closes the dropdown on wide screens
+    tools.addEventListener('focusout', (e) => {
+        if (e.relatedTarget && !tools.contains(e.relatedTarget) && window.matchMedia('(min-width: 1101px)').matches) setTools(false);
+    });
+    // Coming back from a tool with the Back button: start closed
+    window.addEventListener('pageshow', (e) => { if (e.persisted) setMenu(false); });
 }
 
 // Site switcher (Tokyo in Film / Ancient Literature)
@@ -46,6 +73,9 @@ document.addEventListener('keydown', (e) => {
     if (logo && logo.classList.contains('active')) {
         setSwitcher(false);
         if (logoToggle) logoToggle.focus();
+    } else if (tools && tools.classList.contains('open')) {
+        setTools(false);
+        toolsToggle.focus();
     } else if (navList && navList.classList.contains('active')) {
         setMenu(false);
         mobileMenu.focus();
@@ -62,7 +92,8 @@ document.addEventListener('keydown', (e) => {
 (() => {
     const list = document.querySelector('.nav-list');
     if (!list) return;
-    const links = [...list.querySelectorAll('a')];
+    // The seven top-level items; the tool links inside the dropdown are not among them
+    const links = [...list.querySelectorAll(':scope > li > a, :scope > li > button')];
     if (!links.length) return;
     const colours = ['#A78BFA', '#FBBF24', '#38BDF8', '#FB7185', '#34D399', '#F472B6', '#2DD4BF'];
     links.forEach((a, i) => a.style.setProperty('--nav-colour', colours[i % colours.length]));
@@ -147,6 +178,11 @@ document.addEventListener('keydown', (e) => {
         a.addEventListener('focus', () => moveTo(a));
         a.addEventListener('click', (e) => {
             if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+            // The tools button opens a dropdown, not a page: its ring plays here only
+            if (a === toolsToggle) {
+                if (wide.matches && tools.classList.contains('open')) ripple(a, colourOf(a));
+                return;
+            }
             try { sessionStorage.setItem(KEY, colourOf(a)); } catch (err) { /* storage off */ }
             ripple(wide.matches ? a : (document.getElementById('mobile-menu') || a), colourOf(a));
         });

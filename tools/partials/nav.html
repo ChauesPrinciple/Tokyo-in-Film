@@ -22,6 +22,13 @@
         <li><a href="{{root}}production/index.html"{{active:production}}>Production</a></li>
         <li><a href="{{root}}post-production/index.html"{{active:post-production}}>Post-Production</a></li>
         <li><a href="{{root}}glossary.html"{{active:glossary}}>Glossary</a></li>
-        <li><a href="{{root}}free-guides.html"{{active:guides}}>Free Guides</a></li>
+        <li class="nav-tools">
+            <button type="button" aria-expanded="false" aria-controls="filmmaking-tools"{{active:guides}}>Filmmaking Tools</button>
+            <div class="dropdown-menu tools-menu" id="filmmaking-tools">
+                <a href="https://shotlist.tokyoinfilm.com/" class="dropdown-item">Shot List</a>
+                <a href="https://shotlist.tokyoinfilm.com/?open=storyboard" class="dropdown-item">Storyboard</a>
+                <a href="https://shotlist.tokyoinfilm.com/?open=simulator" class="dropdown-item">Film Simulator</a>
+            </div>
+        </li>
     </ul>
 </nav>
