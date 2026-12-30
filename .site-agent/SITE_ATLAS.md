@@ -6,7 +6,7 @@ The complete map of the site: every section, where each element of film is taugh
 
 - **Live site:** https://tokyoinfilm.com/ (GitHub Pages from `origin/main`, `.nojekyll` at the root; `CNAME` holds `tokyoinfilm.com`, and https://chauesprinciple.github.io/Tokyo-in-Film/ redirects there).
 - **What is live is `origin/main`, not this folder.** Several sessions work in this folder, and its working copy can be behind or ahead of what ships. An audit, review or map reads the site from `origin/main` after `git fetch` (`git show origin/main:<path>`, or a clean worktree), never from uncommitted files here. Recorded 2026-12-18, after a map was nearly built from a checkout 25 commits behind live.
-- **Navigation (from `tools/partials/nav.html`):** Home, Documentary Project, Pre-Production, Production, Post-Production, Glossary, and a Filmmaking Tools dropdown (Shot List, Storyboard, Film Simulator at shotlist.tokyoinfilm.com). It replaced the Free Guides link on December 30, 2026; `free-guides.html` and the guide pages stay live. The logo dropdown also links to the Ancient Literature site.
+- **Navigation (from `tools/partials/nav.html`):** Home, Documentary Project, Pre-Production, Production, Post-Production, Glossary, and a Filmmaking Tools dropdown (Shot List, Storyboard, Film Simulator at shotlist.tokyoinfilm.com). It replaced the Free Guides link on December 30, 2026; The Free Guides page is archived; the guide pages stay live. The logo dropdown also links to the Ancient Literature site.
 - **Footer:** CC BY-SA 4.0, Tokyo in Film by Robert Ladd, originally adapted from *Moving Pictures: An Introduction to Cinema* by Russell Sharman.
 - **Pages checked by `tools/check.py`:** 62.
 
@@ -166,7 +166,9 @@ Shared standard: 500+ words; one approved film (an unapproved film is a zero); n
 - **Extra credit:** behind-the-scenes reel.
 - No deadlines are published on the page.
 
-## 9. Free Guides (`free-guides.html`, "Filmmakers Toolkit")
+## 9. Free Guides ("Filmmakers Toolkit", archived December 30, 2026)
+
+The page is kept at `archive/free-guides-original.html`; `free-guides.html` forwards to Home. The guides it listed stay live at their own addresses, without a page that lists them.
 
 Linked cards: Rewriting the Scene for Location; Tailor Your Film to Your Resources; Tokyo Three-Shot; Three-Act Three-Shot Guide; Fight Scene Structure; Action Units; Location Exploration Guide; Shoot-Day Checklist; Motivated Camera Movement; Short Form Video Guide (`local-business-commercial-guide`); How to Shoot & Edit Commercials; Practical Effects Guide; Short Film Craft Guide; Process for Creating a Short Film; plus the three journals.
 

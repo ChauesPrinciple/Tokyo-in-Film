@@ -13,7 +13,7 @@ _SKIP_NAME = re.compile(r'^(scratch|backup|debug_|test_|temp_)')
 
 # Pages that intentionally have no shared nav/footer (redirects, embeds, standalone tools).
 STANDALONE = {
-    'anime-map.html', 'ramen-map.html', 'bars-map.html', 'tokyo-after-dark.html', 'koenji-walk.html', 'otaku-japan.html', 'contact-form-embedded.html', 'scene-project.html',
+    'anime-map.html', 'ramen-map.html', 'bars-map.html', 'tokyo-after-dark.html', 'koenji-walk.html', 'otaku-japan.html', 'contact-form-embedded.html', 'scene-project.html', 'free-guides.html',
     'your-documentary.html', 'Practical Effects.html', 'Practical Effects List of Ingredients.html',
 }
 
@@ -47,7 +47,7 @@ def active_key(rel):
     if len(rel.parts) > 1:
         return rel.parts[0]  # pre-production / production / post-production / guides
     return {'index.html': 'home', 'documentary-project.html': 'documentary',
-            'glossary.html': 'glossary', 'free-guides.html': 'guides'}.get(rel.name)
+            'glossary.html': 'glossary'}.get(rel.name)
 
 
 def read(rel):

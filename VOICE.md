@@ -90,7 +90,7 @@ Within each chapter: `<h1>` is the chapter title, `<h2>` uses the numbered form 
 
 ## 5. Page Structure Conventions
 
-- **Nav `active` class:** mark the active link only when a nav item actually corresponds to the current page. Utility pages (`textbook.html`, `glossary.html`, `free-guides.html`) mark nothing active.
+- **Nav `active` class:** mark the active link only when a nav item actually corresponds to the current page. Utility pages (`textbook.html`, `glossary.html`) mark nothing active.
 - **`.art-banner-wrap`** is an intentional styled div with a CSS background (`art-corner-banner.gif`) and `min-height: 150px`. The `&nbsp;` inside is placeholder content, not a bug.
 - **Chapter closers:** every textbook chapter should end with a paragraph that wraps the chapter in voice, not an abrupt technical sentence.
 - **Images referenced in prose must exist.** A sentence like "Here is a still from…" must be followed by the image.
@@ -101,7 +101,7 @@ Within each chapter: `<h1>` is the chapter title, `<h2>` uses the numbered form 
 
 As of April 2026:
 
-- **Live (students see these):** `textbook.html`, phase landing pages (`pre-production/index.html` etc.), all guide chapter pages (`*/guide.html`, `*/cinematography.html`, `*/sound-design.html`, `*/narrative.html`, etc.), `glossary.html`, `free-guides.html`.
+- **Live (students see these):** `textbook.html`, phase landing pages (`pre-production/index.html` etc.), all guide chapter pages (`*/guide.html`, `*/cinematography.html`, `*/sound-design.html`, `*/narrative.html`, etc.), `glossary.html`.
 - **Not live (scaffolding, may contain duplicated or outdated content):** most individual assignment pages (`storyboard.html`, `shot-list.html`, `animatic.html`, `pilgrimage-shots.html`, etc.).
 
 **Consequence:** when removing duplicated content, remove it from the live pages first. Do not go fishing in non-live assignment pages unless asked.
