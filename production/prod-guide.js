@@ -172,7 +172,7 @@
        ]},
 
       {id:49, type:"text", title:"Next Steps",
-       content:"<p>The group delivers dailies and B-roll, named so the editor can find them, plus room tone from every location and notes for each Shot-Match Sheet.</p><p>Each member also completes the in-class assignment for their role under Choose Your Role below: Cinematographer, <strong>Stock Footage</strong>; Camera Operator, <strong>Railways</strong>; Director, <strong>Choreography</strong>; Production Designer, <strong>Miniatures</strong>.</p><p>Log the location audio you recorded in the <a href=\"https://docs.google.com/forms/d/e/1FAIpQLSeYTqSGYgxHJX4edkuBJbur7Fe3BuV0Vbq1M7NvZx3_Lap6wg/viewform\" target=\"_blank\" rel=\"noopener\">Location Sound Log worksheet</a>.</p>",
+       content:"<p>The group delivers dailies and B-roll, named so the editor can find them, plus room tone from every location and notes for each Shot-Match Sheet.</p><p>Each member also completes the in-class assignment for their role under Choose Your Role below: Cinematographer, <strong>Stock Footage</strong>; Camera Operator, <strong>Railways</strong>; Director, <strong>Choreography</strong>; Production Designer, <strong>Miniatures</strong>.</p><p>Plan your cutaways with the <a href=\"../guides/b-roll-worksheet.html\">B-Roll Worksheet</a>.</p><p>Log the location audio you recorded in the <a href=\"https://docs.google.com/forms/d/e/1FAIpQLSeYTqSGYgxHJX4edkuBJbur7Fe3BuV0Vbq1M7NvZx3_Lap6wg/viewform\" target=\"_blank\" rel=\"noopener\">Location Sound Log worksheet</a>.</p>",
        next:-1}
     ]
   }, "scenario-prod");
