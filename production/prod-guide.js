@@ -157,7 +157,7 @@
        question:lead("Production Designer", "Director") + "<p>Two people will talk on camera together. How do you place them?</p>",
        choices:[
          {text:"In a shape the viewer can read in one wide frame, such as a triangle with the work counter.", next:43,
-          feedback:"<p>A clear shape lets a wide shot show the relationship without cutting to close-ups. The Geometry worksheet walks through this.</p>"},
+          feedback:"<p>A clear shape lets a wide shot show the relationship without cutting to close-ups.</p>"},
          {text:"Side by side, facing the camera.", next:43,
           feedback:"<p>Simple to film, but it flattens the scene. Give them something to look at or work on between them.</p>"}
        ]},
@@ -172,7 +172,7 @@
        ]},
 
       {id:49, type:"text", title:"Next Steps",
-       content:"<p>The group delivers dailies and B-roll, named so the editor can find them, plus room tone from every location and notes for each Shot-Match Sheet.</p><p>Each member also completes the in-class assignment for their role under Choose Your Role below: Cinematographer, <strong>Stock Footage</strong>; Camera Operator, <strong>Railways</strong>; Director, <strong>Choreography</strong>; Production Designer, <strong>Miniatures</strong>.</p><p>Log the location audio you recorded in the <a href=\"https://docs.google.com/forms/d/e/1FAIpQLSeYTqSGYgxHJX4edkuBJbur7Fe3BuV0Vbq1M7NvZx3_Lap6wg/viewform\" target=\"_blank\" rel=\"noopener\">Location Sound Log worksheet</a>. To plan the staging of a scene with two or more people, use the <a href=\"https://docs.google.com/forms/d/14ersztTw2N55woj4V0EMPW7Li-h6QLplTgjyMJ1FSzo/viewform\" target=\"_blank\" rel=\"noopener\">Geometry worksheet</a>.</p>",
+       content:"<p>The group delivers dailies and B-roll, named so the editor can find them, plus room tone from every location and notes for each Shot-Match Sheet.</p><p>Each member also completes the in-class assignment for their role under Choose Your Role below: Cinematographer, <strong>Stock Footage</strong>; Camera Operator, <strong>Railways</strong>; Director, <strong>Choreography</strong>; Production Designer, <strong>Miniatures</strong>.</p><p>Log the location audio you recorded in the <a href=\"https://docs.google.com/forms/d/e/1FAIpQLSeYTqSGYgxHJX4edkuBJbur7Fe3BuV0Vbq1M7NvZx3_Lap6wg/viewform\" target=\"_blank\" rel=\"noopener\">Location Sound Log worksheet</a>.</p>",
        next:-1}
     ]
   }, "scenario-prod");
