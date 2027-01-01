@@ -13,7 +13,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=aa93017b">
+    <link rel="stylesheet" href="style.css?v=f7b7b195">
     <script defer src="js/teaching.js?v=fd9d5a1f"></script>
     <!-- /build:head -->
     <style>
@@ -38,10 +38,10 @@
         .fm-locations { display: flex; flex-wrap: wrap; gap: 0.4rem; }
         .fm-loc-tag { font-size: 0.8rem; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); border-radius: 4px; padding: 0.25rem 0.6rem; color: #bbb; }
         .fm-no-data { color: #666; font-size: 0.85rem; font-style: italic; }
-        /* Seigaiha (青海波) wave texture — traditional Japanese motif, inline SVG
-           pattern so it costs no extra network request. */
+        /* Seigaiha (青海波) wave texture — traditional Japanese motif, the
+           same fan tile as the page background (--fan-tile in style.css). */
         #map-section { position: relative; }
-        #map-section > .seigaiha { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; opacity: 0.05; pointer-events: none; }
+        #map-section > .seigaiha { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; opacity: 0.05; pointer-events: none; background-color: currentColor; -webkit-mask-image: var(--fan-tile); mask-image: var(--fan-tile); -webkit-mask-repeat: repeat; mask-repeat: repeat; }
         #map-section > *:not(.seigaiha) { position: relative; z-index: 1; }
         .map-tabs { display:flex; justify-content:center; gap:0; margin-bottom:0; }
         .map-tab { padding:0.6rem 1.5rem; font-size:0.85rem; text-transform:uppercase; letter-spacing:0.08em; background:transparent; color:#888; border:1px solid rgba(255,255,255,0.15); border-bottom:none; border-radius:6px 6px 0 0; cursor:pointer; font-family:Inter,sans-serif; font-weight:600; transition:all 0.2s; }
@@ -183,14 +183,7 @@
     </section>
 
     <section id="map-section" class="home-section home-maps">
-        <svg class="seigaiha" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <defs>
-                <pattern id="seigaiha-pattern" x="0" y="0" width="36" height="18" patternUnits="userSpaceOnUse">
-                    <path d="M18 0 A18 18 0 0 1 18 36 A18 18 0 0 1 18 0 Z M18 4 A14 14 0 0 1 18 32 A14 14 0 0 1 18 4 Z" fill="none" stroke="currentColor" stroke-width="1"/>
-                </pattern>
-            </defs>
-            <rect width="100%" height="100%" fill="url(#seigaiha-pattern)"/>
-        </svg>
+        <div class="seigaiha" aria-hidden="true"></div>
         <div class="home-head" data-scroll>
             <h2>Tokyo Maps</h2>
             <p>Explore five anime locations and frame your own shots in the <a id="film-simulator" href="https://filmsimulation.tokyoinfilm.com/" style="color:var(--stage-accent);text-decoration:underline;text-underline-offset:0.2em;">3D Film Simulator</a>.</p>
