@@ -5214,7 +5214,7 @@ main:has(#choose-role) h6 {
     max-width: 260px;
     padding: 0.65rem 1rem 0.65rem 1.45rem;
     border-bottom: 1px solid rgba(255,255,255,0.12);
-    color: #6f6f6f;
+    color: #8a8a8a;
     font-size: 0.72rem;
     line-height: 1.35;
 }

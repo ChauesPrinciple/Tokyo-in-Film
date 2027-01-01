@@ -118,7 +118,7 @@
        question:"<p>Does your group have a fourth member taking the VFX Artist role?</p>",
        choices:[
          {text:"Yes. We are a group of four.", next:20},
-         {text:"No. We are a group of three.", next:30}
+         {text:"No. We are a group of three.", next:22}
        ]},
 
       {id:20, type:"branch", title:"Titles",
@@ -139,6 +139,15 @@
           feedback:"<p>Save it for the Deconstruct assignment. In the documentary it would make the viewer doubt the rest of what you show.</p>"}
        ]},
 
+      {id:22, type:"branch", title:"Titles and credits",
+       question:lead("Editor", "whole group") + "<p>How will the titles and credits look in the 3:00 cut?</p>",
+       choices:[
+         {text:"Simple and readable, held long enough to read twice, with credits at the end.", next:30,
+          feedback:"<p>A documentary title has one job: to be read. Keep it clear of busy backgrounds.</p>"},
+         {text:"Styled after a film on the list, even if it is hard to read.", next:30,
+          feedback:"<p>The title still has to be readable over your footage.</p>"}
+       ]},
+
       {id:30, type:"branch", title:"Final check",
        question:lead("Colorist", "Editor") + "<p>Before export, how do you check the cut?</p>",
        choices:[
@@ -151,17 +160,26 @@
       {id:31, type:"branch", title:"Shot-Match frames",
        question:lead("Colorist", "whole group") + "<p>Where do you take the recreation frames for the Shot-Match Sheets?</p>",
        choices:[
-         {text:"From the final, graded cut.", next:32,
+         {text:"From the final, graded cut.", next:33,
           feedback:"<p>Correct. The sheet should show the frame as it appears in your documentary.</p>"},
-         {text:"From the raw footage.", next:32,
+         {text:"From the raw footage.", next:33,
           feedback:"<p>Raw footage does not show your grade. Take the frames from the final cut.</p>"}
+       ]},
+
+      {id:33, type:"branch", title:"Speech level",
+       question:lead("Sound Designer", "Editor") + "<p>Where should the loudest speech land on the audio meter before you export?</p>",
+       choices:[
+         {text:"Between -12 and -6 dB, with nothing reaching 0.", next:32,
+          feedback:"<p>Correct. That range is loud enough to hear clearly and leaves room for a sudden laugh or shout. Keep music and street sound below the speech.</p>"},
+         {text:"As close to 0 dB as possible, so it is loud.", next:32,
+          feedback:"<p>Anything that goes past 0 is clipped, and a clipped voice cannot be repaired by turning it down. Bring the loudest speech to between -12 and -6 dB.</p>"}
        ]},
 
       {id:32, type:"branch", title:"Export",
        question:lead("Editor", "Colorist") + "<p>How do you export the two cuts?</p>",
        choices:[
          {text:"MP4 at the highest quality we can, matching the timeline, with the cuts ending at 3:00 and 1:30.", next:49,
-          feedback:"<p>Correct. That is what the submission asks for.</p>"},
+          feedback:"<p>Correct. That is what the submission asks for. Set the export resolution and frame rate to the same numbers as your timeline.</p>"},
          {text:"The smallest file possible, so it uploads quickly.", next:49,
           feedback:"<p>A small file loses detail. Export at the highest quality your footage and software will carry.</p>"}
        ]},

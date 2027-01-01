@@ -8,6 +8,9 @@
     return "<p class=\"tif-lead\"><strong>" + role + "</strong> leads this decision" + (input ? ", with input from the " + input : "") + ".</p>";
   }
 
+  /* A group filming both goes on to the recreations after the interview. */
+  function afterInterview(state) { return state.both ? 20 : 30; }
+
   initScenario({
     title: "Production Decision Guide",
     subtitle: "Work through this guide together as a group before and during each shoot. Each decision names the role that leads it, but the whole group decides.",
@@ -28,7 +31,8 @@
        question:lead("Director", "Cinematographer") + "<p>What is the group filming today?</p>",
        choices:[
          {text:"An interview and the B-roll around it.", next:10},
-         {text:"Recreations at the real locations.", next:20}
+         {text:"Recreations at the real locations.", next:20},
+         {text:"Both: an interview and recreations on the same day.", next:10, set:{both:true}}
        ]},
 
       /* Interview day */
@@ -47,7 +51,7 @@
          {text:"The Cinematographer holds the interview frame. The Camera Operator takes a second angle on the subject's hands and work.", next:12,
           feedback:"<p>A second angle gives the editor a way to cut inside an answer without a jump cut. Match settings on both cameras so the angles cut together.</p>"},
          {text:"One camera on the interview. The Camera Operator films B-roll outside at the same time.", next:12,
-          feedback:"<p>This builds your footage count. The Camera Operator listens back afterward to learn which cutaways the answers need.</p>"}
+          feedback:"<p>This builds your footage count, but you lose the second angle, so the editor has only cutaways or jump cuts to shorten an answer. The Camera Operator listens back afterward to learn which cutaways the answers need.</p>"}
        ]},
 
       {id:12, type:"branch", title:"One-word answers",
@@ -62,9 +66,9 @@
       {id:13, type:"branch", title:"Cutaways",
        question:lead("Camera Operator", "Director") + "<p>The subject says, \"I make the broth every morning.\" What does the Camera Operator film next?</p>",
        choices:[
-         {text:"The broth: the pot, the steam, the ladle and the hands.", next:30,
+         {text:"The broth: the pot, the steam, the ladle and the hands.", next:afterInterview,
           feedback:"<p>Correct. This is a cutaway. The editor lays it over the line so the viewer sees what the subject describes.</p>"},
-         {text:"A wide shot of the whole kitchen.", next:30,
+         {text:"A wide shot of the whole kitchen.", next:afterInterview,
           feedback:"<p>A wide shot is useful as an establishing shot, but it does not show the broth. Film the detail the words name.</p>"}
        ]},
 

@@ -45,7 +45,7 @@
 .tif-start-btn:hover{background:#b80f4d}
 .tif-restart{padding:.5rem 1.6rem;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.18);border-radius:30px;color:#ccd;font-size:.9rem;cursor:pointer;transition:all .15s}
 .tif-restart:hover{background:rgba(255,255,255,.1)}
-@media(max-width:600px){.tif-scenario{padding:1.1rem}.tif-opts,.tif-tf{flex-direction:column}}
+@media(max-width:600px){.tif-start-btn,.tif-proceed,.tif-choice,.tif-restart{min-height:44px}.tif-scenario{padding:1.1rem}.tif-opts,.tif-tf{flex-direction:column}}
 `;
 
   function injectCSS() {
@@ -72,6 +72,9 @@
     let maxH = 0;
     let currentWrap = null;
     let currentIsNode = false;
+    // What the reader has chosen so far. A choice records it with
+    // set:{key:value}, and a next can be a function of it.
+    let state = {};
 
     // Tells the page which screen is showing (the phase guides list the
     // screens a reader has visited). Bubbles from the guide's container.
@@ -118,7 +121,8 @@
       if (currentWrap && currentIsNode) applyHeight(currentWrap);
     }
 
-    function go(id) {
+    function go(next) {
+      const id = typeof next === 'function' ? next(state) : next;
       if (id === -1 || id == null) { showEnd(); return; }
       const node = nodeMap[id];
       if (!node) { showEnd(); return; }
@@ -137,7 +141,8 @@
       currentWrap = wrap;
       currentIsNode = true;
       announceStage(node.id, node.type, nodeLabel(node));
-      container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      container.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
     }
 
     function renderText(wrap, node) {
@@ -154,6 +159,7 @@
       node.choices.forEach(ch => {
         const btn = el('button', 'tif-choice'); btn.textContent = ch.text;
         btn.onclick = () => {
+          if (ch.set) Object.assign(state, ch.set);
           Array.from(choices.querySelectorAll('.tif-choice')).forEach(b => b.disabled = true);
           if (ch.feedback) {
             // Feedback explains what the choice costs or gains, so the
@@ -256,7 +262,7 @@
       container.innerHTML = '';
       const wrap = el('div', 'tif-scenario');
       const e = el('div', 'tif-end');
-      e.innerHTML = `<h2>&#10003; Guide Complete</h2><p>${msg || 'You have completed this decision-making guide. Proceed to the worksheets below.'}</p>`;
+      e.innerHTML = `<h2>&#10003; Guide Complete</h2><p>${msg || 'You have completed this decision-making guide. Continue to In-Class Assignments and Choose Your Add On below.'}</p>`;
       const rb = el('button', 'tif-restart'); rb.textContent = '\u21ba Restart Guide';
       rb.onclick = () => showStart();
       e.appendChild(rb);
@@ -266,6 +272,7 @@
     }
 
     function showStart() {
+      state = {};
       container.innerHTML = '';
       const wrap = el('div', 'tif-scenario');
       const s = el('div', 'tif-start');

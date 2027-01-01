@@ -8,6 +8,10 @@
     return "<p class=\"tif-lead\"><strong>" + role + "</strong> leads this decision" + (input ? ", with input from the " + input : "") + ".</p>";
   }
 
+  function nextSteps(state) { return state.observation ? 18 : 19; }
+
+  const NEXT_STEPS = "<p>Each member also completes the in-class assignment for their role under Choose Your Role below: Writer, <strong>Script</strong>; Storyboard Artist, <strong>Storyboard</strong>; Script Supervisor, <strong>Shot List</strong>; Animator, <strong>Animatic</strong>.</p><p>To plan one recreation in full detail, use the <a href=\"https://docs.google.com/forms/d/e/1FAIpQLSfZ7S9ZfOiqrDkX9QqxTNU9YgQbLdd7eUwOh8g55ptUwFRSag/viewform\" target=\"_blank\" rel=\"noopener\">Pilgrimage Stills worksheet</a>. To plan the coverage, time and access for one location, use the <a href=\"https://docs.google.com/forms/d/e/1FAIpQLSdQra-w-W3l-lCrAea_ySONV_pFQDorE_v1s76WkrMorxo08g/viewform\" target=\"_blank\" rel=\"noopener\">Location Mini-Doc worksheet</a>.</p>";
+
   initScenario({
     title: "Pre-Production Decision Guide",
     subtitle: "Work through this guide together as a group. Each decision names the role that leads it, but the whole group decides.",
@@ -20,7 +24,7 @@
        question:lead("Writer", "whole group") + "<p>Is your group documenting a place or a craft?</p>",
        choices:[
          {text:"A place: a neighborhood, shop, station, shrine or street.", next:2,
-          feedback:"<p>A place is always there, so access is simple. The hard part is giving the viewer a reason to care.</p>"},
+          feedback:"<p>A place is always there, but check access anyway: opening hours, rules about tripods or filming inside, and permission from any shop or shrine you film in. The hard part is giving the viewer a reason to care.</p>"},
          {text:"A craft: tate, taido, voice acting, ramen or sushi making.", next:3,
           feedback:"<p>A craft needs a practitioner who agrees to be filmed. Your instructor cannot greenlight the project without that access.</p>"}
        ]},
@@ -48,7 +52,7 @@
          {text:"Confirm access with the practitioner, then pitch again.", next:5,
           feedback:"<p>This keeps your subject. Ask for a specific date and time, and ask what you may and may not film.</p>"},
          {text:"Switch to a place, using a public location.", next:2,
-          feedback:"<p>This saves time because a public place needs no permission to film from the street. Rewrite the pitch and check that your recreations still fit the new subject.</p>"}
+          feedback:"<p>A public place is often easier to arrange, but still check the filming rules for that location. Rewrite the pitch and check that your recreations still fit the new subject.</p>"}
        ]},
 
       {id:5, type:"branch", title:"Voice",
@@ -58,18 +62,18 @@
           feedback:"<p>Interviews give you a voice that can explain the place or the craft. They also need clean sound and questions that lead to stories.</p>"},
          {text:"A voiceover written and recorded by the group.", next:7,
           feedback:"<p>A voiceover gives you control, and you can record it in a quiet room. Keep it short and factual. A viewer trusts what they see more than what a narrator says.</p>"},
-         {text:"Observation only, with no one speaking to the camera.", next:7,
+         {text:"Observation only, with no one speaking to the camera.", next:7, set:{observation:true},
           feedback:"<p>Observation asks the most of your images and sound. Every shot has to carry meaning without explanation, so the shot list needs strong routines a viewer can follow.</p>"}
        ]},
 
       {id:6, type:"branch", title:"Interview questions",
        question:lead("Writer", "Script Supervisor") + "<p>Which interview question is most likely to give the editor usable footage?</p>",
        choices:[
-         {text:"\"Do you like making ramen?\"", next:7,
+         {text:"\"Do you like making ramen?\" or \"Do you like this place?\"", next:7,
           feedback:"<p>This invites a yes or a no, and a one-word answer is hard to cut into a story. Ask questions that make the person describe or explain.</p>"},
          {text:"\"How long have you worked here?\"", next:7,
           feedback:"<p>This gives a useful fact, but only a short one. Keep it as a warm-up, then move to questions that invite a story.</p>"},
-         {text:"\"Walk me through the first hour of your morning in this kitchen.\"", next:7,
+         {text:"\"Walk me through the first hour of your morning here.\"", next:7,
           feedback:"<p>This is the strongest choice. It asks for a sequence the person knows well, and it tells the Script Supervisor exactly which cutaways to put on the shot list.</p>"}
        ]},
 
@@ -117,7 +121,7 @@
        question:lead("Script Supervisor", "Writer") + "<p>Besides the recreations, what coverage does each location need?</p>",
        choices:[
          {text:"An establishing shot, the route between places, close details and people at work.", next:12,
-          feedback:"<p>This is the coverage an editor needs. The Writer adds the cutaways the interview answers will call for.</p>"},
+          feedback:"<p>This is the coverage an editor needs. If you have interviews, the Writer adds the cutaways the answers will call for.</p>"},
          {text:"Only the recreations.", next:12,
           feedback:"<p>Seven shots will not fill a 3:00 documentary. Aim for 10 times your runtime in footage, with cutaways, details and transitions around the recreations.</p>"}
        ]},
@@ -137,7 +141,7 @@
        question:"<p>Does your group have a fourth member taking the Animator role?</p>",
        choices:[
          {text:"Yes. We are a group of four.", next:14},
-         {text:"No. We are a group of three.", next:19}
+         {text:"No. We are a group of three.", next:nextSteps}
        ]},
 
       {id:14, type:"branch", title:"Animatic timing",
@@ -152,14 +156,19 @@
       {id:15, type:"branch", title:"Animatic length",
        question:lead("Animator", "whole group") + "<p>The timed animatic for the short cut runs 2:10. The cut must end at 1:30. What does the group do?</p>",
        choices:[
-         {text:"Remove one section and keep the strongest moments intact.", next:19,
+         {text:"Remove one section and keep the strongest moments intact.", next:nextSteps,
           feedback:"<p>This is the decision the two-cut project teaches. The Script Supervisor takes any shot you no longer need off the shot list.</p>"},
-         {text:"Leave it for the editor to fix.", next:19,
+         {text:"Leave it for the editor to fix.", next:nextSteps,
           feedback:"<p>The animatic exists to find this problem early, while the group can still change the shot list. Solve it now.</p>"}
        ]},
 
+      /* Groups filming observation only have no interview questions to deliver. */
+      {id:18, type:"text", title:"Next Steps",
+       content:"<p>The group delivers the approved pitch and the shot list with the 7 recreations flagged.</p>" + NEXT_STEPS,
+       next:-1},
+
       {id:19, type:"text", title:"Next Steps",
-       content:"<p>The group delivers the approved pitch, the shot list with the 7 recreations flagged, and the interview questions.</p><p>Each member also completes the in-class assignment for their role under Choose Your Role below: Writer, <strong>Script</strong>; Storyboard Artist, <strong>Storyboard</strong>; Script Supervisor, <strong>Shot List</strong>; Animator, <strong>Animatic</strong>.</p><p>To plan one recreation in full detail, use the <a href=\"https://docs.google.com/forms/d/e/1FAIpQLSfZ7S9ZfOiqrDkX9QqxTNU9YgQbLdd7eUwOh8g55ptUwFRSag/viewform\" target=\"_blank\" rel=\"noopener\">Pilgrimage Stills worksheet</a>. To plan the coverage, time and access for one location, use the <a href=\"https://docs.google.com/forms/d/e/1FAIpQLSdQra-w-W3l-lCrAea_ySONV_pFQDorE_v1s76WkrMorxo08g/viewform\" target=\"_blank\" rel=\"noopener\">Location Mini-Doc worksheet</a>.</p>",
+       content:"<p>The group delivers the approved pitch, the shot list with the 7 recreations flagged, and the interview questions.</p>" + NEXT_STEPS,
        next:-1}
     ]
   }, "scenario-pre");
