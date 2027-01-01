@@ -10,7 +10,7 @@
 
   function nextSteps(state) { return state.observation ? 18 : 19; }
 
-  const NEXT_STEPS = "<p>Each member also completes the in-class assignment for their role under Choose Your Role below: Writer, <strong>Script</strong>; Storyboard Artist, <strong>Storyboard</strong>; Script Supervisor, <strong>Shot List</strong>; Animator, <strong>Animatic</strong>.</p><p>To plan one recreation in full detail, use the <a href=\"https://docs.google.com/forms/d/e/1FAIpQLSfZ7S9ZfOiqrDkX9QqxTNU9YgQbLdd7eUwOh8g55ptUwFRSag/viewform\" target=\"_blank\" rel=\"noopener\">Pilgrimage Stills worksheet</a>. To plan the coverage, time and access for one location, use the <a href=\"https://docs.google.com/forms/d/e/1FAIpQLSdQra-w-W3l-lCrAea_ySONV_pFQDorE_v1s76WkrMorxo08g/viewform\" target=\"_blank\" rel=\"noopener\">Location Mini-Doc worksheet</a>.</p>";
+  const NEXT_STEPS = "<p>Each member also completes the in-class assignment for their role under Choose Your Role below: Writer, <strong>Script</strong>; Storyboard Artist, <strong>Storyboard</strong>; Script Supervisor, <strong>Shot List</strong>; Animator, <strong>Animatic</strong>.</p><p>To plan one recreation in full detail, use the <a href=\"https://docs.google.com/forms/d/e/1FAIpQLSfZ7S9ZfOiqrDkX9QqxTNU9YgQbLdd7eUwOh8g55ptUwFRSag/viewform\" target=\"_blank\" rel=\"noopener\">Pilgrimage Stills worksheet</a>. To plan the shots, time and access for one location, build the Location Mini-Doc Shot List in the <a href=\"https://shotlist.tokyoinfilm.com/\" target=\"_blank\" rel=\"noopener\">Shot List tool</a>.</p>";
 
   initScenario({
     title: "Pre-Production Decision Guide",
