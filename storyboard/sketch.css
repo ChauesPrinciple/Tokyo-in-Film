@@ -1,0 +1,17 @@
+.sketch-tools,.sketch-mode{display:flex;align-items:center;gap:6px}
+.sketch-tools{flex-wrap:wrap;gap:8px 12px;padding:8px 12px;border-bottom:1px solid var(--hair);background:var(--paper)}
+.sketch-tools>label{flex:1 1 125px;min-width:112px;max-width:220px}
+.sketch-tools .segments button{padding-inline:7px!important}
+.sketch-mode{flex-wrap:wrap}
+.sketch-nib{position:absolute;pointer-events:none;transform:translate(-50%,-50%);aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 1px #fff,0 0 0 2px #111}
+@media (pointer:coarse),(max-width:720px) {
+  .studio .sketch-tools button{min-width:44px;min-height:44px;padding-inline:8px!important}
+  .sketch-tools label input{min-height:28px}
+  .sketch-tools{padding:7px;gap:6px}
+}
+@media (max-width:480px){
+  .sketch-mode,.sketch-tools>.btn{order:-1}
+  .sketch-tools>.btn{margin-left:auto}
+  .sketch-tools>label{max-width:none}
+  .sketch-detail{display:none}
+}

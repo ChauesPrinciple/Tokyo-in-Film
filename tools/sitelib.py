@@ -8,7 +8,8 @@ PARTIALS = ROOT / 'tools' / 'partials'
 
 # Directories / filenames that are not part of the deployed site.
 _SKIP_DIRS = {'archive', 'kmz_extracted', 'kurasawa_extracted', 'Student Work',
-              'class_resources', 'scripts', 'node_modules', '.git', 'tools', 'film-coach-worker'}
+              'class_resources', 'scripts', 'node_modules', '.git', 'tools', 'film-coach-worker',
+              'storyboard'}
 _SKIP_NAME = re.compile(r'^(scratch|backup|debug_|test_|temp_)')
 
 # Pages that intentionally have no shared nav/footer (redirects, embeds, standalone tools).
